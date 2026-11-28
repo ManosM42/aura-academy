@@ -13,6 +13,16 @@
 //   enable_live            { confirm: "ENABLE LIVE" }  opens the LIVE gate when every prerequisite holds
 //   disable_live           {}
 //   set_environment        { environment, confirm? }   confirm must be "SWITCH TO LIVE" for live
+//   save_issuer_details    { environment, legal_name, address, postal_code, city, tax_office, activity? }  printed on documents
+//   set_issue_since        { environment, since }      ISO timestamp: first payment to fiscalise (no surprise back-fill)
+//   list_invoices          { environment?, status?, limit? }   documents without the raw XML
+//   reset_rejected         { invoice_id }              rejected -> pending (after the cause was fixed)
+//   requeue_unknown        { invoice_id, checked: true }   unknown -> pending: ONLY after checking AADE that it is not there
+//   list_emails            { environment?, status?, limit? }
+//   resend_email           { delivery_id }             sent/failed -> pending with a new idempotency key
+//   set_delivery_email     { delivery_id, email }      fix the customer address of a LIVE skipped/failed delivery
+//   set_demo_email_redirect{ email }                   the ONLY address DEMO documents are mailed to ("" disables)
+//   test_email             {}                          sends a clearly marked test message to the demo redirect address
 //
 // Authorization: requireFiscalAdmin() verifies the caller's JWT and public.fiscal_is_admin(). Every state change is one
 // SQL RPC that re-checks the actor against public.fiscal_admins and writes mydata_audit_log in the same transaction.
@@ -21,6 +31,7 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { requireFiscalAdmin, fiscalCors, FiscalAdminAuthError } from "../_shared/fiscal/auth.ts";
 import { errorResponse, HttpError, jsonResponse, logEvent, readJsonObject } from "../_shared/fiscal/util.ts";
+import { resendConfigFromEnv, sendFiscalEmail } from "../_shared/fiscal/email.ts";
 import { createMyDataClient } from "../_shared/mydata/client.ts";
 import { loadCredentials } from "../_shared/mydata/credentials.ts";
 import { assertEnvironment, MyDataConfigError } from "../_shared/mydata/endpoints.ts";
@@ -29,6 +40,8 @@ import type { MyDataEnvironment } from "../_shared/mydata/endpoints.ts";
 const ACTIONS = [
   "status", "set_credentials", "clear_credentials", "save_settings", "save_rule", "confirm_rule",
   "test_connection", "set_issuance_channel", "enable_live", "disable_live", "set_environment",
+  "save_issuer_details", "set_issue_since", "list_invoices", "reset_rejected", "requeue_unknown",
+  "list_emails", "resend_email", "set_delivery_email", "set_demo_email_redirect", "test_email",
 ] as const;
 type Action = (typeof ACTIONS)[number];
 
@@ -93,10 +106,60 @@ async function rpc(db: SupabaseClient, fn: string, args: Record<string, unknown>
   return data;
 }
 
+
+const INVOICE_STATUSES = ["pending", "submitting", "transmitted", "rejected", "unknown", "cancelled"] as const;
+const EMAIL_STATUSES = ["pending", "sending", "sent", "failed", "skipped"] as const;
+
+function optionalEnv(body: Record<string, unknown>): MyDataEnvironment | null {
+  return body.environment === undefined ? null : env(body);
+}
+
+function uuid(body: Record<string, unknown>, key: string): string {
+  const v = body[key];
+  if (typeof v !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)) {
+    throw new HttpError(400, "validation", `${key} must be a UUID`);
+  }
+  return v.toLowerCase();
+}
+
+function limitOf(body: Record<string, unknown>): number {
+  return typeof body.limit === "number" && Number.isInteger(body.limit) ? Math.min(200, Math.max(1, body.limit)) : 50;
+}
+
+async function testEmail(db: SupabaseClient) {
+  const cfg = await db.from("mydata_config").select("demo_email_redirect").eq("singleton", true).single();
+  const to = cfg.data?.demo_email_redirect as string | null | undefined;
+  if (!to) throw new HttpError(409, "precondition_failed", "Set the demo email redirect address first");
+  let resend;
+  try {
+    resend = resendConfigFromEnv((n) => Deno.env.get(n));
+  } catch (err) {
+    return { ok: false, kind: "not_configured", message: err instanceof Error ? err.message : "Resend is not configured" };
+  }
+  const r = await sendFiscalEmail(resend, {
+    to,
+    subject: "[TEST] AURA myDATA email connection test",
+    html: "<p>This is a test message from the AURA myDATA admin. It is NOT a fiscal document.</p>",
+    text: "This is a test message from the AURA myDATA admin. It is NOT a fiscal document.",
+    idempotencyKey: crypto.randomUUID(),
+  });
+  return r.kind === "sent" ? { ok: true, kind: "sent", to } : { ok: false, kind: r.kind, message: r.message };
+}
+
+async function listRows(db: SupabaseClient, table: string, columns: string, body: Record<string, unknown>, statuses: readonly string[]) {
+  let q = db.from(table).select(columns).order("created_at", { ascending: false }).limit(limitOf(body));
+  const environment = optionalEnv(body);
+  if (environment) q = q.eq("environment", environment);
+  if (body.status !== undefined) q = q.eq("status", oneOf(body.status, statuses, "status"));
+  const { data, error } = await q;
+  if (error) throw new Error(`${table} list failed`);
+  return data;
+}
+
 async function status(db: SupabaseClient) {
   const [config, settings, rules, creds, invoices] = await Promise.all([
-    db.from("mydata_config").select("active_environment,live_enabled,issuance_channel,live_enabled_at,updated_at").eq("singleton", true).single(),
-    db.from("mydata_environment_settings").select("environment,base_url,issuer_vat_number,issuer_branch,issuer_country,series,updated_at"),
+    db.from("mydata_config").select("active_environment,live_enabled,issuance_channel,live_enabled_at,demo_email_redirect,updated_at").eq("singleton", true).single(),
+    db.from("mydata_environment_settings").select("environment,base_url,issuer_vat_number,issuer_branch,issuer_country,series,issue_since,issuer_legal_name,issuer_address,issuer_postal_code,issuer_city,issuer_tax_office,issuer_activity,updated_at"),
     db.from("mydata_product_rules").select("environment,scenario,invoice_type,vat_category,vat_exemption_category,vat_rate_bp,income_classification_type,income_classification_category,payment_method_type,notes,is_confirmed,confirmed_at,updated_at"),
     // Credential STATUS only. The secrets live in Vault and are not selectable here.
     db.from("mydata_credentials_meta").select("environment,configured,updated_at,last_test_at,last_test_ok,last_test_message"),
@@ -238,6 +301,78 @@ Deno.serve(async (req) => {
         await rpc(db, "mydata_disable_live", { p_actor: actor });
         return jsonResponse(200, { ok: true, live_enabled: false, active_environment: "demo" }, cors);
       }
+
+      case "save_issuer_details": {
+        const environment = env(body);
+        const required = /^[\s\S]{1,200}$/;
+        await rpc(db, "mydata_save_issuer_details", {
+          p_environment: environment,
+          p_legal_name: textField(body, "legal_name", required),
+          p_address: textField(body, "address", required),
+          p_postal_code: textField(body, "postal_code", /^[0-9A-Za-z \-]{3,12}$/),
+          p_city: textField(body, "city", required),
+          p_tax_office: textField(body, "tax_office", required),
+          p_activity: textField(body, "activity", required, true),
+          p_actor: actor,
+        });
+        return jsonResponse(200, { ok: true, environment }, cors);
+      }
+
+      case "set_issue_since": {
+        const environment = env(body);
+        const since = typeof body.since === "string" ? new Date(body.since) : null;
+        if (!since || Number.isNaN(since.getTime())) throw new HttpError(400, "validation", "since must be an ISO timestamp");
+        await rpc(db, "mydata_set_issue_since", { p_environment: environment, p_since: since.toISOString(), p_actor: actor });
+        return jsonResponse(200, { ok: true, environment, issue_since: since.toISOString() }, cors);
+      }
+
+      case "list_invoices":
+        // The raw request XML and AADE response stay in the table; they are not returned in the list.
+        return jsonResponse(200, {
+          invoices: await listRows(db, "mydata_invoices",
+            "id,environment,scenario,source_type,source_id,status,series,aa,issue_date,invoice_type,net_cents,vat_cents,gross_cents,customer_email,payment_transaction_id,uid,mark,authentication_code,qr_url,last_status_code,last_http_status,error_summary,transmitted_at,created_at",
+            body, INVOICE_STATUSES),
+        }, cors);
+
+      case "reset_rejected":
+        await rpc(db, "mydata_reset_rejected", { p_id: uuid(body, "invoice_id"), p_actor: actor });
+        return jsonResponse(200, { ok: true, status: "pending" }, cors);
+
+      case "requeue_unknown":
+        if (body.checked !== true) {
+          throw new HttpError(400, "confirmation_required", "Send checked: true after verifying in AADE that the document is not there");
+        }
+        await rpc(db, "mydata_requeue_unknown", { p_id: uuid(body, "invoice_id"), p_actor: actor, p_checked: true });
+        return jsonResponse(200, { ok: true, status: "pending" }, cors);
+
+      case "list_emails":
+        return jsonResponse(200, {
+          deliveries: await listRows(db, "mydata_email_deliveries",
+            "id,invoice_id,environment,to_email,status,attempts,max_attempts,next_attempt_at,provider_message_id,last_error,sent_at,send_count,created_at",
+            body, EMAIL_STATUSES),
+        }, cors);
+
+      case "resend_email":
+        await rpc(db, "mydata_request_resend", { p_id: uuid(body, "delivery_id"), p_actor: actor });
+        return jsonResponse(200, { ok: true, status: "pending" }, cors);
+
+      case "set_delivery_email":
+        await rpc(db, "mydata_set_delivery_email", {
+          p_id: uuid(body, "delivery_id"),
+          p_email: textField(body, "email", /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/),
+          p_actor: actor,
+        });
+        return jsonResponse(200, { ok: true, status: "pending" }, cors);
+
+      case "set_demo_email_redirect": {
+        const email = typeof body.email === "string" ? body.email.trim() : "";
+        if (email !== "" && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) throw new HttpError(400, "validation", "email is invalid");
+        await rpc(db, "mydata_set_demo_email_redirect", { p_email: email, p_actor: actor });
+        return jsonResponse(200, { ok: true, demo_email_redirect: email || null }, cors);
+      }
+
+      case "test_email":
+        return jsonResponse(200, await testEmail(db), cors);
 
       case "set_environment": {
         const environment = env(body);

@@ -87,3 +87,71 @@ The Edge Functions on `main` call database objects that the committed migration
 `fiscal_abort_email_delivery`, `fiscal_request_email_resend`, `fiscal_request_reconciliation`, and a different
 signature of `fiscal_admin_reset_rejected`. The live database was therefore probably changed outside the repo. The
 diagnostic SQL will show the real state. The myDATA tables in this package do not depend on any of it.
+
+---
+
+# Phase 3: issuance from verified payments, and the customer email
+
+## Flow
+
+```
+Viva webhook -> (existing) viva-process marks the order paid after Retrieve Transaction
+     |
+     |  every minute: pg_cron -> mydata-issue {sweep:true}      (or immediately: POST {source,id})
+     v
+mydata-issue: issuance channel = mydata? environment allowed? rule complete (+accountant-confirmed for LIVE)?
+     payment paid at/after issue_since?  payment verified AGAIN with Viva (status F, amount, EUR, order code)?
+     v
+mydata_begin_invoice (one row per payment, number allocated)  ->  claim  ->  AADE SendInvoices
+     v
+mydata_finish_invoice: attempt + status in ONE transaction. Only Success + UID + MARK becomes 'transmitted'.
+     v
+trigger queues exactly one email per transmitted invoice -> Resend (idempotency key, retries, admin resend)
+```
+
+Statuses are separate: payment (existing tables) / myDATA transmission (`mydata_invoices.status`) / email
+(`mydata_email_deliveries.status`).
+
+## Does it send "the tax receipt"?
+
+**What it does:** after AADE returns a UID and MARK for a document, the customer receives an email showing that document:
+issuer details, document type and number, date, net / VAT / total, MARK, UID and (when AADE returns one) a verification
+link. It will not render without a MARK, a UID and the issuer's legal name, tax office and address.
+
+**What is NOT established, and what I cannot promise:**
+1. myDATA returns identifiers; it does not return a printable receipt. This email is a rendering made by this code. Whether
+   that rendering is the legally sufficient customer document for AURA's transactions (certified software or provider
+   requirements, mandatory elements, QR code, card-payment/POS rules) is the accountant's question 5. If the answer is that
+   a certified provider must issue it, this email must not be used as the receipt.
+2. No PDF is produced. A Greek PDF needs an embedded font and a layout approved against the rules; neither was available
+   here. The email is print-friendly HTML.
+3. Nothing has been submitted to AADE DEMO yet, so the XML is unproven. The first DEMO run decides.
+4. A QR image is not generated; the AADE-returned link is shown only if AADE returned one.
+5. DEMO documents are never mailed to customers: they go only to the admin "demo email redirect" address, with a
+   "NOT A VALID FISCAL DOCUMENT" banner, or are skipped if none is set.
+6. Customers who asked for an invoice with VAT number are not issued automatically (`manual_review`): the invoice type and
+   counterpart handling need accountant decisions.
+
+## Deploy and activate (nothing is activated by deploying)
+
+Order: apply the migrations (`...110000_mydata_issuance.sql`, then `...120000_mydata_email.sql`), deploy
+`mydata-issue` and `mydata-admin`, then in the admin: save issuer details, credentials and rules for DEMO, set the demo
+email redirect, set `issue_since`, choose the channel `mydata`, test the connection and the email. Optionally schedule the sweep
+with `scripts/sql/mydata-schedule-sweep.sql`.
+
+Existing `fiscal-issue-sale` (Viva Fiscalisation) does not read `issuance_channel`. If it is ever called for the same
+payments, a payment could get two fiscal documents. Before enabling `mydata`, either make sure nothing calls
+`fiscal-issue-sale`, or add at the top of its handler (after the service-caller check) a refusal when
+`select issuance_channel from mydata_config` is not `viva_fiscalisation`.
+
+Required Edge Function secrets already used by the existing code: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
+`VIVA_ENV` + the matching `VIVA_<ENV>_*` secrets, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_FROM_NAME`,
+`FISCAL_ADMIN_ORIGIN` (admin CORS). AADE credentials are NOT secrets of the function: they are stored per environment through
+the admin (Vault).
+
+## Unknown outcomes
+
+If AADE does not answer clearly (timeout, 5xx, TechnicalError, untrusted body) the document becomes `unknown` and is NEVER
+resent automatically, because a resubmission with the same series and number replaces the earlier document. The sweep asks
+AADE (`RequestTransmittedDocs`) and promotes it only if AADE lists it. If it is still unknown, an admin checks AADE manually
+and uses `requeue_unknown` (audited), or leaves it.
