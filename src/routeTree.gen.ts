@@ -33,6 +33,7 @@ import { Route as AcademyIndexRouteImport } from './routes/academy.index'
 import { Route as AcademySlugRouteImport } from './routes/academy.$slug'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminBookRouteImport } from './routes/admin.book'
+import { Route as AdminFiscalRouteImport } from './routes/admin.fiscal'
 import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminNotificationsRouteImport } from './routes/admin.notifications'
@@ -176,6 +177,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminBookRoute = AdminBookRouteImport.update({
   id: '/admin/book',
   path: '/admin/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminFiscalRoute = AdminFiscalRouteImport.update({
+  id: '/admin/fiscal',
+  path: '/admin/fiscal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminInboxRoute = AdminInboxRouteImport.update({
@@ -322,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/book': typeof AdminBookRoute
+  '/admin/fiscal': typeof AdminFiscalRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/notifications': typeof AdminNotificationsRoute
@@ -372,6 +379,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/book': typeof AdminBookRoute
+  '/admin/fiscal': typeof AdminFiscalRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/notifications': typeof AdminNotificationsRoute
@@ -423,6 +431,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/book': typeof AdminBookRoute
+  '/admin/fiscal': typeof AdminFiscalRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/notifications': typeof AdminNotificationsRoute
@@ -475,6 +484,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/academy/$slug'
     | '/admin/book'
+    | '/admin/fiscal'
     | '/admin/inbox'
     | '/admin/jobs'
     | '/admin/notifications'
@@ -525,6 +535,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/academy/$slug'
     | '/admin/book'
+    | '/admin/fiscal'
     | '/admin/inbox'
     | '/admin/jobs'
     | '/admin/notifications'
@@ -575,6 +586,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/academy/$slug'
     | '/admin/book'
+    | '/admin/fiscal'
     | '/admin/inbox'
     | '/admin/jobs'
     | '/admin/notifications'
@@ -626,6 +638,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   AcademySlugRoute: typeof AcademySlugRoute
   AdminBookRoute: typeof AdminBookRoute
+  AdminFiscalRoute: typeof AdminFiscalRoute
   AdminInboxRoute: typeof AdminInboxRoute
   AdminJobsRoute: typeof AdminJobsRoute
   AdminNotificationsRoute: typeof AdminNotificationsRoute
@@ -824,6 +837,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/fiscal': {
+      id: '/admin/fiscal'
+      path: '/admin/fiscal'
+      fullPath: '/admin/fiscal'
+      preLoaderRoute: typeof AdminFiscalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/inbox': {
       id: '/admin/inbox'
       path: '/admin/inbox'
@@ -1018,6 +1038,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   AcademySlugRoute: AcademySlugRoute,
   AdminBookRoute: AdminBookRoute,
+  AdminFiscalRoute: AdminFiscalRoute,
   AdminInboxRoute: AdminInboxRoute,
   AdminJobsRoute: AdminJobsRoute,
   AdminNotificationsRoute: AdminNotificationsRoute,
