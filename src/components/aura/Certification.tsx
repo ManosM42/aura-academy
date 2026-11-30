@@ -7,8 +7,8 @@ import {
   useReducedMotion,
 } from "motion/react";
 import ChromeButton from "./ChromeButton";
-import certFrontImg from "../assets/certification2.jpg";
-import certBackImg from "../assets/certification1.jpg";
+import certFrontImg from "@/assets/certification2.jpg";
+import certBackImg from "@/assets/certification1.jpg";
 
 export default function Certification() {
   const shouldReduceMotion = useReducedMotion();
