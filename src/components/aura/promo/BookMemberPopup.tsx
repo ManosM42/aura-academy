@@ -11,6 +11,7 @@ import PopupShell from "@/components/aura/promo/PopupShell";
 import { usePlanDiscountTable } from "@/lib/discounts";
 import { usePlans } from "@/lib/usePlans";
 import { getPlan } from "@/lib/plans";
+import { useI18n } from "@/lib/i18n";
 
 const SPARKS = [
   { left: "8%", top: "14%", delay: 0 },
@@ -52,6 +53,7 @@ export default function BookMemberPopup({
   /** True when the visitor pressed "Order the book": offer to carry on without a plan. */
   canContinue: boolean;
 }) {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const table = usePlanDiscountTable();
   usePlans(); // loads the live plan names and prices
@@ -68,9 +70,9 @@ export default function BookMemberPopup({
       pct: elitePct,
       Icon: Crown,
       featured: true,
-      extra: table.high.online_seminar > 0 ? `+ −${table.high.online_seminar}% on online seminars` : null,
+      extra: table.high.online_seminar > 0 ? t("bm.extra", { pct: table.high.online_seminar }) : null,
     },
-  ].filter((t) => t.pct > 0);
+  ].filter((tier) => tier.pct > 0);
 
   return (
     <PopupShell open={open} onClose={onClose} titleId="book-promo-title" descId="book-promo-desc" className="max-w-md">
@@ -135,12 +137,12 @@ export default function BookMemberPopup({
               }}
             >
               <div className="text-center text-neutral-950">
-                <span className="block text-[10px] font-extrabold uppercase tracking-[0.4em]">up to</span>
+                <span className="block text-[10px] font-extrabold uppercase tracking-[0.4em]">{t("bm.upTo")}</span>
                 <span className="block text-6xl font-black leading-none tracking-tighter">
                   <CountUp to={best} />
                   <span className="text-3xl">%</span>
                 </span>
-                <span className="mt-1 block text-[11px] font-extrabold uppercase tracking-[0.45em]">off</span>
+                <span className="mt-1 block text-[11px] font-extrabold uppercase tracking-[0.45em]">{t("bm.off")}</span>
               </div>
               {!reduce && (
                 <motion.span
@@ -156,28 +158,28 @@ export default function BookMemberPopup({
           {/* copy */}
           <div className="relative mt-6 text-center">
             <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.4em] text-white/50">
-              <BookOpen className="size-3.5" /> The Member Edition
+              <BookOpen className="size-3.5" /> {t("bm.kicker")}
             </p>
             <h2 id="book-promo-title" className="mt-3 text-[1.7rem] font-extrabold leading-tight tracking-tight sm:text-3xl">
-              <ChromeText>The AURA book costs less for members.</ChromeText>
+              <ChromeText>{t("bm.title")}</ChromeText>
             </h2>
             <p id="book-promo-desc" className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-zinc-400">
-              Join an AURA plan and your discount is applied automatically at checkout. No codes, nothing to remember.
+              {t("bm.desc")}
             </p>
           </div>
 
           {/* tiers */}
           <ul className="relative mt-6 space-y-2.5">
-            {tiers.map((t, i) => {
-              const plan = getPlan(t.id);
+            {tiers.map((tier, i) => {
+              const plan = getPlan(tier.id);
               return (
                 <motion.li
-                  key={t.id}
+                  key={tier.id}
                   initial={reduce ? false : { opacity: 0, x: -18 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.6, ease: EASE, delay: 0.55 + i * 0.15 }}
                   className={`relative flex items-center gap-3.5 overflow-hidden rounded-2xl border px-4 py-3 ${
-                    t.featured
+                    tier.featured
                       ? "border-white/40 bg-gradient-to-r from-white/[0.12] to-white/[0.03] shadow-[0_0_40px_-12px_rgba(255,255,255,0.55)]"
                       : "border-white/12 bg-white/[0.03]"
                   }`}
@@ -186,19 +188,19 @@ export default function BookMemberPopup({
                     className="flex size-10 shrink-0 items-center justify-center rounded-xl text-neutral-950"
                     style={{ backgroundImage: CHROME_FILL, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 0 20px rgba(255,255,255,0.2)" }}
                   >
-                    <t.Icon className="size-5" strokeWidth={2.4} />
+                    <tier.Icon className="size-5" strokeWidth={2.4} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2 text-sm font-bold text-white">
-                      {plan?.name ?? "AURA"}
-                      {t.featured && (
+                      {plan?.name ?? "ΛURΛ"}
+                      {tier.featured && (
                         <span className="rounded-full border border-white/40 px-2 py-px text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/80">
-                          Best value
+                          {t("bm.best")}
                         </span>
                       )}
                     </span>
                     <span className="mt-0.5 block text-xs text-zinc-400">
-                      {t.extra ?? "on the hardcover edition"}
+                      {tier.extra ?? t("bm.hardcover")}
                     </span>
                   </span>
                   <span
@@ -210,7 +212,7 @@ export default function BookMemberPopup({
                       WebkitTextFillColor: "transparent",
                     }}
                   >
-                    −{t.pct}%
+                    −{tier.pct}%
                   </span>
                 </motion.li>
               );
@@ -219,17 +221,17 @@ export default function BookMemberPopup({
 
           {from && (
             <p className="relative mt-4 text-center text-xs text-white/45">
-              Plans from <span className="font-semibold text-white/80">{from.priceLabel}</span> / month · cancel anytime
+              {t("bm.from")} <span className="font-semibold text-white/80">{from.priceLabel}</span> {t("bm.perMonth")}
             </p>
           )}
 
           {/* actions */}
           <div className="relative mt-6 flex flex-col gap-3">
             <ChromeCTALink to="/pricing" className="w-full">
-              See the plans
+              {t("bm.plans")}
             </ChromeCTALink>
             <ChromeCTA type="button" solid={false} onClick={onClose}>
-              {canContinue ? "Continue at full price" : "Maybe later"}
+              {canContinue ? t("bm.full") : t("bm.later")}
             </ChromeCTA>
           </div>
         </div>

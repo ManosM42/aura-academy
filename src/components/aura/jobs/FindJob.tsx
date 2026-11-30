@@ -32,8 +32,9 @@ import {
   type JobListing,
 } from "@/lib/jobs";
 import { jobsCss } from "./jobsTheme";
+import { useI18n } from "@/lib/i18n";
 
-const DESCRIPTION = "Σε συνεργασία με διάφορα barbershops βοηθάμε τους μαθητές μας να βρουν εύκολα δουλειά.";
+const DESCRIPTION = "fjl.1" as const;
 
 /* ------------------------------------------------------------------ */
 /* Small pieces                                                        */
@@ -66,6 +67,7 @@ const JobCard = memo(function JobCard({
   index: number;
   onOpen: (job: JobListing) => void;
 }) {
+  const { t } = useI18n();
   return (
     <div
       className="fj-card"
@@ -81,7 +83,7 @@ const JobCard = memo(function JobCard({
       }}
       aria-label={`${job.shop_name} – ${job.title}. View details`}
     >
-      {isNew(job.created_at) && <span className="fj-new">NEW</span>}
+      {isNew(job.created_at) && <span className="fj-new">{t("fj2.1")}</span>}
 
       <div className="fj-card-top">
         <Logo job={job} size={64} />
@@ -127,7 +129,7 @@ const JobCard = memo(function JobCard({
           {job.salary}
         </span>
         <span className="fj-more">
-          Details <ArrowUpRight className="size-4" aria-hidden />
+          {t("fj2.2")} <ArrowUpRight className="size-4" aria-hidden />
         </span>
       </div>
     </div>
@@ -147,6 +149,7 @@ function Fact({
   href?: string;
   external?: boolean;
 }) {
+  const { t } = useI18n();
   const inner = (
     <>
       {icon}
@@ -178,6 +181,7 @@ function JobModal({
   applicant: { name: string; email: string };
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -212,7 +216,7 @@ function JobModal({
             </h2>
             <p className="fj-role">{job.title}</p>
           </div>
-          <button ref={closeRef} type="button" className="fj-iconbtn" onClick={onClose} aria-label="Close">
+          <button ref={closeRef} type="button" className="fj-iconbtn" onClick={onClose} aria-label={t("fj2.3")}>
             <X className="size-4" />
           </button>
         </div>
@@ -238,23 +242,23 @@ function JobModal({
             )}
           </div>
 
-          <h3 className="fj-h">About the barbershop</h3>
+          <h3 className="fj-h">{t("fj2.4")}</h3>
           <p className="fj-desc">{job.description}</p>
 
           <div className="fj-facts">
             <Fact
               icon={<MapPin className="size-4" />}
-              label="Location"
+              label={t("fj2.5")}
               value={`${job.address}, ${job.city}`}
               href={mapsLink(job)}
               external
             />
-            {job.phone && <Fact icon={<Phone className="size-4" />} label="Phone" value={job.phone} href={telHref(job.phone)} />}
+            {job.phone && <Fact icon={<Phone className="size-4" />} label={t("fj2.6")} value={job.phone} href={telHref(job.phone)} />}
             <Fact icon={<Mail className="size-4" />} label="Email" value={job.email} href={`mailto:${job.email}`} />
             {website && (
               <Fact
                 icon={<Globe className="size-4" />}
-                label="Website"
+                label={t("fj2.8")}
                 value={website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                 href={website}
                 external
@@ -275,7 +279,7 @@ function JobModal({
         <div className="fj-modal-foot">
           <a className="fj-btn fj-btn-chrome fj-apply" href={applyMailto(job, applicant)}>
             <Send className="size-4" aria-hidden />
-            Apply for this job
+            {t("fj2.10")}
           </a>
           <p className="fj-foot-note">Opens your email app with a ready message to {job.shop_name}.</p>
         </div>
@@ -289,6 +293,7 @@ function JobModal({
 /* ------------------------------------------------------------------ */
 
 export default function FindJob({ applicant }: { applicant: { name: string; email: string } }) {
+  const { t } = useI18n();
   const [jobs, setJobs] = useState<JobListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -306,7 +311,7 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
       .eq("is_active", true)
       .order("created_at", { ascending: false });
     if (e) {
-      setError(errText(e, "Could not load the job listings."));
+      setError(errText(e, t("fjl.2")));
       setLoading(false);
       return;
     }
@@ -343,7 +348,7 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
         <header className="fj-head">
           <h1 className="fj-title fj-chrome">Find Job with ΛURΛ</h1>
           <span className="fj-rule" aria-hidden />
-          <p className="fj-sub">{DESCRIPTION}</p>
+          <p className="fj-sub">{t(DESCRIPTION)}</p>
           {!loading && !error && (
             <span className="fj-count">
               <i aria-hidden />
@@ -360,14 +365,14 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search barbershop, city or role…"
-                aria-label="Search job listings"
+                placeholder={t("fj2.12")}
+                aria-label={t("fj2.13")}
               />
             </label>
 
             {cities.length > 1 && (
-              <select className="fj-select" value={city} onChange={(e) => setCity(e.target.value)} aria-label="Filter by city">
-                <option value="all">All cities</option>
+              <select className="fj-select" value={city} onChange={(e) => setCity(e.target.value)} aria-label={t("fj2.14")}>
+                <option value="all">{t("fj2.15")}</option>
                 {cities.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -376,7 +381,7 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
               </select>
             )}
 
-            <div className="fj-pills" role="group" aria-label="Filter by level">
+            <div className="fj-pills" role="group" aria-label={t("fj2.16")}>
               {["all", ...LEVELS].map((l) => (
                 <button
                   key={l}
@@ -385,7 +390,7 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
                   aria-pressed={level === l}
                   onClick={() => setLevel(l)}
                 >
-                  {l === "all" ? "All levels" : l}
+                  {l === "all" ? t("fjl.3") : l}
                 </button>
               ))}
             </div>
@@ -395,10 +400,10 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
         {error ? (
           <div className="fj-state">
             <AlertCircle className="size-9 opacity-70" />
-            <h3>We couldn’t load the listings</h3>
+            <h3>{t("fj2.17")}</h3>
             <p style={{ fontSize: 13 }}>{error}</p>
             <button type="button" className="fj-btn" onClick={() => void load()}>
-              <RefreshCw className="size-4" /> Try again
+              <RefreshCw className="size-4" /> {t("fj2.18")}
             </button>
           </div>
         ) : loading ? (
@@ -410,14 +415,14 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
         ) : jobs.length === 0 ? (
           <div className="fj-state">
             <Store className="size-10 opacity-60" />
-            <h3>New opportunities are coming</h3>
-            <p style={{ maxWidth: 420 }}>No positions are open right now. Check back soon, new barbershops join ΛURΛ regularly.</p>
+            <h3>{t("fj2.20")}</h3>
+            <p style={{ maxWidth: 420 }}>{t("fj2.21")}</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="fj-state">
             <Search className="size-9 opacity-60" />
-            <h3>No matches</h3>
-            <p>Try a different search or clear the filters.</p>
+            <h3>{t("fj2.22")}</h3>
+            <p>{t("fj2.23")}</p>
             <button
               type="button"
               className="fj-btn"
@@ -427,7 +432,7 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
                 setLevel("all");
               }}
             >
-              Clear filters
+              {t("fj2.24")}
             </button>
           </div>
         ) : (

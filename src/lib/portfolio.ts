@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { db } from "@/lib/db";
 import { useSubscription } from "@/lib/useSubscription";
+import { tNow } from "@/lib/i18n";
 
 // The portfolio tables/functions are not in the generated types yet.
 const sb = db as unknown as SupabaseClient;
@@ -154,7 +155,7 @@ export async function createPortfolio(form: PortfolioForm): Promise<string> {
     p_instagram: form.instagram,
   });
   if (error) throw new Error(error.message);
-  if (typeof data !== "string" || !data) throw new Error("Το portfolio δεν δημιουργήθηκε.");
+  if (typeof data !== "string" || !data) throw new Error(tNow("lm7.1"));
   return data;
 }
 
@@ -176,7 +177,7 @@ export async function toggleLike(postId: string): Promise<{ liked: boolean; like
   const { data, error } = await sb.rpc("toggle_portfolio_like", { p_post: postId });
   if (error) throw new Error(error.message);
   const row = (Array.isArray(data) ? data[0] : data) as { liked: boolean; like_count: number } | undefined;
-  if (!row) throw new Error("Το like δεν αποθηκεύτηκε.");
+  if (!row) throw new Error(tNow("lm7.2"));
   return row;
 }
 
@@ -187,7 +188,7 @@ export async function compressImage(file: File, maxSide = 1600, quality = 0.86):
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("Η εικόνα δεν μπόρεσε να διαβαστεί. Δοκίμασε JPG, PNG ή WebP."));
+      el.onerror = () => reject(new Error(tNow("lm7.3")));
       el.src = url;
     });
 
@@ -199,13 +200,13 @@ export async function compressImage(file: File, maxSide = 1600, quality = 0.86):
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Ο browser δεν υποστηρίζει επεξεργασία εικόνας.");
+    if (!ctx) throw new Error(tNow("lm7.4"));
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
 
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
-    if (!blob) throw new Error("Η συμπίεση της εικόνας απέτυχε.");
+    if (!blob) throw new Error(tNow("lm7.5"));
     return blob;
   } finally {
     URL.revokeObjectURL(url);
@@ -230,7 +231,7 @@ export async function publishPost(userId: string, file: File, caption: string): 
 
   if (error) {
     void sb.storage.from(PORTFOLIO_BUCKET).remove([path]); // don't leave an orphan file
-    throw new Error(errMessage(error, "Το post δεν δημοσιεύτηκε."));
+    throw new Error(errMessage(error, tNow("lm7.6")));
   }
 
   return { ...(data as Omit<PortfolioPost, "like_count" | "liked_by_me">), like_count: 0, liked_by_me: false };

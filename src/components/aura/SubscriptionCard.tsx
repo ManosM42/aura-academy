@@ -2,25 +2,26 @@
 import { Link } from "@tanstack/react-router";
 import { getPlan } from "@/lib/plans";
 import { isActiveStatus, isCancellableStatus, useSubscription } from "@/lib/useSubscription";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 /** Stripe status -> ελληνική ετικέτα. */
-const STATUS_LABELS: Record<string, string> = {
-  active: "ΕΝΕΡΓΗ",
-  trialing: "ΔΟΚΙΜΑΣΤΙΚΗ",
-  past_due: "ΕΚΚΡΕΜΗΣ ΠΛΗΡΩΜΗ",
-  unpaid: "ΑΠΛΗΡΩΤΗ",
-  canceled: "ΑΚΥΡΩΜΕΝΗ",
-  incomplete: "ΗΜΙΤΕΛΗΣ",
-  incomplete_expired: "ΕΛΗΞΕ",
-  paused: "ΣΕ ΠΑΥΣΗ",
+const STATUS_LABELS: Record<string, TranslationKey> = {
+  active: "ss.active",
+  trialing: "ss.trialing",
+  past_due: "ss.past_due",
+  unpaid: "ss.unpaid",
+  canceled: "ss.canceled",
+  incomplete: "ss.incomplete",
+  incomplete_expired: "ss.incomplete_expired",
+  paused: "ss.paused",
 };
 
-function formatDate(iso: string | null): string | null {
+function formatDate(iso: string | null, locale: string): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
   // Renders μόνο μετά το client-side fetch, άρα δεν υπάρχει SSR mismatch.
-  return new Intl.DateTimeFormat("el-GR", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -32,6 +33,7 @@ interface SubscriptionCardProps {
 }
 
 export default function SubscriptionCard({ userId }: SubscriptionCardProps) {
+  const { t, locale } = useI18n();
   const { subscription, loading, error } = useSubscription(userId, {
     includeInactive: true,
   });
@@ -42,7 +44,7 @@ export default function SubscriptionCard({ userId }: SubscriptionCardProps) {
 
   if (loading) {
     return (
-      <section className={shell} aria-busy="true" aria-label="Συνδρομή">
+      <section className={shell} aria-busy="true" aria-label={t("sc.1")}>
         <div className="animate-pulse space-y-3">
           <div className="h-3 w-24 rounded bg-white/10" />
           <div className="h-6 w-48 rounded bg-white/10" />
@@ -54,10 +56,10 @@ export default function SubscriptionCard({ userId }: SubscriptionCardProps) {
 
   if (error) {
     return (
-      <section className={shell} aria-label="Συνδρομή">
-        <p className="text-[11px] uppercase tracking-[0.4em] text-white/40">ΣΥΝΔΡΟΜΗ</p>
+      <section className={shell} aria-label={t("sc.2")}>
+        <p className="text-[11px] uppercase tracking-[0.4em] text-white/40">{t("sc.3")}</p>
         <p className="mt-3 text-sm text-white/70" role="alert">
-          Δεν μπορέσαμε να φορτώσουμε τη συνδρομή σου. {error}
+          {t("fx.subErr", { error: error ?? "" })}
         </p>
       </section>
     );
@@ -65,14 +67,14 @@ export default function SubscriptionCard({ userId }: SubscriptionCardProps) {
 
   if (!subscription) {
     return (
-      <section className={shell} aria-label="Συνδρομή">
-        <p className="text-[11px] uppercase tracking-[0.4em] text-white/40">ΣΥΝΔΡΟΜΗ</p>
-        <h2 className="mt-3 text-lg font-medium text-white/90">Δεν έχεις ενεργό πακέτο</h2>
+      <section className={shell} aria-label={t("sc.4")}>
+        <p className="text-[11px] uppercase tracking-[0.4em] text-white/40">{t("sc.5")}</p>
+        <h2 className="mt-3 text-lg font-medium text-white/90">{t("sc.6")}</h2>
         <p className="mt-2 text-sm text-white/60">
-          Διάλεξε μέθοδο για να ξεκλειδώσεις την Academy.
+          {t("sc.7")}
         </p>
         <Link to="/pricing" className={cta}>
-          ΔΕΣ ΤΑ ΠΑΚΕΤΑ
+          {t("sc.8")}
         </Link>
       </section>
     );
@@ -80,20 +82,20 @@ export default function SubscriptionCard({ userId }: SubscriptionCardProps) {
 
   const plan = getPlan(subscription.plan_id);
   const active = isActiveStatus(subscription.status);
-  const statusLabel = STATUS_LABELS[subscription.status] ?? subscription.status.toUpperCase();
-  const periodEnd = formatDate(subscription.current_period_end);
+  const statusLabel = STATUS_LABELS[subscription.status] ? t(STATUS_LABELS[subscription.status]!) : subscription.status.toUpperCase();
+  const periodEnd = formatDate(subscription.current_period_end, locale);
 
   return (
-    <section className={shell} aria-label="Συνδρομή">
+    <section className={shell} aria-label={t("sc.9")}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[0.4em] text-white/40">ΤΟ ΠΑΚΕΤΟ ΜΟΥ</p>
+          <p className="text-[11px] uppercase tracking-[0.4em] text-white/40">{t("sc.10")}</p>
           <h2 className="mt-2 truncate text-xl font-semibold tracking-tight text-white">
             {plan?.name ?? subscription.plan_id}
           </h2>
           {plan && (
             <p className="mt-1 text-sm text-white/60">
-              {plan.priceLabel} / μήνα · {plan.haircuts} κουρέματα
+              {t("fx.planLine", { price: plan.priceLabel, n: plan.haircuts })}
             </p>
           )}
         </div>
@@ -113,23 +115,22 @@ export default function SubscriptionCard({ userId }: SubscriptionCardProps) {
         {periodEnd && (
           <div>
             <dt className="text-xs uppercase tracking-[0.2em] text-white/40">
-              {subscription.cancel_at_period_end ? "ΛΗΓΕΙ" : "ΑΝΑΝΕΩΝΕΤΑΙ"}
+              {subscription.cancel_at_period_end ? t("ss.expires") : t("ss.renews")}
             </dt>
             <dd className="mt-1 text-sm text-white/80">{periodEnd}</dd>
           </div>
         )}
         <div>
-          <dt className="text-xs uppercase tracking-[0.2em] text-white/40">ΕΝΑΡΞΗ</dt>
+          <dt className="text-xs uppercase tracking-[0.2em] text-white/40">{t("sc.11")}</dt>
           <dd className="mt-1 text-sm text-white/80">
-            {formatDate(subscription.created_at) ?? "—"}
+            {formatDate(subscription.created_at, locale) ?? "—"}
           </dd>
         </div>
       </dl>
 
       {subscription.cancel_at_period_end && (
         <p className="mt-4 rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white/70">
-          Η συνδρομή έχει προγραμματιστεί για ακύρωση. Διατηρείς πρόσβαση μέχρι τη λήξη της
-          τρέχουσας περιόδου.
+          {t("sc.12")}
         </p>
       )}
 
@@ -148,7 +149,7 @@ export default function SubscriptionCard({ userId }: SubscriptionCardProps) {
 
       {!active && (
         <Link to="/pricing" className={cta}>
-          ΕΠΑΝΕΝΕΡΓΟΠΟΙΗΣΗ
+          {t("sc.13")}
         </Link>
       )}
 
@@ -157,7 +158,7 @@ export default function SubscriptionCard({ userId }: SubscriptionCardProps) {
           to="/stop-plan"
           className="mt-4 inline-flex rounded-lg border border-red-500/25 px-4 py-2 text-sm text-red-300/80 transition hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40"
         >
-          Stop Plan
+          {t("sc.14")}
         </Link>
       )}
     </section>

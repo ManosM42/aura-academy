@@ -6,6 +6,7 @@
 // These parameters are never trusted: the checkout return page hands them to
 // the server, which asks Viva directly what happened.
 import { supabase } from "@/lib/supabase";
+import { tNow } from "@/lib/i18n";
 
 const UUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
@@ -55,7 +56,7 @@ export async function verifyVivaPayment(p: VivaReturnParams): Promise<VivaVerify
     const res = (error as { context?: Response }).context;
     // An order we do not know is a definite answer, not a glitch.
     if (res && res.status === 404) return { kind: "unknown", status: "unknown", label: null, amountCents: null, eventId: p.eventId };
-    throw new Error(error.message || "Η επαλήθευση της πληρωμής δεν ήταν δυνατή.");
+    throw new Error(error.message || tNow("lm12.1"));
   }
   const status = data?.status;
   return {
@@ -69,6 +70,6 @@ export async function verifyVivaPayment(p: VivaReturnParams): Promise<VivaVerify
 
 /** Plain-language explanation shown when a payment did not go through. */
 export function failureMessage(eventId: number | null | undefined): string {
-  const code = typeof eventId === "number" ? ` (κωδικός Viva: ${eventId})` : "";
-  return `Η πληρωμή δεν ολοκληρώθηκε${code}. Δεν χρεώθηκες. Έλεγξε τα στοιχεία της κάρτας, δοκίμασε άλλη κάρτα ή ξαναπροσπάθησε.`;
+  const code = typeof eventId === "number" ? tNow("vr.code", { id: eventId }) : "";
+  return tNow("vr.failed", { code });
 }

@@ -2,6 +2,7 @@
 import { useState, useRef } from "react";
 import { motion, PanInfo } from "framer-motion";
 import { useNavigate } from "@tanstack/react-router";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 import founderImg from "@/assets/founder.jpg";
 import cofounderImg from "@/assets/cofounder.jpg";
 import developerImg from "@/assets/developer.jpg";
@@ -9,43 +10,44 @@ import developerImg from "@/assets/developer.jpg";
 interface TeamMemberPreview {
   id: string;
   name: string;
-  role: string;
+  role: TranslationKey;
   image: string;
-  excerpt: string;
-  motto: string;
+  excerpt: TranslationKey;
+  motto: TranslationKey;
 }
 
 const teamMembers: TeamMemberPreview[] = [
   {
     id: "01",
     name: "ΘΕΟΠΙΣΤΟΣ",
-    role: "FOUNDER • CREATIVE DIRECTOR",
+    role: "team.m1.role",
     image: founderImg,
     excerpt:
-      "Δημιουργική δύναμη και εμπνευστής της AURA. Εστιάζει στην ουσιαστική κατανόηση, την παρατήρηση και τη διαμόρφωση μιας νέας γενιάς επαγγελματιών.",
-    motto: "OBSERVE. ANALYZE. EVOLVE.",
+      "team.m1.excerpt",
+    motto: "team.m1.motto",
   },
   {
     id: "02",
     name: "ΑΓΓΕΛΟΣ",
-    role: "PARTNER • HEAD EDUCATOR",
+    role: "team.m2.role",
     image: cofounderImg,
     excerpt:
-      "Καθοδηγεί την εξέλιξη της εκπαιδευτικής κουλτούρας. Πιστεύει στη συνεχή βελτίωση και στη βαθιά μεταφορά τεχνικής γνώσης.",
-    motto: "KNOWLEDGE CREATES EXCELLENCE.",
+      "team.m2.excerpt",
+    motto: "team.m2.motto",
   },
   {
     id: "03",
     name: "ΜΑΝΟΣ",
-    role: "PROGRAMMER • DIGITAL CREATOR",
+    role: "team.m3.role",
     image: developerImg,
     excerpt:
-      "Η κινητήριος δύναμη πίσω από την Online Academy, μετατρέποντας το όραμα και το εκπαιδευτικό σύστημα σε μια σύγχρονη ψηφιακή εμπειρία.",
-    motto: "BUILDING THE DIGITAL FUTURE.",
+      "team.m3.excerpt",
+    motto: "team.m3.motto",
   },
 ];
 
 export default function OurTeam() {
+  const { t } = useI18n();
   const [currentIndex, setCurrentIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -78,13 +80,13 @@ export default function OurTeam() {
           <div className="inline-flex items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-950 px-4 py-1 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] mb-4">
             <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
             <span className="inline-block scale-x-110 origin-center text-[10px] font-extralight uppercase tracking-[0.4em] text-zinc-400">
-              MEET THE CREATORS
+              {t("team.kicker")}
             </span>
           </div>
 
           <h2 className="text-3xl font-extrabold uppercase tracking-tight sm:text-5xl lg:text-6xl">
             <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(255,255,255,0.15)]">
-              Our Team
+              {t("team.title")}
             </span>
           </h2>
         </div>
@@ -97,7 +99,7 @@ export default function OurTeam() {
           {/* Desktop Left Arrow */}
           <button
             onClick={handlePrev}
-            aria-label="Previous Team Member"
+            aria-label={t("team.prev")}
             className="hidden md:flex absolute left-2 lg:left-12 z-30 items-center justify-center w-12 h-12 rounded-full border border-white/30 bg-black/60 text-white backdrop-blur-md shadow-[0_0_20px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,0.3)] hover:bg-white hover:text-black hover:border-white hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] transition-all duration-300 cursor-pointer group"
           >
             <svg
@@ -176,7 +178,7 @@ export default function OurTeam() {
                     {/* Member Title */}
                     <div className="flex-1 text-left">
                       <span className="inline-block text-[9px] sm:text-[10px] font-extralight uppercase tracking-[0.25em] text-zinc-400">
-                        {member.role}
+                        {t(member.role)}
                       </span>
                       <h3 className="mt-0.5 text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white">
                         <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
@@ -188,13 +190,13 @@ export default function OurTeam() {
 
                   {/* Excerpt Bio */}
                   <p className="mt-5 text-xs sm:text-sm font-extralight text-zinc-300 leading-relaxed text-left">
-                    {member.excerpt}
+                    {t(member.excerpt)}
                   </p>
 
                   {/* Single Motto Box */}
                   <div className="mt-4 rounded-lg border border-zinc-800/80 bg-zinc-900/40 px-3 py-2 text-center">
                     <p className="text-[10px] sm:text-xs font-extralight uppercase tracking-[0.25em] text-zinc-300">
-                      {member.motto}
+                      {t(member.motto)}
                     </p>
                   </div>
 
@@ -221,7 +223,7 @@ export default function OurTeam() {
                         }}
                       />
                       <span className="relative z-10 flex items-center justify-center gap-2">
-                        VIEW MORE
+                        {t("team.viewMore")}
                         <svg
                           className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform"
                           fill="none"
@@ -246,7 +248,7 @@ export default function OurTeam() {
           {/* Desktop Right Arrow */}
           <button
             onClick={handleNext}
-            aria-label="Next Team Member"
+            aria-label={t("team.next")}
             className="hidden md:flex absolute right-2 lg:right-12 z-30 items-center justify-center w-12 h-12 rounded-full border border-white/30 bg-black/60 text-white backdrop-blur-md shadow-[0_0_20px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,0.3)] hover:bg-white hover:text-black hover:border-white hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] transition-all duration-300 cursor-pointer group"
           >
             <svg
@@ -263,7 +265,7 @@ export default function OurTeam() {
         {/* Mobile Swipe Hint & Page Bullets */}
         <div className="mt-6 flex flex-col items-center gap-3">
           <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500 md:hidden">
-            ← Swipe to explore →
+            {t("team.swipe")}
           </p>
 
           <div className="flex items-center gap-2">

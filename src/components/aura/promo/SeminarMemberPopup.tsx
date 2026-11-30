@@ -10,6 +10,7 @@ import PopupShell from "@/components/aura/promo/PopupShell";
 import { usePlanDiscountTable } from "@/lib/discounts";
 import { usePlans } from "@/lib/usePlans";
 import { getPlan } from "@/lib/plans";
+import { useI18n } from "@/lib/i18n";
 
 /** Punches a half-circle notch out of both sides of the ticket. */
 const TICKET_MASK =
@@ -31,6 +32,7 @@ export default function SeminarMemberPopup({
   /** True when the visitor pressed "Κλείσε θέση": offer to carry on as a guest. */
   canContinue: boolean;
 }) {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const table = usePlanDiscountTable();
   usePlans(); // loads the live plan names and prices
@@ -41,9 +43,9 @@ export default function SeminarMemberPopup({
   const from = getPlan("low");
 
   const perks = [
-    seminarPct > 0 && { Icon: Video, big: `−${seminarPct}%`, small: "σε κάθε online σεμινάριο" },
-    bookPct > 0 && { Icon: BookOpen, big: `−${bookPct}%`, small: "στο φυσικό βιβλίο" },
-    { Icon: ClipboardCheck, big: "×4", small: "προσωπικές αξιολογήσεις / μήνα" },
+    seminarPct > 0 && { Icon: Video, big: `−${seminarPct}%`, small: t("smp.perk1") },
+    bookPct > 0 && { Icon: BookOpen, big: `−${bookPct}%`, small: t("smp.perk2") },
+    { Icon: ClipboardCheck, big: "×4", small: t("smp.perk3") },
   ].filter((p): p is { Icon: typeof Video; big: string; small: string } => p !== false);
 
   return (
@@ -52,7 +54,6 @@ export default function SeminarMemberPopup({
       onClose={onClose}
       titleId="seminar-promo-title"
       descId="seminar-promo-desc"
-      closeLabel="Κλείσιμο"
       className="max-w-lg"
     >
       <div
@@ -91,7 +92,7 @@ export default function SeminarMemberPopup({
               {!reduce && <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-70" />}
               <span className="relative inline-flex size-2 rounded-full bg-white" />
             </span>
-            <Radio className="size-3.5" /> Live online
+            <Radio className="size-3.5" /> {t("smp.live")}
           </span>
         </div>
 
@@ -114,15 +115,15 @@ export default function SeminarMemberPopup({
             <div className="relative flex items-stretch text-neutral-950">
               <div className="flex flex-1 flex-col justify-center px-5 py-5">
                 <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.3em]">
-                  <Crown className="size-3.5" strokeWidth={2.6} /> Access pass
+                  <Crown className="size-3.5" strokeWidth={2.6} /> {t("smp.pass")}
                 </span>
-                <span className="mt-1.5 text-xl font-black leading-none tracking-tight">{elite?.name ?? "AURA ELITE"}</span>
-                <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-700">Members only</span>
+                <span className="mt-1.5 text-xl font-black leading-none tracking-tight">{elite?.name ?? "ΛURΛ ELITE"}</span>
+                <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-700">{t("smp.members")}</span>
               </div>
               <span aria-hidden className="my-4 w-px border-l-2 border-dashed border-neutral-800/45" />
               <div className="flex w-36 flex-col items-center justify-center px-3 py-5 text-center">
                 <span className="text-5xl font-black leading-none tracking-tighter">{seminarPct > 0 ? `−${seminarPct}%` : "VIP"}</span>
-                <span className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.3em]">online σεμινάρια</span>
+                <span className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.3em]">{t("smp.seminars")}</span>
               </div>
             </div>
           </div>
@@ -131,11 +132,10 @@ export default function SeminarMemberPopup({
         {/* copy */}
         <div className="relative mt-7 text-center">
           <h2 id="seminar-promo-title" className="text-[1.65rem] font-extrabold leading-tight tracking-tight sm:text-3xl">
-            <ChromeText>Μάθε live. Πλήρωσε λιγότερο.</ChromeText>
+            <ChromeText>{t("smp.title")}</ChromeText>
           </h2>
           <p id="seminar-promo-desc" className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-zinc-400">
-            Τα μέλη {elite?.name ?? "AURA ELITE"} βλέπουν την τιμή με την έκπτωση αυτόματα στο checkout, μαζί με
-            προσωπική καθοδήγηση και αποκλειστική κοινότητα.
+            {t("smp.desc", { name: elite?.name ?? "ΛURΛ ELITE" })}
           </p>
         </div>
 
@@ -168,16 +168,16 @@ export default function SeminarMemberPopup({
 
         {from && (
           <p className="relative mt-4 text-center text-xs text-white/45">
-            Πλάνα από <span className="font-semibold text-white/80">{from.priceLabel}</span> / μήνα · ακύρωση οποιαδήποτε στιγμή
+            {t("smp.from")} <span className="font-semibold text-white/80">{from.priceLabel}</span> {t("smp.perMonth")}
           </p>
         )}
 
         <div className="relative mt-6 flex flex-col gap-3">
           <ChromeCTALink to="/pricing" className="w-full">
-            Δες τα πλάνα
+            {t("smp.plans")}
           </ChromeCTALink>
           <ChromeCTA type="button" solid={false} onClick={onClose}>
-            {canContinue ? "Συνέχεια ως επισκέπτης" : "Όχι τώρα"}
+            {canContinue ? t("smp.guest") : t("smp.no")}
           </ChromeCTA>
         </div>
       </div>

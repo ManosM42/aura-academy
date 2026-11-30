@@ -4,6 +4,7 @@ import AuraFace from "./AuraFace";
 import AuraChatCards, { speakable, type AuraCard } from "@/components/aura/AuraChatCards";
 import { useAuraSpeech } from "@/hooks/useAuraSpeech";
 import "./aura-ai.css";
+import { useI18n } from "@/lib/i18n";
 
 type Msg = { role: "user" | "assistant"; content: string; cards?: AuraCard[] };
 
@@ -11,11 +12,11 @@ const DEFAULT_LIMIT = 10; // μέχρι να απαντήσει ο server με �
 const MAX_PIPS = 12; // πάνω από αυτό δείχνουμε αριθμό αντί για κουκκίδες
 const STORE_KEY = "aura_chat_v1";
 const SUGGESTIONS = [
-  "Δείξε μου βίντεο Graduation",
-  "Τι online σεμινάρια υπάρχουν;",
-  "Θέλω να κλείσω σεμινάριο",
-  "Τι πλάνα έχετε;",
-];
+  "ai.s1",
+  "ai.s2",
+  "ai.s3",
+  "ai.s4",
+] as const;
 const PARTICLES = Array.from({ length: 14 }, (_, i) => ({
   left: (i * 37 + 11) % 100,
   size: 2 + (i % 3),
@@ -164,6 +165,7 @@ const BackIcon = () => (
 /* ------------------------------------------------------------------ */
 
 export default function AuraAI() {
+  const { t } = useI18n();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -235,7 +237,7 @@ export default function AuraAI() {
         }
       }
 
-      const finalReply = reply ?? "Συγγνώμη, είχα ένα μικρό πρόβλημα σύνδεσης. Στείλε μου ξανά το μήνυμά σου.";
+      const finalReply = reply ?? t("aaic.1");
       setMessages([...next, { role: "assistant", content: finalReply, cards }]);
       if (voiceOn) void speak(speakable(finalReply)); // η φωνή διαβάζει μόνο τις πρώτες προτάσεις
     } finally {
@@ -254,7 +256,7 @@ export default function AuraAI() {
   }
 
   const left = remaining ?? limit;
-  const status = speaking ? "Μιλάει…" : loading ? "Σκέφτεται…" : "Online";
+  const status = speaking ? t("aaic.2") : loading ? t("aaic.3") : "Online";
   const lastIndex = messages.length - 1;
 
   /* ── Κοινά κομμάτια (ίδια σε desktop και κινητό) ─────────────────────── */
@@ -262,7 +264,7 @@ export default function AuraAI() {
   const messagesView = (
     <>
       <div className="aai-bubble-ai aai-rise max-w-[88%] px-4 py-3 text-sm">
-        Γεια σου, είμαι η AURA. Ρώτησέ με για barbering και τεχνικές, ζήτα μου βίντεο από τα μαθήματα, ή δες μαζί μου σεμινάρια και πλάνα.
+        {t("aai.1")}
       </div>
 
       {messages.map((m, i) =>
@@ -275,7 +277,7 @@ export default function AuraAI() {
             <div className="flex items-end gap-2">
               <div className="aai-bubble-ai max-w-[88%] whitespace-pre-line px-4 py-3 text-sm">{m.content}</div>
               {i === lastIndex && (
-                <button className="aai-icon-btn shrink-0" onClick={() => void speak(speakable(m.content))} title="Άκουσέ το ξανά">
+                <button className="aai-icon-btn shrink-0" onClick={() => void speak(speakable(m.content))} title={t("aai.2")}>
                   <SpeakerIcon />
                 </button>
               )}
@@ -298,7 +300,7 @@ export default function AuraAI() {
       {messages.length === 0 && !limitReached && (
         <div className="flex flex-wrap gap-2 pt-1">
           {SUGGESTIONS.map((s) => (
-            <button key={s} className="aai-chip" onClick={() => send(s)}>{s}</button>
+            <button key={s} className="aai-chip" onClick={() => send(t(s))}>{t(s)}</button>
           ))}
         </div>
       )}
@@ -306,8 +308,8 @@ export default function AuraAI() {
       {voiceIssue && voiceOn && (
         <p className="rounded-lg border border-amber-200/30 bg-amber-200/10 p-2 text-[11px] leading-snug text-amber-100">
           {voiceIssue === "no-greek-voice"
-            ? "Δεν βρέθηκε ελληνική φωνή στη συσκευή σου, οπότε η AURA μιλάει χωρίς ήχο."
-            : "Ο browser δεν έπαιξε ήχο (σίγαση ή μπλοκάρισμα). Δοκίμασε το κουμπί με το ηχείο δίπλα στην απάντηση."}
+            ? t("viraAI.1")
+            : t("viraAI.2")}
         </p>
       )}
     </>
@@ -315,7 +317,7 @@ export default function AuraAI() {
 
   const meter = (
     <div className="flex items-center justify-between text-[11px] text-slate-400">
-      <span className="uppercase tracking-widest">Διαθέσιμα μηνύματα</span>
+      <span className="uppercase tracking-widest">{t("aai.3")}</span>
       {limit <= MAX_PIPS ? (
         <span className="flex gap-1.5">
           {Array.from({ length: limit }).map((_, i) => (
@@ -332,7 +334,7 @@ export default function AuraAI() {
     <>
       {limitReached ? (
         <a href="/pricing" className="aai-btn block px-4 py-3 text-center">
-          Τέλος διαθέσιμων μηνυμάτων — Δες τα πλάνα
+          {t("aai.4")}
         </a>
       ) : (
         <div className="flex gap-2">
@@ -342,7 +344,7 @@ export default function AuraAI() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
             maxLength={500}
-            placeholder="Γράψε το μήνυμά σου…"
+            placeholder={t("aai.5")}
             enterKeyHint="send"
             autoComplete="off"
             className="aai-input flex-1 px-4 py-3"
@@ -353,7 +355,7 @@ export default function AuraAI() {
             onClick={() => send()}
             disabled={loading}
             className="aai-btn flex items-center px-4"
-            aria-label="Αποστολή"
+            aria-label={t("aai.6")}
           >
             <SendIcon />
           </button>
@@ -367,7 +369,7 @@ export default function AuraAI() {
       onClick={() => void speak("Γεια σου, είμαι η Άουρα. Πώς μπορώ να σε βοηθήσω σήμερα;")}
       className="mt-2 w-full rounded-lg border border-yellow-300/60 py-1 text-xs text-yellow-200"
     >
-      DEBUG: δοκιμή φωνής (δεν χρεώνει χρήση) · πάτα B για βλεφάρισμα
+      {t("aai.7")}
     </button>
   );
 
@@ -389,21 +391,21 @@ export default function AuraAI() {
 
           {/* επάνω μπάρα πάνω στον χαρακτήρα */}
           <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent px-3 pb-6 pt-[max(10px,env(safe-area-inset-top))]">
-            <button className="aai-icon-btn" onClick={goBack} aria-label="Πίσω"><BackIcon /></button>
+            <button className="aai-icon-btn" onClick={goBack} aria-label={t("aai.8")}><BackIcon /></button>
             <div className="flex items-center gap-2 text-[11px] tracking-widest text-slate-200">
               <span className="aai-live" />
-              <span className="aai-chrome-text text-sm font-semibold">AURA</span>
+              <span className="aai-chrome-text text-sm font-semibold">{t("aai.9")}</span>
               <span className="text-slate-400">{status}</span>
               <span className={`aai-eq ${speaking ? "on" : ""}`}><i /><i /><i /><i /><i /></span>
             </div>
             <div className="flex items-center gap-1.5">
               {messages.length > 0 && (
-                <button className="aai-chip" onClick={newChat}>Νέα</button>
+                <button className="aai-chip" onClick={newChat}>{t("aai.10")}</button>
               )}
               <button
                 className="aai-icon-btn"
                 onClick={() => { if (voiceOn) stop(); setVoiceOn(!voiceOn); }}
-                aria-label={voiceOn ? "Σίγαση" : "Ενεργοποίηση φωνής"}
+                aria-label={voiceOn ? t("aaic.4") : t("aaic.5")}
               >
                 {voiceOn ? <SpeakerIcon /> : <MuteIcon />}
               </button>
@@ -460,7 +462,7 @@ export default function AuraAI() {
           </div>
           <div className="flex items-center gap-3 text-xs tracking-widest text-slate-300">
             <span className="aai-live" />
-            <span>AURA AI · {status}</span>
+            <span>ΛURΛ AI · {status}</span>
             <span className={`aai-eq ${speaking ? "on" : ""}`}><i /><i /><i /><i /><i /></span>
           </div>
         </div>
@@ -469,17 +471,17 @@ export default function AuraAI() {
         <div className="aai-frame flex flex-col" style={{ height: boxH }}>
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
             <div>
-              <div className="aai-chrome-text text-xl font-semibold">AURA</div>
-              <div className="mt-0.5 text-[11px] uppercase tracking-[0.25em] text-slate-400">Barber Academy · AI Assistant</div>
+              <div className="aai-chrome-text text-xl font-semibold">{t("aai.11")}</div>
+              <div className="mt-0.5 text-[11px] uppercase tracking-[0.25em] text-slate-400">{t("aai.12")}</div>
             </div>
             <div className="flex items-center gap-2">
               {messages.length > 0 && (
-                <button className="aai-chip" onClick={newChat} title="Νέα συζήτηση">Νέα συζήτηση</button>
+                <button className="aai-chip" onClick={newChat} title={t("aai.13")}>{t("aai.14")}</button>
               )}
               <button
                 className="aai-icon-btn"
                 onClick={() => { if (voiceOn) stop(); setVoiceOn(!voiceOn); }}
-                title={voiceOn ? "Σίγαση" : "Ενεργοποίηση φωνής"}
+                title={voiceOn ? t("aaic.4") : t("aaic.5")}
               >
                 {voiceOn ? <SpeakerIcon /> : <MuteIcon />}
               </button>

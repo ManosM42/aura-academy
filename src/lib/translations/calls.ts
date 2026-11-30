@@ -1,0 +1,38 @@
+// Auto-organised translations: calls
+export const callsEl = {
+  "cp.1": "Απόρριψη",
+  "cp.2": "Απάντηση",
+  "cp.3": "Σίγαση",
+  "cp.4": "Κάμερα",
+  "cp.5": "Τερματισμός",
+  "cpl.1": "Δεν έγινε σύνδεση (δίκτυο/TURN). Δοκίμασε ξανά.",
+  "cpl.2": "Η σύνδεση απέτυχε.",
+  "cpl.3": "Επίτρεψε μικρόφωνο/κάμερα στον browser.",
+  "cpl.4": "Δεν βρέθηκε μικρόφωνο/κάμερα.",
+  "cpl.5": "Οι κλήσεις θέλουν HTTPS.",
+  "cpl.6": "Η κλήση απέτυχε. Δοκίμασε ξανά.",
+  "cpl.7": "Χρήστης",
+  "cpl.8": "Σύνδεση…",
+  "cpl.9": "Εισερχόμενη βιντεοκλήση",
+  "cpl.10": "Εισερχόμενη κλήση",
+  "cpl.11": "Καλεί…",
+} as const;
+
+export const callsEn: Record<keyof typeof callsEl, string> = {
+  "cp.1": "Decline",
+  "cp.2": "Answer",
+  "cp.3": "Mute",
+  "cp.4": "Camera",
+  "cp.5": "End call",
+  "cpl.1": "The connection could not be established (network/TURN). Please try again.",
+  "cpl.2": "The connection failed.",
+  "cpl.3": "Allow the microphone/camera in your browser.",
+  "cpl.4": "No microphone/camera was found.",
+  "cpl.5": "Calls require HTTPS.",
+  "cpl.6": "The call failed. Please try again.",
+  "cpl.7": "User",
+  "cpl.8": "Connecting…",
+  "cpl.9": "Incoming video call",
+  "cpl.10": "Incoming call",
+  "cpl.11": "Calling…",
+};

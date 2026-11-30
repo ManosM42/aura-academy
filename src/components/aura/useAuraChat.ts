@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client"; // ← προσαρμόσε στο δικό σου path
 import { speakable, type AuraCard } from "@/components/aura/AuraChatCards";
 import { useAuraSpeech } from "@/hooks/useAuraSpeech";
+import { tNow } from "@/lib/i18n";
 
 export type Msg = { role: "user" | "assistant"; content: string; cards?: AuraCard[] };
 
@@ -123,7 +124,7 @@ export function useAuraChat(opts: { canSpeak?: () => boolean } = {}) {
         }
       }
 
-      const finalReply = reply ?? "Συγγνώμη, είχα ένα μικρό πρόβλημα σύνδεσης. Στείλε μου ξανά το μήνυμά σου.";
+      const finalReply = reply ?? tNow("fx.chatErr");
       setMessages([...next, { role: "assistant", content: finalReply, cards }]);
       // η φωνή διαβάζει μόνο τις πρώτες προτάσεις (λιγότερη κατανάλωση TTS)
       if (voiceOn && (canSpeakRef.current ? canSpeakRef.current() : true)) void speak(speakable(finalReply));

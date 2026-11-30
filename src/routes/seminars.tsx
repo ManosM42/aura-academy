@@ -42,6 +42,7 @@ import {
   startOfMonth,
   toISO,
 } from "@/lib/seminars";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 export const Route = createFileRoute("/seminars")({ component: SeminarsBookingRoute });
 
@@ -57,11 +58,16 @@ const MONTHS_EL = [
   "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος",
 ];
 const WEEKDAYS_EL = ["Δ", "Τ", "Τ", "Π", "Π", "Σ", "Κ"];
+const MONTHS_EN = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+const WEEKDAYS_EN = ["M", "T", "W", "T", "F", "S", "S"];
 
-const EXPERIENCE_OPTIONS: { value: Experience; label: string }[] = [
-  { value: "beginner", label: "Αρχάριος" },
-  { value: "intermediate", label: "Μέτριο επίπεδο" },
-  { value: "professional", label: "Επαγγελματίας" },
+const EXPERIENCE_OPTIONS: { value: Experience; label: TranslationKey }[] = [
+  { value: "beginner", label: "sm2.lvl1" },
+  { value: "intermediate", label: "sm2.lvl2" },
+  { value: "professional", label: "sm2.lvl3" },
 ];
 
 type Step = "format" | "date" | "details" | "done";
@@ -71,6 +77,7 @@ type Step = "format" | "date" | "details" | "done";
 /* ------------------------------------------------------------------ */
 
 function SeminarsBookingRoute() {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLDivElement>(null);
 
@@ -169,23 +176,22 @@ function SeminarsBookingRoute() {
         >
           <div className="mb-4 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/50">
             <span className="h-px w-10 bg-gradient-to-r from-white/60 to-transparent" />
-            Κράτηση σεμιναρίου
+            {t("sm2.1")}
           </div>
           <h1
             className={`text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl ${chromeText}`}
           >
-            Κλείσε τη θέση σου στο AURA.
+            {t("sm2.2")}
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-            Επίλεξε group ή private, μια διαθέσιμη ημερομηνία, και άφησε τα
-            στοιχεία σου. Θα επικοινωνήσουμε μαζί σου για επιβεβαίωση.
+            {t("sm2.3")}
           </p>
         </motion.div>
         <Link
   to="/online-seminars"
   className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/50 hover:bg-white hover:text-black hover:shadow-[0_0_30px_rgba(255,255,255,0.3)]"
 >
-  <Video className="size-4" /> Online σεμινάρια <ArrowRight className="size-4" />
+  <Video className="size-4" /> {t("sm2.4")} <ArrowRight className="size-4" />
 </Link>
 
         {/* Progress rail */}
@@ -269,11 +275,12 @@ function StepWrap({ children }: { children: React.ReactNode }) {
 /* ------------------------------------------------------------------ */
 
 function StepRail({ step, format }: { step: Step; format: SeminarFormat | null }) {
+  const { t } = useI18n();
   const steps: { key: Step; label: string }[] = [
-    { key: "format", label: "Format" },
-    { key: "date", label: "Ημερομηνία" },
-    { key: "details", label: "Στοιχεία" },
-    { key: "done", label: "Επιβεβαίωση" },
+    { key: "format", label: t("sm2.stFormat") },
+    { key: "date", label: t("sm2.stDate") },
+    { key: "details", label: t("sm2.stDetails") },
+    { key: "done", label: t("sm2.stDone") },
   ];
   const idx = steps.findIndex((s) => s.key === step);
 
@@ -326,30 +333,30 @@ function FormatStep({
   onPick: (f: SeminarFormat) => void;
   reduce: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <div>
       <h2 className="text-xl font-semibold text-white sm:text-2xl">
-        Πώς θέλεις να παρακολουθήσεις;
+        {t("sm2.5")}
       </h2>
       <p className="mt-2 text-sm text-zinc-400">
-        Και τα δύο formats καλύπτουν τεχνική, cutting geometry, fades και
-        client experience.
+        {t("sm2.6")}
       </p>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
         <FormatCard
           icon={Users}
-          title="Group"
-          desc="Εκπαίδευση μαζί με άλλους barbers, 2 έως 8 άτομα ανά σεμινάριο."
-          bullets={["Ανταλλαγή τεχνικών με άλλους", "Οικονομικότερη επιλογή", "Ζωντανή ενέργεια ομάδας"]}
+          title={t("sm2.group")}
+          desc={t("sm2.groupDesc")}
+          bullets={[t("sm2.gb1"), t("sm2.gb2"), t("sm2.gb3")]}
           reduce={reduce}
           onClick={() => onPick("group")}
         />
         <FormatCard
           icon={User}
-          title="Private"
-          desc="1-προς-1 εκπαίδευση, πλήρως προσαρμοσμένη στο επίπεδο και τους στόχους σου."
-          bullets={["100% προσοχή στον educator", "Ευελιξία στο πρόγραμμα", "Βαθιά εξατομίκευση"]}
+          title={t("sm2.private")}
+          desc={t("sm2.privDesc")}
+          bullets={[t("sm2.pb1"), t("sm2.pb2"), t("sm2.pb3")]}
           reduce={reduce}
           onClick={() => onPick("private")}
         />
@@ -373,6 +380,7 @@ function FormatCard({
   reduce: boolean;
   onClick: () => void;
 }) {
+  const { t } = useI18n();
   const x = useMotionValue(-300);
   const y = useMotionValue(-300);
   const rx = useSpring(0, { stiffness: 160, damping: 18 });
@@ -428,7 +436,7 @@ function FormatCard({
             ))}
           </ul>
           <div className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-200">
-            Επιλογή {title}
+            {t("rx.choose", { title })}
             <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </div>
         </div>
@@ -462,6 +470,7 @@ function DateStep({
   onPickDate: (date: string) => void;
   onBack: () => void;
 }) {
+  const { t, locale, lang } = useI18n();
   const [selected, setSelected] = useState<string | null>(null);
   const today = useMemo(() => {
     const d = new Date();
@@ -488,21 +497,21 @@ function DateStep({
             onClick={onBack}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition hover:text-white"
           >
-            <ArrowLeft className="size-3.5" /> Αλλαγή format
+            <ArrowLeft className="size-3.5" /> {t("sm2.9")}
           </button>
           <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">
-            Επίλεξε ημερομηνία
+            {t("sm2.10")}
           </h2>
           <p className="mt-1 text-sm text-zinc-400">
-            {format === "group" ? "Group seminar" : "Private seminar"} ·{" "}
-            {format === "group" ? `${participants} άτομα` : "1-προς-1"}
+            {format === "group" ? t("sm2.groupSem") : t("sm2.privSem")} ·{" "}
+            {format === "group" ? t("sm2.people", { n: participants }) : t("sm2.oneToOne")}
           </p>
         </div>
 
         {format === "group" && (
           <div className="flex items-center gap-3 rounded-full border border-white/15 bg-black/60 px-4 py-2">
             <Users className="size-4 text-zinc-400" />
-            <span className="text-xs text-zinc-400">Άτομα</span>
+            <span className="text-xs text-zinc-400">{t("sm2.11")}</span>
             <div className="flex items-center gap-2">
               <StepperBtn
                 onClick={() => setParticipants(Math.max(MIN_GROUP, participants - 1))}
@@ -533,7 +542,7 @@ function DateStep({
               <ChevronLeft className="size-4" />
             </button>
             <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-zinc-200">
-              {MONTHS_EL[month.getMonth()]} {month.getFullYear()}
+              {(lang === "el" ? MONTHS_EL : MONTHS_EN)[month.getMonth()]} {month.getFullYear()}
             </h3>
             <button
               type="button"
@@ -545,7 +554,7 @@ function DateStep({
           </div>
 
           <div className="mt-5 grid grid-cols-7 gap-1.5 text-center text-[11px] uppercase tracking-wider text-zinc-600">
-            {WEEKDAYS_EL.map((w, i) => (
+            {(lang === "el" ? WEEKDAYS_EL : WEEKDAYS_EN).map((w, i) => (
               <div key={`${w}-${i}`}>{w}</div>
             ))}
           </div>
@@ -604,9 +613,9 @@ function DateStep({
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-4 text-[11px] text-zinc-500">
-            <Legend color="bg-emerald-400" label="Διαθέσιμο" />
-            <Legend color="bg-amber-400" label="Λίγες θέσεις" />
-            <Legend color="bg-zinc-700" label="Γεμάτο / κλειστό" />
+            <Legend color="bg-emerald-400" label={t("sm2.12")} />
+            <Legend color="bg-amber-400" label={t("sm2.13")} />
+            <Legend color="bg-zinc-700" label={t("sm2.14")} />
           </div>
         </div>
 
@@ -614,17 +623,17 @@ function DateStep({
         <div className="h-fit rounded-2xl border border-white/10 bg-black/50 p-5">
           <h4 className="flex items-center gap-2 text-sm font-semibold text-white">
             <CalendarIcon className="size-4 text-zinc-400" />
-            Επιλεγμένη ημερομηνία
+            {t("sm2.15")}
           </h4>
 
           {!selected || !selectedAvail ? (
             <p className="mt-4 text-sm text-zinc-500">
-              Επίλεξε μια ημερομηνία στο ημερολόγιο για να συνεχίσεις.
+              {t("sm2.16")}
             </p>
           ) : (
             <div className="mt-4 space-y-4">
               <p className="text-base font-medium text-white">
-                {fromISO(selected).toLocaleDateString("el-GR", {
+                {fromISO(selected).toLocaleDateString(locale, {
                   weekday: "long",
                   day: "numeric",
                   month: "long",
@@ -641,12 +650,12 @@ function DateStep({
                 }`}
               >
                 {selectedAvail.status === "blocked"
-                  ? "Μη διαθέσιμη"
+                  ? t("sm2.unavail")
                   : selectedAvail.status === "full"
-                    ? "Γεμάτη"
+                    ? t("sm2.fullDay")
                     : format === "group"
-                      ? `${selectedAvail.remaining} θέσεις διαθέσιμες`
-                      : "Διαθέσιμη"}
+                      ? t("sm2.spots", { n: selectedAvail.remaining })
+                      : t("sm2.avail")}
               </p>
 
               <button
@@ -655,7 +664,7 @@ function DateStep({
                 onClick={() => onPickDate(selected)}
                 className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-zinc-100 via-zinc-300 to-zinc-400 px-6 py-3 text-sm font-semibold text-black shadow-[0_0_24px_rgba(255,255,255,0.2)] transition-all duration-300 enabled:hover:shadow-[0_0_40px_rgba(255,255,255,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Συνέχεια
+                {t("sm2.17")}
                 <ArrowRight className="size-4 transition-transform duration-300 group-enabled:group-hover:translate-x-1" />
               </button>
             </div>
@@ -716,6 +725,7 @@ function DetailsStep({
   onBack: () => void;
   onBooked: (ref: string) => void;
 }) {
+  const { t } = useI18n();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -762,8 +772,8 @@ function DetailsStep({
       const msg = e instanceof Error ? e.message : "unknown";
       setError(
         msg.includes("slot_unavailable")
-          ? "Δυστυχώς αυτή η ημερομηνία μόλις έγινε μη διαθέσιμη. Διάλεξε άλλη ημερομηνία."
-          : "Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο.",
+          ? t("sm2.errTaken")
+          : t("sm2.errGeneric"),
       );
     } finally {
       setSubmitting(false);
@@ -777,11 +787,11 @@ function DetailsStep({
         onClick={onBack}
         className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition hover:text-white"
       >
-        <ArrowLeft className="size-3.5" /> Αλλαγή ημερομηνίας
+        <ArrowLeft className="size-3.5" /> {t("sm2.18")}
       </button>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold text-white sm:text-2xl">Τα στοιχεία σου</h2>
+        <h2 className="text-xl font-semibold text-white sm:text-2xl">{t("sm2.19")}</h2>
         <SummaryPill format={format} date={date} participants={participants} />
       </div>
 
@@ -790,10 +800,10 @@ function DetailsStep({
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
               icon={User}
-              label={format === "group" ? "Υπεύθυνος επικοινωνίας" : "Ονοματεπώνυμο"}
+              label={format === "group" ? t("sm2.contactPerson") : t("sm2.fullName")}
               value={fullName}
               onChange={setFullName}
-              placeholder="Ονοματεπώνυμο"
+              placeholder={t("sm2.20")}
               autoComplete="name"
             />
             <Field
@@ -807,7 +817,7 @@ function DetailsStep({
             />
             <Field
               icon={Phone}
-              label="Τηλέφωνο"
+              label={t("sm2.23")}
               type="tel"
               value={phone}
               onChange={setPhone}
@@ -816,19 +826,19 @@ function DetailsStep({
             />
             <Field
               icon={MapPin}
-              label="Πόλη"
+              label={t("sm2.25")}
               value={city}
               onChange={setCity}
-              placeholder="π.χ. Ηράκλειο"
+              placeholder={t("sm2.26")}
               autoComplete="address-level2"
             />
           </div>
 
           <SelectField
-            label="Επίπεδο εμπειρίας"
+            label={t("sm2.27")}
             value={experience}
             onChange={(v) => setExperience(v as Experience)}
-            options={EXPERIENCE_OPTIONS}
+            options={EXPERIENCE_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))}
           />
 
           {/* Dynamic section: group vs private */}
@@ -843,19 +853,19 @@ function DetailsStep({
                 className="space-y-5 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-5"
               >
                 <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">
-                  <Users className="size-3.5" /> Στοιχεία ομάδας · {participants} άτομα
+                  <Users className="size-3.5" /> {t("rx.teamInfo", { n: participants })}
                 </p>
                 <Field
-                  label="Όνομα ομάδας / κομμωτηρίου (προαιρετικό)"
+                  label={t("sm2.28")}
                   value={groupName}
                   onChange={setGroupName}
-                  placeholder="π.χ. AURA Team"
+                  placeholder={t("sm2.29")}
                 />
                 <TextAreaField
-                  label="Ονόματα συμμετεχόντων (προαιρετικό)"
+                  label={t("sm2.30")}
                   value={participantNames}
                   onChange={setParticipantNames}
-                  placeholder={"Ένα όνομα ανά γραμμή…"}
+                  placeholder={t("sm2.onePerLine")}
                   rows={3}
                 />
               </motion.div>
@@ -869,13 +879,13 @@ function DetailsStep({
                 className="space-y-5 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-5"
               >
                 <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">
-                  <User className="size-3.5" /> Private εκπαίδευση
+                  <User className="size-3.5" /> {t("sm2.31")}
                 </p>
                 <TextAreaField
-                  label="Σε τι θέλεις να εστιάσουμε;"
+                  label={t("sm2.32")}
                   value={goals}
                   onChange={setGoals}
-                  placeholder="π.χ. fades, θεωρία γεωμετρίας, στυλ…"
+                  placeholder={t("sm2.33")}
                   rows={3}
                 />
               </motion.div>
@@ -883,10 +893,10 @@ function DetailsStep({
           </AnimatePresence>
 
           <TextAreaField
-            label="Σημειώσεις (προαιρετικό)"
+            label={t("sm2.34")}
             value={notes}
             onChange={setNotes}
-            placeholder="Οτιδήποτε άλλο θέλεις να μας πεις…"
+            placeholder={t("sm2.35")}
             rows={2}
           />
 
@@ -898,15 +908,15 @@ function DetailsStep({
               className="mt-0.5 size-4 shrink-0 rounded border-white/30 bg-black accent-white"
             />
             <span className="text-sm leading-relaxed text-zinc-400">
-              Διάβασα και αποδέχομαι τους{" "}
+              {t("sm2.consent1")}{" "}
               <Link
                 to="/terms"
                 target="_blank"
                 className="font-medium text-zinc-200 underline underline-offset-2 hover:text-white"
               >
-                όρους χρήσης
+                {t("sm2.36")}
               </Link>{" "}
-              και την πολιτική ακύρωσης του σεμιναρίου.
+              {t("sm2.consent2")}
             </span>
           </label>
 
@@ -928,7 +938,7 @@ function DetailsStep({
               <Loader2 className="relative size-5 animate-spin" />
             ) : (
               <>
-                <span className="relative">Επιβεβαίωση κράτησης</span>
+                <span className="relative">{t("sm2.37")}</span>
                 <ArrowRight className="relative size-5 transition-transform duration-300 group-enabled:group-hover:translate-x-1" />
               </>
             )}
@@ -957,10 +967,11 @@ function SummaryPill({
   date: string;
   participants: number;
 }) {
+  const { locale } = useI18n();
   return (
     <div className="flex items-center gap-2 rounded-full border border-white/15 bg-black/60 px-4 py-1.5 text-xs text-zinc-300">
       <CalendarIcon className="size-3.5 text-zinc-500" />
-      {fromISO(date).toLocaleDateString("el-GR", { day: "numeric", month: "short" })}
+      {fromISO(date).toLocaleDateString(locale, { day: "numeric", month: "short" })}
       <span className="h-3 w-px bg-white/15" />
       {format === "group" ? `Group · ${participants}` : "Private"}
     </div>
@@ -980,6 +991,7 @@ function BookingSummaryCard({
   fullName: string;
   city: string;
 }) {
+  const { t, locale } = useI18n();
   return (
     <div className="relative h-fit overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-b from-zinc-900/90 to-black p-6">
       <div
@@ -987,16 +999,16 @@ function BookingSummaryCard({
         className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-white/[0.08] blur-[70px]"
       />
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
-        Σύνοψη
+        {t("sm2.38")}
       </p>
       <h3 className={`mt-2 text-xl font-bold ${chromeText}`}>
-        {format === "group" ? "Group seminar" : "Private seminar"}
+        {format === "group" ? t("sm2.groupSem") : t("sm2.privSem")}
       </h3>
       <ul className="mt-5 space-y-3 text-sm text-zinc-300">
         <SummaryRow
           icon={CalendarIcon}
-          label="Ημερομηνία"
-          value={fromISO(date).toLocaleDateString("el-GR", {
+          label={t("sm2.39")}
+          value={fromISO(date).toLocaleDateString(locale, {
             weekday: "short",
             day: "numeric",
             month: "long",
@@ -1004,11 +1016,11 @@ function BookingSummaryCard({
         />
         <SummaryRow
           icon={format === "group" ? Users : User}
-          label="Συμμετέχοντες"
-          value={format === "group" ? `${participants} άτομα` : "1 άτομο"}
+          label={t("sm2.40")}
+          value={format === "group" ? t("sm2.people", { n: participants }) : t("sm2.onePerson")}
         />
-        {fullName && <SummaryRow icon={User} label="Όνομα" value={fullName} />}
-        {city && <SummaryRow icon={MapPin} label="Πόλη" value={city} />}
+        {fullName && <SummaryRow icon={User} label={t("sm2.41")} value={fullName} />}
+        {city && <SummaryRow icon={MapPin} label={t("sm2.42")} value={city} />}
       </ul>
     </div>
   );
@@ -1151,6 +1163,7 @@ function DoneStep({
   participants: number;
   onRestart: () => void;
 }) {
+  const { t, locale } = useI18n();
   return (
     <div className="flex flex-col items-center py-6 text-center">
       <motion.div
@@ -1163,11 +1176,10 @@ function DoneStep({
       </motion.div>
 
       <h2 className={`mt-6 text-2xl font-bold sm:text-3xl ${chromeText}`}>
-        Η κράτηση καταχωρήθηκε!
+        {t("sm2.43")}
       </h2>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-zinc-400">
-        Θα λάβεις email επιβεβαίωσης μόλις ελέγξουμε τη διαθεσιμότητα. Κράτησε
-        τον κωδικό σου για αναφορά.
+        {t("sm2.44")}
       </p>
 
       <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2 font-mono text-sm text-zinc-200">
@@ -1178,16 +1190,16 @@ function DoneStep({
       <div className="mt-8 grid w-full max-w-sm gap-2 rounded-2xl border border-white/10 bg-black/50 p-5 text-left text-sm">
         <SummaryRow
           icon={CalendarIcon}
-          label="Ημερομηνία"
-          value={fromISO(date).toLocaleDateString("el-GR", {
+          label={t("sm2.45")}
+          value={fromISO(date).toLocaleDateString(locale, {
             day: "numeric",
             month: "long",
           })}
         />
         <SummaryRow
           icon={format === "group" ? Users : User}
-          label="Format"
-          value={format === "group" ? `Group · ${participants} άτομα` : "Private"}
+          label={t("sm2.stFormat")}
+          value={format === "group" ? `Group · ${t("sm2.people", { n: participants })}` : "Private"}
         />
       </div>
 
@@ -1196,7 +1208,7 @@ function DoneStep({
         onClick={onRestart}
         className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-zinc-400 transition hover:text-white"
       >
-        Κλείσε άλλο σεμινάριο <ArrowRight className="size-4" />
+        {t("sm2.47")} <ArrowRight className="size-4" />
       </button>
     </div>
   );

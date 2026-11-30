@@ -3,13 +3,14 @@
 
 export const jobsCss = `
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap");
 
 .fj-root{
   /* Height of YOUR root navbar. Change if the page sits too high / low. */
   --fj-nav: clamp(84px, 11vh, 116px);
   --fj-rim: conic-gradient(from 200deg, #ffffff 0deg, #7b828e 55deg, #eef1f6 110deg, #3f444c 170deg, #cfd4dc 230deg, #ffffff 290deg, #6b717c 330deg, #ffffff 360deg);
   --fj-brush: repeating-linear-gradient(90deg, rgba(255,255,255,.026) 0 1px, transparent 1px 3px);
-  --fj-serif: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --fj-serif: "Cormorant Garamond", "EB Garamond", "Times New Roman", Georgia, serif;
 
   position:relative; isolation:isolate; min-height:100vh; padding-top:var(--fj-nav); overflow-x:clip;
   color:#f3f4f6; background:#050505;

@@ -1,6 +1,7 @@
 // src/lib/changePlan.ts
 import { supabase } from "@/lib/supabase";
 import type { PlanId } from "@/lib/plans";
+import { tNow } from "@/lib/i18n";
 
 export const PLAN_RANK: Record<PlanId, number> = { low: 1, mid: 2, high: 3 };
 
@@ -77,11 +78,11 @@ async function callChangePlan<T>(body: { planId: PlanId; preview?: boolean }): P
         if (parseErr instanceof Error && parseErr.message) throw parseErr;
       }
     }
-    throw new Error(error.message || "Η αναβάθμιση δεν μπόρεσε να ολοκληρωθεί.");
+    throw new Error(error.message || tNow("lm2.1"));
   }
 
   const payload = data as (T & { error?: string }) | null;
-  if (!payload) throw new Error("Κενή απάντηση από τον server.");
+  if (!payload) throw new Error(tNow("lm2.2"));
   if (payload.error) throw new Error(payload.error);
   return payload;
 }

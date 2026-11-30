@@ -2,12 +2,14 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import auraLogo from "@/assets/aura.jpg";
+import { useI18n } from "@/lib/i18n";
 
 interface AuraLoaderProps {
   onComplete?: () => void;
 }
 
 export default function AuraLoader({ onComplete }: AuraLoaderProps) {
+  const { t } = useI18n();
   // Step sequence:
   // 1: "Welcome" (1 sec)
   // 2: "To" (1 sec)
@@ -96,7 +98,7 @@ export default function AuraLoader({ onComplete }: AuraLoaderProps) {
           <motion.img
             key="image-aura"
             src={auraLogo}
-            alt="AURA"
+            alt={t("loader.logoAlt")}
             initial={{ opacity: 0, scale: 0.88, filter: "blur(24px)" }}
             animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, scale: 1.06, filter: "blur(24px)" }}

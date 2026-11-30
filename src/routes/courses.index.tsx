@@ -7,13 +7,15 @@ import { getCoursesPageData } from "@/lib/courses";
 import { COURSE_CATEGORIES } from "@/lib/courses.types";
 import { useAsync } from "@/lib/useAsync";
 import { BookOpen, Sparkles, AlertCircle } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/courses/")({
-  head: () => ({ meta: [{ title: "AURA — Courses" }] }),
+  head: () => ({ meta: [{ title: "ΛURΛ — Courses" }] }),
   component: CoursesPage,
 });
 
 function CoursesPage() {
+  const { t } = useI18n();
   const { data, error, loading } = useAsync(getCoursesPageData, []);
 
   const items = data?.items ?? [];
@@ -30,14 +32,13 @@ function CoursesPage() {
         <header className="max-w-2xl">
           <div className="flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-white/50 mb-3">
             <span className="h-px w-8 bg-gradient-to-r from-white/60 to-transparent" />
-            AURA Curriculum
+            {t("ci2.1")}
           </div>
           <h1 className="text-4xl font-extrabold uppercase tracking-tight sm:text-5xl text-white">
-            Η μέθοδος, <span className="chrome-type font-semibold">βίντεο βίντεο.</span>
+            {t("ci2.2")} <span className="chrome-type font-semibold">{t("ci2.3")}</span>
           </h1>
           <p className="mt-5 text-sm leading-relaxed text-white/60 sm:text-base">
-            Τέσσερις κατηγορίες, ένα βίντεο τη φορά. Βρες την τεχνική που ψάχνεις και
-            δες τη ολόκληρη, στην οθόνη σου.
+            {t("ci2.4")}
           </p>
         </header>
 
@@ -53,12 +54,12 @@ function CoursesPage() {
                 <Sparkles className="size-5" />
               </div>
               <p className="text-sm text-white/90">
-                Συνδέσου για να δεις τα βίντεο του πλάνου σου.
+                {t("ci2.5")}
               </p>
             </div>
             <Link to="/login" className="w-full sm:w-auto">
               <ChromeButton type="button" className="w-full sm:w-auto justify-center">
-                ΣΥΝΔΕΣΗ
+                {t("ci2.6")}
               </ChromeButton>
             </Link>
           </motion.div>
@@ -76,12 +77,12 @@ function CoursesPage() {
                 <AlertCircle className="size-5" />
               </div>
               <p className="text-sm text-white/90">
-                Δεν έχεις ενεργό πλάνο που ξεκλειδώνει αυτά τα βίντεο.
+                {t("ci2.7")}
               </p>
             </div>
             <Link to="/pricing" className="w-full sm:w-auto">
               <ChromeButton type="button" className="w-full sm:w-auto justify-center">
-                ΔΕΣ ΤΑ ΠΛΑΝΑ
+                {t("ci2.8")}
               </ChromeButton>
             </Link>
           </motion.div>
@@ -112,7 +113,7 @@ function CoursesPage() {
         {data && items.length === 0 && !loading ? (
           <div className="mt-14 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-sm text-white/50">
             <BookOpen className="size-5 text-white/40" />
-            <span>Δεν υπάρχουν δημοσιευμένα βίντεο ακόμη.</span>
+            <span>{t("ci2.9")}</span>
           </div>
         ) : null}
 
@@ -139,7 +140,7 @@ function CoursesPage() {
 
                   {catItems.length === 0 ? (
                     <p className="mt-6 text-sm text-white/40">
-                      Δεν υπάρχουν ακόμη βίντεο στην κατηγορία {cat.label}.
+                      {t("rx.noVideos", { cat: cat.label })}
                     </p>
                   ) : (
                     <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

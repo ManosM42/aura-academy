@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { submitHaircutReview } from "@/lib/queries";
 import { ArrowLeft, CheckCircle2, AlertCircle, Scissors } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/haircut-review")({
   component: HaircutReviewPage,
@@ -12,6 +13,7 @@ function toArray(fileList: FileList | null): File[] {
 }
 
 function HaircutReviewPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   const [before, setBefore] = useState<File[]>([]);
@@ -30,11 +32,11 @@ function HaircutReviewPage() {
   async function handleSubmit() {
     setErr(null);
     if (before.length === 0 || after.length === 0) {
-      setErr("Χρειάζεται τουλάχιστον μία φωτογραφία Before και μία After.");
+      setErr(t("hrl.1"));
       return;
     }
     if (!methodDescription.trim()) {
-      setErr("Περιγράψτε τη μέθοδο που επιλέξατε.");
+      setErr(t("hrl.2"));
       return;
     }
 
@@ -67,7 +69,7 @@ function HaircutReviewPage() {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-zinc-900/80 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white hover:border-orange-500/40 transition-all backdrop-blur-md shadow-inner group"
         >
           <ArrowLeft className="w-4 h-4 text-orange-400 group-hover:-translate-x-1 transition-transform" />
-          Επιστροφή στο Dashboard
+          {t("hr.1")}
         </Link>
       </div>
 
@@ -75,53 +77,53 @@ function HaircutReviewPage() {
         <header className="p-6 sm:p-8 rounded-3xl bg-zinc-950/80 border border-white/10 shadow-[0_0_40px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-orange-400 text-xs font-semibold tracking-widest uppercase mb-3 shadow-inner">
             <Scissors className="w-3.5 h-3.5" />
-            Haircut Review
+            {t("hr.2")}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Υποβολή Κουρέματος για Review
+            {t("hr.3")}
           </h1>
           <p className="mt-2 text-sm text-zinc-400">
-            Ανέβασε φωτογραφίες πριν / κατά τη διάρκεια / μετά και εξήγησε τη μέθοδο σου. Ένας εκπαιδευτής θα σου δώσει feedback και πόντους.
+            {t("hr.4")}
           </p>
         </header>
 
         <section className="p-6 sm:p-8 rounded-3xl bg-zinc-950/80 border border-white/10 shadow-[0_0_40px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Labeled label="Before *">
+            <Labeled label={t("hr.5")}>
               <input type="file" accept="image/*" multiple onChange={(e) => setBefore(toArray(e.target.files))} className={field} />
             </Labeled>
-            <Labeled label="Process (προαιρετικό)">
+            <Labeled label={t("hr.6")}>
               <input type="file" accept="image/*" multiple onChange={(e) => setProcess(toArray(e.target.files))} className={field} />
             </Labeled>
-            <Labeled label="After *">
+            <Labeled label={t("hr.7")}>
               <input type="file" accept="image/*" multiple onChange={(e) => setAfter(toArray(e.target.files))} className={field} />
             </Labeled>
           </div>
 
-          <Labeled label="Ποια μέθοδο επέλεξες και γιατί *">
+          <Labeled label={t("hr.8")}>
             <textarea
               rows={4}
               className={field}
-              placeholder="π.χ. Skin fade στα πλαγία με #1 guard, scissor-over-comb στο πάνω μέρος γιατί ο πελάτης ήθελε όγκο..."
+              placeholder={t("hr.9")}
               value={methodDescription}
               onChange={(e) => setMethodDescription(e.target.value)}
             />
           </Labeled>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <Labeled label="Τεχνική">
-              <input className={field} placeholder="π.χ. Taper fade" value={technique} onChange={(e) => setTechnique(e.target.value)} />
+            <Labeled label={t("hr.10")}>
+              <input className={field} placeholder={t("hr.11")} value={technique} onChange={(e) => setTechnique(e.target.value)} />
             </Labeled>
-            <Labeled label="Εργαλεία">
-              <input className={field} placeholder="π.χ. #2 guard, thinning shears" value={tools} onChange={(e) => setTools(e.target.value)} />
+            <Labeled label={t("hr.12")}>
+              <input className={field} placeholder={t("hr.13")} value={tools} onChange={(e) => setTools(e.target.value)} />
             </Labeled>
           </div>
 
-          <Labeled label="Επιπλέον σημειώσεις">
+          <Labeled label={t("hr.14")}>
             <textarea
               rows={3}
               className={field}
-              placeholder="Τύπος μαλλιού πελάτη, δυσκολίες που αντιμετώπισες, τι θα έκανες διαφορετικά..."
+              placeholder={t("hr.15")}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
@@ -141,7 +143,7 @@ function HaircutReviewPage() {
           className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 px-8 py-4 text-sm font-bold text-white shadow-[0_0_25px_-5px_rgba(255,90,20,0.5)] hover:shadow-[0_0_35px_-2px_rgba(255,90,20,0.7)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
         >
           <CheckCircle2 className="w-5 h-5" />
-          {busy ? "Υποβολή..." : "Υποβολή για Review"}
+          {busy ? t("hrl.3") : t("hrl.4")}
         </button>
       </div>
     </main>

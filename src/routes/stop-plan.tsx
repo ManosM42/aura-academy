@@ -8,19 +8,20 @@ import { isCancellableStatus, useSubscription } from "@/lib/useSubscription";
 import { getPlan } from "@/lib/plans";
 import { cancelMySubscription } from "@/lib/cancel-subscription";
 import ChromeButton from "@/components/aura/ChromeButton";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/stop-plan")({
-  head: () => ({ meta: [{ title: "AURA — Stop my plan" }] }),
+  head: () => ({ meta: [{ title: "ΛURΛ — Stop my plan" }] }),
   component: StopPlanPage,
 });
 
 const CONFIRM_PHRASE = "STOP MY PLAN";
 
-function formatDate(iso: string | null | undefined): string {
+function formatDate(iso: string | null | undefined, locale: string): string {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return new Intl.DateTimeFormat("el-GR", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -28,6 +29,7 @@ function formatDate(iso: string | null | undefined): string {
 }
 
 function StopPlanPage() {
+  const { t, tc, locale } = useI18n();
   const navigate = useNavigate();
   const { session, loading: authLoading } = useAuth();
   const userId = session?.user.id;
@@ -92,26 +94,26 @@ function StopPlanPage() {
   if (!eligible) {
     return (
       <main className="mx-auto max-w-lg px-5 pb-24 pt-32 text-center sm:pt-40">
-        <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">ΤΟ ΠΑΚΕΤΟ ΜΟΥ</p>
+        <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">{t("sp.1")}</p>
         <h1 className="mt-5 text-2xl font-semibold tracking-tight text-neutral-100">
-          Δεν υπάρχει ενεργή συνδρομή προς ακύρωση
+          {t("sp.2")}
         </h1>
         <p className="mt-3 text-sm text-neutral-400">
-          {subError ?? "Δεν βρέθηκε πακέτο συνδεδεμένο με τον λογαριασμό σου."}
+          {subError ?? t("spl.1")}
         </p>
         <Link to="/profile" className="mt-8 inline-block">
           <ChromeButton type="button" variant="secondary">
-            Πίσω στο προφίλ
+            {t("sp.3")}
           </ChromeButton>
         </Link>
       </main>
     );
   }
 
-  const periodEndLabel = formatDate(subscription!.current_period_end);
+  const periodEndLabel = formatDate(subscription!.current_period_end, locale);
 
   if (result || alreadyScheduled) {
-    const untilLabel = result ? formatDate(result.currentPeriodEnd) : periodEndLabel;
+    const untilLabel = result ? formatDate(result.currentPeriodEnd, locale) : periodEndLabel;
     return (
       <main className="mx-auto max-w-lg px-5 pb-24 pt-32 sm:pt-40">
         <motion.div
@@ -122,15 +124,14 @@ function StopPlanPage() {
         >
           <CheckCircle2 className="mx-auto size-10 text-emerald-400" />
           <h1 className="mt-4 text-2xl font-semibold text-white">
-            Το πακέτο σου θα σταματήσει
+            {t("sp.4")}
           </h1>
           <p className="mt-3 text-sm text-white/70">
-            Κρατάς πλήρη πρόσβαση μέχρι{" "}
-            <span className="font-semibold text-white">{untilLabel}</span>. Μετά από
-            αυτή την ημερομηνία δεν θα χρεωθείς ξανά και η συνδρομή δεν θα ανανεωθεί.
+            {t("sp.keep")}{" "}
+            <span className="font-semibold text-white">{untilLabel}</span>{t("sp.5")}
           </p>
           <Link to="/profile" className="mt-8 inline-block">
-            <ChromeButton type="button">Πίσω στο προφίλ</ChromeButton>
+            <ChromeButton type="button">{t("sp.6")}</ChromeButton>
           </Link>
         </motion.div>
       </main>
@@ -145,27 +146,25 @@ function StopPlanPage() {
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       >
         <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">
-          ΤΟ ΠΑΚΕΤΟ ΜΟΥ
+          {t("sp.7")}
         </p>
         <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">
-          Σταμάτησε το πακέτο σου
+          {t("sp.8")}
         </h1>
 
         <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <p className="text-sm text-white/60">Τρέχον πακέτο</p>
+          <p className="text-sm text-white/60">{t("sp.9")}</p>
           <p className="mt-1 text-lg font-semibold text-white">
-            {plan?.name ?? subscription!.plan_id}
+            {plan ? tc(plan.name) : subscription!.plan_id}
           </p>
-          {plan && <p className="mt-1 text-sm text-white/50">{plan.priceLabel} / μήνα</p>}
+          {plan && <p className="mt-1 text-sm text-white/50">{plan.priceLabel} {t("sp.perMonth")}</p>}
         </div>
 
         <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-400" />
           <p className="text-sm leading-relaxed text-amber-100/90">
-            Δεν χρεώνεσαι ξανά και δεν χάνεις τίποτα από ό,τι έχεις ήδη πληρώσει: κρατάς
-            πρόσβαση μέχρι{" "}
-            <span className="font-semibold text-white">{periodEndLabel}</span>. Από την
-            επόμενη περίοδο χρέωσης η συνδρομή απλώς δεν θα ανανεωθεί.
+            {t("sp.keep2")}{" "}
+            <span className="font-semibold text-white">{periodEndLabel}</span>{t("sp.10")}
           </p>
         </div>
 
@@ -178,14 +177,14 @@ function StopPlanPage() {
               className="mt-0.5 size-4 shrink-0 rounded border-white/20 bg-transparent accent-white"
             />
             <span>
-              Διάβασα και συμφωνώ με τους{" "}
+              {t("sp.agree")}{" "}
               <Link
                 to="/terms"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-4 hover:text-white"
               >
-                Όρους Χρήσης
+                {t("sp.11")}
               </Link>
               .
             </span>
@@ -196,7 +195,7 @@ function StopPlanPage() {
               htmlFor="stop-phrase"
               className="mb-1.5 block text-xs uppercase tracking-[0.2em] text-white/40"
             >
-              Γράψε «{CONFIRM_PHRASE}» για επιβεβαίωση
+              {t("sp.type", { phrase: CONFIRM_PHRASE })}
             </label>
             <input
               id="stop-phrase"
@@ -223,11 +222,11 @@ function StopPlanPage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <ChromeButton type="button" onClick={handleConfirm} disabled={!canConfirm}>
             {submitting && <Loader2 className="mr-2 size-4 animate-spin" />}
-            Confirm
+            {t("sp.confirm")}
           </ChromeButton>
           <Link to="/profile">
             <ChromeButton type="button" variant="secondary">
-              Άσε το πακέτο μου όπως είναι
+              {t("sp.12")}
             </ChromeButton>
           </Link>
         </div>

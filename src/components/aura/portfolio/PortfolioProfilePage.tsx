@@ -18,6 +18,7 @@ import { pfCss } from "./pfStyles";
 import PostViewer from "./PostViewer";
 import NewPostModal from "./NewPostModal";
 import UpgradePopup from "./UpgradePopup";
+import { useI18n } from "@/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -32,6 +33,7 @@ async function loadAllPosts(userId: string): Promise<PortfolioPost[]> {
 }
 
 export default function PortfolioProfilePage({ slug }: { slug: string }) {
+  const { t } = useI18n();
   const { user, loading: authLoading } = useAuthUser();
   const { isElite, loading: eliteLoading } = useIsElite(user?.id);
 
@@ -57,7 +59,7 @@ export default function PortfolioProfilePage({ slug }: { slug: string }) {
         if (p) setPosts(await loadAllPosts(p.user_id));
         else setPosts([]);
       } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : "Κάτι πήγε στραβά.");
+        if (active) setError(e instanceof Error ? e.message : t("ppl.1"));
       } finally {
         if (active) setLoading(false);
       }
@@ -165,10 +167,10 @@ export default function PortfolioProfilePage({ slug }: { slug: string }) {
     return shell(
       <div className="pf-panel mx-auto max-w-md p-10 text-center">
         <Lock className="mx-auto size-9 text-white/40" />
-        <h1 className="pf-title mt-4 text-2xl font-bold">Το portfolio δεν βρέθηκε</h1>
-        <p className="mt-2 text-sm text-white/55">Μπορεί να μην υπάρχει ή να μην είναι ενεργό αυτή τη στιγμή.</p>
+        <h1 className="pf-title mt-4 text-2xl font-bold">{t("ppf.1")}</h1>
+        <p className="mt-2 text-sm text-white/55">{t("ppf.2")}</p>
         <Link to="/portfolios" className="pf-btn pf-btn-solid mt-6">
-          <ArrowLeft className="size-4" /> Όλα τα portfolios
+          <ArrowLeft className="size-4" /> {t("ppf.3")}
         </Link>
       </div>,
     );
@@ -188,11 +190,11 @@ export default function PortfolioProfilePage({ slug }: { slug: string }) {
             <div className="pf-toast mt-5" role="status">
               <Lock className="mt-0.5 size-4 shrink-0" />
               <span>
-                Το portfolio σου είναι κρυφό γιατί η συνδρομή AURA ELITE δεν είναι ενεργή.{" "}
+                {t("fx.hidden")}{" "}
                 <Link to="/pricing" className="font-semibold underline underline-offset-4">
-                  Ανανέωσε
+                  {t("ppf.5")}
                 </Link>{" "}
-                για να εμφανιστεί ξανά.
+                {t("fx.reappear")}
               </span>
             </div>
           )}
@@ -225,11 +227,11 @@ export default function PortfolioProfilePage({ slug }: { slug: string }) {
               {info.is_owner && (
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
                   <Link to="/portfolios/create" className="pf-btn">
-                    <Pencil className="size-3.5" /> Επεξεργασία
+                    <Pencil className="size-3.5" /> {t("ppf.7")}
                   </Link>
                   {canPost && (
                     <button type="button" className="pf-btn pf-btn-solid" onClick={() => setUploading(true)}>
-                      <Plus className="size-4" /> Νέο post
+                      <Plus className="size-4" /> {t("ppf.8")}
                     </button>
                   )}
                 </div>
@@ -278,11 +280,11 @@ export default function PortfolioProfilePage({ slug }: { slug: string }) {
             <div className="mx-auto mt-14 max-w-sm text-center">
               <ImagePlus className="mx-auto size-10 text-white/35" />
               <p className="mt-4 text-sm text-white/55">
-                {info.is_owner ? "Ανέβασε την πρώτη σου δουλειά." : "Δεν υπάρχουν posts ακόμα."}
+                {info.is_owner ? t("ppl.2") : t("ppl.3")}
               </p>
               {canPost && (
                 <button type="button" className="pf-btn pf-btn-solid mt-6" onClick={() => setUploading(true)}>
-                  <Plus className="size-4" /> Νέο post
+                  <Plus className="size-4" /> {t("ppf.11")}
                 </button>
               )}
             </div>
@@ -297,7 +299,7 @@ export default function PortfolioProfilePage({ slug }: { slug: string }) {
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.5, delay: Math.min(i, 12) * 0.04, ease: EASE }}
                   onClick={() => setViewIndex(i)}
-                  aria-label={`Άνοιγμα post ${i + 1}`}
+                  aria-label={t("ppo.open", { n: i + 1 })}
                 >
                   <img src={imageUrl(p.image_path)} alt={p.caption ? p.caption.slice(0, 80) : ""} loading="lazy" />
                   <span className="pf-tile-over">

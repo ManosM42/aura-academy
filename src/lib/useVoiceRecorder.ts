@@ -1,6 +1,7 @@
 // src/lib/useVoiceRecorder.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { tNow } from "@/lib/i18n";
 
 export const MAX_VOICE_MS = 120_000; // 2 minutes
 export const MIN_VOICE_MS = 700;
@@ -49,10 +50,10 @@ function toWaveform(samples: number[]): number[] {
 function micError(e: unknown): string {
   const name = (e as any)?.name as string | undefined;
   if (name === "NotAllowedError" || name === "SecurityError") {
-    return "Microphone access is blocked. Allow it in your browser settings and try again.";
+    return tNow("vr2.1");
   }
-  if (name === "NotFoundError" || name === "OverconstrainedError") return "No microphone was found.";
-  return "Could not start the microphone.";
+  if (name === "NotFoundError" || name === "OverconstrainedError") return tNow("vr2.2");
+  return tNow("vr2.3");
 }
 
 export function useVoiceRecorder() {

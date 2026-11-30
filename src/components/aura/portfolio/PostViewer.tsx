@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, Gem, Heart, Loader2, MoreHorizontal, Trash2, X } from "lucide-react";
 import { imageUrl, type PortfolioPost } from "@/lib/portfolio";
+import { useI18n } from "@/lib/i18n";
 
 export interface ViewerAuthor {
   name: string;
@@ -52,6 +53,7 @@ export default function PostViewer({
   onLike,
   onDelete,
 }: Props) {
+  const { t } = useI18n();
   const post = posts[index];
   const [burst, setBurst] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -122,7 +124,7 @@ export default function PostViewer({
     try {
       await onDelete(post!);
     } catch (e) {
-      setDeleteError(e instanceof Error ? e.message : "Η διαγραφή απέτυχε.");
+      setDeleteError(e instanceof Error ? e.message : t("pvl.1"));
       setDeleting(false);
     }
   }
@@ -147,7 +149,7 @@ export default function PostViewer({
         type="button"
         onClick={onClose}
         onPointerDown={(e) => e.stopPropagation()}
-        aria-label="Κλείσιμο"
+        aria-label={t("pv.1")}
         className="pf-iconbtn fixed right-4 top-4 z-[75]"
       >
         <X className="size-5" />
@@ -178,7 +180,7 @@ export default function PostViewer({
             <motion.img
               key={post.id}
               src={src}
-              alt={post.caption ? post.caption.slice(0, 120) : `Post από ${author.name}`}
+              alt={post.caption ? post.caption.slice(0, 120) : t("pvo.by", { name: author.name })}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -188,12 +190,12 @@ export default function PostViewer({
           </AnimatePresence>
 
           {hasPrev && (
-            <button type="button" className="pf-iconbtn pf-nav left-3" onClick={() => onIndex(index - 1)} aria-label="Προηγούμενο post">
+            <button type="button" className="pf-iconbtn pf-nav left-3" onClick={() => onIndex(index - 1)} aria-label={t("pv.3")}>
               <ChevronLeft className="size-5" />
             </button>
           )}
           {hasNext && (
-            <button type="button" className="pf-iconbtn pf-nav right-3" onClick={() => onIndex(index + 1)} aria-label="Επόμενο post">
+            <button type="button" className="pf-iconbtn pf-nav right-3" onClick={() => onIndex(index + 1)} aria-label={t("pv.4")}>
               <ChevronRight className="size-5" />
             </button>
           )}
@@ -231,7 +233,7 @@ export default function PostViewer({
                   type="button"
                   className="pf-iconbtn"
                   style={{ width: 34, height: 34 }}
-                  aria-label="Επιλογές"
+                  aria-label={t("pv.6")}
                   aria-expanded={menuOpen}
                   onClick={() => setMenuOpen((o) => !o)}
                 >
@@ -248,7 +250,7 @@ export default function PostViewer({
                         setConfirming(true);
                       }}
                     >
-                      <Trash2 className="size-4" /> Διαγραφή post
+                      <Trash2 className="size-4" /> {t("pv.7")}
                     </button>
                   </div>
                 )}
@@ -263,7 +265,7 @@ export default function PostViewer({
                 {post.caption}
               </p>
             ) : (
-              <p className="text-sm italic text-white/30">Χωρίς περιγραφή.</p>
+              <p className="text-sm italic text-white/30">{t("pv.8")}</p>
             )}
           </div>
 
@@ -274,7 +276,7 @@ export default function PostViewer({
                 className={`pf-heart-btn ${post.liked_by_me ? "pf-heart-on" : ""}`}
                 onClick={like}
                 aria-pressed={post.liked_by_me}
-                aria-label={post.liked_by_me ? "Αφαίρεση like" : "Like"}
+                aria-label={post.liked_by_me ? t("pvl.2") : "Like"}
               >
                 <Heart className="size-7" strokeWidth={1.6} />
               </button>
@@ -283,7 +285,7 @@ export default function PostViewer({
                   type="button"
                   className="pf-heart-btn min-[900px]:hidden"
                   onClick={() => setConfirming(true)}
-                  aria-label="Διαγραφή post"
+                  aria-label={t("pv.9")}
                   style={{ marginLeft: "auto" }}
                 >
                   <Trash2 className="size-5" />
@@ -299,9 +301,9 @@ export default function PostViewer({
             {hint && (
               <p className="mx-2 mt-3 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white/70" role="status">
                 <Link to="/login" className="font-semibold text-white underline underline-offset-4">
-                  Συνδέσου
+                  {t("pv.10")}
                 </Link>{" "}
-                για να κάνεις like.
+                {t("fx.toLike")}
               </p>
             )}
           </footer>
@@ -309,16 +311,16 @@ export default function PostViewer({
           {confirming && (
             <div className="absolute inset-0 z-10 grid place-items-center bg-black/80 p-6 text-center backdrop-blur-sm">
               <div>
-                <p className="text-sm text-white/85">Να διαγραφεί αυτό το post;</p>
-                <p className="mt-1 text-xs text-white/45">Δεν μπορεί να αναιρεθεί.</p>
+                <p className="text-sm text-white/85">{t("pv.11")}</p>
+                <p className="mt-1 text-xs text-white/45">{t("pv.12")}</p>
                 {deleteError && <p className="mt-3 text-xs text-red-300">{deleteError}</p>}
                 <div className="mt-5 flex justify-center gap-3">
                   <button type="button" className="pf-btn" onClick={() => setConfirming(false)} disabled={deleting}>
-                    Άκυρο
+                    {t("pv.13")}
                   </button>
                   <button type="button" className="pf-btn pf-btn-danger" onClick={() => void confirmDelete()} disabled={deleting}>
                     {deleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
-                    Διαγραφή
+                    {t("fx.delete")}
                   </button>
                 </div>
               </div>

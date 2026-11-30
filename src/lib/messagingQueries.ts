@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { getCurrentUserId } from "@/lib/queries";
 import type { Profile } from "@/lib/database.types";
 import type { ConversationOtherUser, ConversationSummary, Message } from "@/lib/messaging.types";
+import { tNow } from "@/lib/i18n";
 
 // --- Profile lookup (για το UserProfileModal) ----------------
 
@@ -124,7 +125,7 @@ export async function sendMessage(
 ): Promise<Message> {
   const uid = await getCurrentUserId();
   const trimmed = content.trim();
-  if (!trimmed) throw new Error("Το μήνυμα είναι κενό.");
+  if (!trimmed) throw new Error(tNow("lm6.1"));
   const { data, error } = await supabase
     .from("messages")
     .insert({

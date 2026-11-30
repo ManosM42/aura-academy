@@ -13,6 +13,7 @@ import { ErrorState, LoadingSkeleton } from "@/components/aura/States";
 import { MediaThumb } from "@/components/aura/MediaThumb";
 import type { Submission } from "@/lib/database.types";
 import { Sparkles, Upload, CheckCircle2, Save, AlertCircle, FileCheck, Award, MessageSquare } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/practice/$assignmentId")({
   component: PracticePage,
@@ -64,6 +65,7 @@ function SubmissionForm({
   draft: Submission;
   onSubmitted: () => void;
 }) {
+  const { t } = useI18n();
   const [form, setForm] = useState({
     client_context: draft.client_context ?? "",
     observations: draft.observations ?? "",
@@ -101,9 +103,9 @@ function SubmissionForm({
         process_media: next.process,
         after_media: next.after,
       });
-      setMsg("Τα αρχεία ανέβηκαν επιτυχώς.");
+      setMsg(t("prl.1"));
     } catch (e) {
-      setMsg("Αποτυχία upload: " + (e as Error).message);
+      setMsg(t("prl.2") + (e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -113,9 +115,9 @@ function SubmissionForm({
     setBusy(true);
     try {
       await saveSubmission(draft.id, form);
-      setMsg("Το προσχέδιο αποθηκεύτηκε.");
+      setMsg(t("prl.3"));
     } catch (e) {
-      setMsg("Αποτυχία αποθήκευσης: " + (e as Error).message);
+      setMsg(t("prl.4") + (e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -123,17 +125,17 @@ function SubmissionForm({
 
   async function handleSubmit() {
     if (media.after.length === 0) {
-      setMsg("Χρειάζεται τουλάχιστον μία φωτογραφία αποτελέσματος (after).");
+      setMsg(t("prl.5"));
       return;
     }
     setBusy(true);
     try {
       await saveSubmission(draft.id, form);
       await submitSubmission(draft.id);
-      setMsg("Η υποβολή στάλθηκε για αξιολόγηση.");
+      setMsg(t("prl.6"));
       onSubmitted();
     } catch (e) {
-      setMsg("Αποτυχία υποβολής: " + (e as Error).message);
+      setMsg(t("prl.7") + (e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -149,7 +151,7 @@ function SubmissionForm({
         <div>
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-orange-400 text-xs font-semibold tracking-widest uppercase mb-3 shadow-inner">
             <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-            Practice Assignment
+            {t("pr.1")}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
             {assignment.title}
@@ -170,7 +172,7 @@ function SubmissionForm({
         <section className="p-6 sm:p-8 rounded-3xl bg-zinc-950/80 border border-white/10 shadow-[0_0_40px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl">
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white/70 flex items-center gap-2">
             <FileCheck className="w-4 h-4 text-orange-400" />
-            Submission Checklist
+            {t("pr.2")}
           </h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-zinc-300">
             {assignment.checklist.map((item, i) => (
@@ -195,7 +197,7 @@ function SubmissionForm({
                 {!locked && draft.status !== "passed" && (
                   <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white hover:bg-orange-500 hover:border-orange-500 transition-all duration-300 group shadow-inner">
                     <Upload className="w-3.5 h-3.5 text-orange-400 group-hover:text-white" />
-                    <span>Upload</span>
+                    <span>{t("pr.3")}</span>
                     <input
                       type="file"
                       multiple
@@ -215,7 +217,7 @@ function SubmissionForm({
                 </div>
               ) : (
                 <div className="py-8 text-center border border-dashed border-white/10 rounded-2xl bg-black/20">
-                  <p className="text-xs text-zinc-600">Κανένα αρχείο ακόμη.</p>
+                  <p className="text-xs text-zinc-600">{t("pr.4")}</p>
                 </div>
               )}
             </div>
@@ -227,50 +229,50 @@ function SubmissionForm({
       <section className="p-6 sm:p-8 rounded-3xl bg-zinc-950/80 border border-white/10 shadow-[0_0_40px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl space-y-6">
         <h2 className="text-sm font-bold uppercase tracking-wider text-white/70 flex items-center gap-2">
           <MessageSquare className="w-4 h-4 text-orange-400" />
-          Λεπτομέρειες & Αυτο-αξιολόγηση
+          {t("pr.5")}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Textarea
-            label="Client context"
+            label={t("pr.6")}
             value={form.client_context}
             disabled={locked || draft.status === "passed"}
             onChange={(v) => setForm({ ...form, client_context: v })}
             className={field}
-            placeholder="Περιγράψτε το προφίλ και τις ανάγκες του πελάτη..."
+            placeholder={t("pr.7")}
           />
           <Textarea
-            label="Παρατηρήσεις"
+            label={t("pr.8")}
             value={form.observations}
             disabled={locked || draft.status === "passed"}
             onChange={(v) => setForm({ ...form, observations: v })}
             className={field}
-            placeholder="Σημαντικές παρατηρήσεις κατά τη διαδικασία..."
+            placeholder={t("pr.9")}
           />
           <Textarea
-            label="Επιδιωκόμενο αποτέλεσμα"
+            label={t("pr.10")}
             value={form.intended_result}
             disabled={locked || draft.status === "passed"}
             onChange={(v) => setForm({ ...form, intended_result: v })}
             className={field}
-            placeholder="Ποιος ήταν ο στόχος του κουρέματος..."
+            placeholder={t("pr.11")}
           />
           <Textarea
-            label="Τεχνική & γιατί"
+            label={t("pr.12")}
             value={form.technique}
             disabled={locked || draft.status === "passed"}
             onChange={(v) => setForm({ ...form, technique: v })}
             className={field}
-            placeholder="Εξηγείστε τις τεχνικές που χρησιμοποιήσατε..."
+            placeholder={t("pr.13")}
           />
         </div>
         <div>
           <Textarea
-            label="Αυτο-αξιολόγηση"
+            label={t("pr.14")}
             value={form.self_evaluation}
             disabled={locked || draft.status === "passed"}
             onChange={(v) => setForm({ ...form, self_evaluation: v })}
             className={field}
-            placeholder="Πώς κρίνετε εσείς προσωπικά το αποτέλεσμα;"
+            placeholder={t("pr.15")}
           />
         </div>
       </section>
@@ -291,7 +293,7 @@ function SubmissionForm({
             className="flex items-center gap-2 rounded-2xl border border-white/15 bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-zinc-800 hover:border-white/30 disabled:opacity-50 cursor-pointer shadow-inner"
           >
             <Save className="w-4 h-4 text-orange-400" />
-            Αποθήκευση προσχεδίου
+            {t("pr.16")}
           </button>
           <button
             onClick={handleSubmit}
@@ -299,7 +301,7 @@ function SubmissionForm({
             className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 px-8 py-3.5 text-sm font-bold text-white shadow-[0_0_25px_-5px_rgba(255,90,20,0.5)] hover:shadow-[0_0_35px_-2px_rgba(255,90,20,0.7)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
           >
             <CheckCircle2 className="w-5 h-5" />
-            Υποβολή για αξιολόγηση
+            {t("pr.17")}
           </button>
         </div>
       )}
@@ -310,7 +312,7 @@ function SubmissionForm({
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-orange-400 flex items-center gap-2">
               <Award className="w-5 h-5" />
-              Feedback Εκπαιδευτή
+              {t("pr.18")}
             </h2>
             {review.data.score != null && (
               <div className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500">
@@ -320,10 +322,10 @@ function SubmissionForm({
             )}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-            <FeedbackBlock label="Δυνατά σημεία" value={review.data.strengths} />
-            <FeedbackBlock label="Τεχνικά κενά" value={review.data.technical_gaps} />
-            <FeedbackBlock label="Κενά μεθόδου" value={review.data.method_gaps} />
-            <FeedbackBlock label="Επόμενες ενέργειες" value={review.data.next_actions} />
+            <FeedbackBlock label={t("pr.19")} value={review.data.strengths} />
+            <FeedbackBlock label={t("pr.20")} value={review.data.technical_gaps} />
+            <FeedbackBlock label={t("pr.21")} value={review.data.method_gaps} />
+            <FeedbackBlock label={t("pr.22")} value={review.data.next_actions} />
           </div>
         </section>
       )}

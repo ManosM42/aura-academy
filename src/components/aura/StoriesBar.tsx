@@ -4,6 +4,7 @@ import { useAsync } from "@/lib/useAsync";
 import { getActiveStories } from "@/lib/queries";
 import CreateStoryModal from "@/components/aura/CreateStoryModal";
 import StoryViewer from "@/components/aura/StoryViewer";
+import { useI18n } from "@/lib/i18n";
 
 export default function StoriesBar({
   currentUserId,
@@ -14,6 +15,7 @@ export default function StoriesBar({
   currentUserAvatar: string | null;
   currentUserName: string | null;
 }) {
+  const { t } = useI18n();
   const stories = useAsync(getActiveStories, []);
   const [createOpen, setCreateOpen] = useState(false);
   const [viewerGroupIndex, setViewerGroupIndex] = useState<number | null>(null);
@@ -61,7 +63,7 @@ export default function StoriesBar({
               <Plus size={12} strokeWidth={3} />
             </span>
           </button>
-          <span className="max-w-[64px] truncate text-[11px] text-white/70">Εσύ</span>
+          <span className="max-w-[64px] truncate text-[11px] text-white/70">{t("sb2.1")}</span>
         </div>
 
         {/* Everyone else */}
@@ -89,7 +91,7 @@ export default function StoriesBar({
                 </div>
               </button>
               <span className="max-w-[64px] truncate text-[11px] text-white/70">
-                {g.author.full_name ?? "Χρήστης"}
+                {g.author.full_name ?? t("sb.1")}
               </span>
             </div>
           ))}

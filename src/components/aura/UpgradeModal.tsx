@@ -25,6 +25,7 @@ import {
   type UpgradePreview,
   type UpgradeResult,
 } from "@/lib/changePlan";
+import { useI18n } from "@/lib/i18n";
 
 interface UpgradeModalProps {
   /** The plan the user wants to upgrade TO. */
@@ -41,9 +42,9 @@ const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
 
-function fmtDate(iso: string | null | undefined): string {
+function fmtDate(iso: string | null | undefined, locale: string): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
 }
 
 const BRANDS: Record<string, string> = {
@@ -56,8 +57,8 @@ const BRANDS: Record<string, string> = {
   unionpay: "UnionPay",
 };
 
-function cardLabel(card: CardInfo | null): string {
-  if (!card) return "your saved card";
+function cardLabel(card: CardInfo | null, fallback: string): string {
+  if (!card) return fallback;
   const brand = BRANDS[card.brand] ?? card.brand.charAt(0).toUpperCase() + card.brand.slice(1);
   return `${brand} •••• ${card.last4}`;
 }
@@ -88,6 +89,7 @@ function effectiveFeatures(plan: AuraPlan, all: AuraPlan[], seen = new Set<strin
 /* ------------------------------------------------------------------ */
 
 export default function UpgradeModal({ plan, open, onClose, onUpgraded }: UpgradeModalProps) {
+  const { t, tc, locale } = useI18n();
   const { plans } = usePlans();
   const navigate = useNavigate();
   const reduce = useReducedMotion();
@@ -101,7 +103,7 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
   const [typed, setTyped] = useState("");
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
-  const phrase = `Upgrade to ${plan.name}`;
+  const phrase = t("um.phrase", { plan: tc(plan.name) });
   const phraseOk = normalize(typed) === normalize(phrase);
   const canConfirm = !!preview && terms && phraseOk && !submitting && !done;
 
@@ -122,7 +124,7 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
         if (active) setPreview(p);
       })
       .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : "Couldn’t load the upgrade details.");
+        if (active) setError(err instanceof Error ? err.message : t("um.errLoad"));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -171,7 +173,7 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
       setDone(result);
       onUpgraded();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "The upgrade failed. Nothing was charged.");
+      setError(err instanceof Error ? err.message : t("um.errFail"));
     } finally {
       setSubmitting(false);
     }
@@ -194,7 +196,7 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
       <style>{css}</style>
       <button
         type="button"
-        aria-label="Close"
+        aria-label={t("um.1")}
         onClick={() => !submitting && onClose()}
         className="absolute inset-0 h-full w-full cursor-default"
         tabIndex={-1}
@@ -212,9 +214,9 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
           <div className="um-card">
             <header className="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-4 sm:px-8">
               <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-[0.45em] text-white/40">AURA UPGRADE</p>
+                <p className="text-[10px] uppercase tracking-[0.45em] text-white/40">{t("um.2")}</p>
                 <h2 id="aura-upgrade-title" className="um-title mt-1 truncate text-xl font-bold tracking-wide">
-                  {done ? "Upgrade complete" : `Upgrade to ${plan.name}`}
+                  {done ? t("um.complete") : t("um.phrase", { plan: tc(plan.name) })}
                 </h2>
               </div>
               <button
@@ -222,7 +224,7 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
-                aria-label="Close"
+                aria-label={t("um.3")}
                 className="um-icon-btn"
               >
                 <X className="size-4" />
@@ -273,7 +275,7 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
                       <form onSubmit={(e) => void confirm(e)} noValidate className="space-y-7">
                         {/* from -> to */}
                         <div className="flex items-center justify-center gap-3 sm:gap-5">
-                          <span className="um-chip text-white/55">{preview.currentPlanName}</span>
+                          <span className="um-chip text-white/55">{tc(preview.currentPlanName)}</span>
                           <motion.span
                             animate={reduce ? undefined : { x: [0, 5, 0] }}
                             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
@@ -282,32 +284,32 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
                           >
                             <ArrowRight className="size-5" />
                           </motion.span>
-                          <span className="um-chip um-chip-hi">{preview.targetPlanName}</span>
+                          <span className="um-chip um-chip-hi">{tc(preview.targetPlanName)}</span>
                         </div>
 
                         {/* payment summary */}
-                        <section aria-label="Payment summary" className="um-panel p-5 sm:p-6">
+                        <section aria-label={t("um.4")} className="um-panel p-5 sm:p-6">
                           <dl className="space-y-3 text-sm">
                             <div className="flex items-baseline justify-between gap-4 text-white/60">
-                              <dt>{preview.targetPlanName} · monthly price</dt>
+                              <dt>{tc(preview.targetPlanName)} · {t("um.monthly")}</dt>
                               <dd className="tabular-nums">{money(preview.newAmountCents)}</dd>
                             </div>
                             <div className="flex items-baseline justify-between gap-4 text-white/60">
-                              <dt>Days left in this billing period</dt>
+                              <dt>{t("um.5")}</dt>
                               <dd className="tabular-nums">
                                 {preview.remainingDays} of {preview.periodDays} days
                               </dd>
                             </div>
                             {preview.creditCents > 0 && (
                               <div className="flex items-baseline justify-between gap-4 text-white/60">
-                                <dt>Credit for unused days of {preview.currentPlanName}</dt>
+                                <dt>{t("um.credit", { plan: tc(preview.currentPlanName) })}</dt>
                                 <dd className="tabular-nums text-emerald-300/90">−{money(preview.creditCents)}</dd>
                               </div>
                             )}
                             <div className="flex items-end justify-between gap-4 border-t border-white/10 pt-4">
                               <dt>
                                 <span className="block text-[11px] font-semibold uppercase tracking-[0.25em] text-white">
-                                  Due today
+                                  {t("um.6")}
                                 </span>
                                 <span className="mt-1 block text-[11px] text-white/40">
                                   {money(preview.newAmountCents)} × {preview.remainingDays}/{preview.periodDays}
@@ -321,26 +323,23 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
 
                           <ul className="mt-6 space-y-3.5 border-t border-white/[0.07] pt-5 text-[13px] leading-relaxed text-white/60">
                             <Detail icon={<CreditCard className="size-4" />}>
-                              Charged to <strong className="font-medium text-white/85">{cardLabel(preview.card)}</strong>,
-                              the card you already use for your subscription.
+                              {t("um.7")} <strong className="font-medium text-white/85">{cardLabel(preview.card, t("um.savedCard"))}</strong>{t("um.8")}
                             </Detail>
                             <Detail icon={<CalendarClock className="size-4" />}>
-                              Your billing date <strong className="font-medium text-white/85">does not change</strong>. On{" "}
-                              <strong className="font-medium text-white/85">{fmtDate(preview.renewalDate)}</strong> you
-                              pay the full {money(preview.newAmountCents)} for {preview.targetPlanName}.
+                              {t("um.9")} <strong className="font-medium text-white/85">{t("um.10")}</strong>{t("um.onDate")}{" "}
+                              <strong className="font-medium text-white/85">{fmtDate(preview.renewalDate, locale)}</strong>{t("um.payFull", { amount: money(preview.newAmountCents), plan: tc(preview.targetPlanName) })}
                             </Detail>
                             <Detail icon={<Receipt className="size-4" />}>
-                              Today you pay {preview.targetPlanName} only for the {preview.remainingDays} days left in
-                              this period. Prices include VAT. Cancel any time.
+                              {t("um.today", { plan: tc(preview.targetPlanName), days: preview.remainingDays })}
                             </Detail>
                             <Detail icon={<ShieldCheck className="size-4" />}>
-                              Secure payment. If the payment fails, nothing changes on your account.
+                              {t("um.11")}
                             </Detail>
                           </ul>
                         </section>
 
                         {/* verification */}
-                        <section aria-label="Confirmation" className="space-y-4">
+                        <section aria-label={t("um.12")} className="space-y-4">
                           <label className="um-check-row">
                             <input
                               type="checkbox"
@@ -350,17 +349,16 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
                               className="um-checkbox"
                             />
                             <span className="text-[13px] leading-relaxed text-white/65">
-                              I accept the{" "}
+                              {t("um.accept")}{" "}
                               <Link
                                 to="/terms"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-white underline underline-offset-4 transition-colors hover:text-white/70"
                               >
-                                Terms of Service
+                                {t("um.13")}
                               </Link>{" "}
-                              and agree to be charged {money(preview.dueTodayCents)} now and{" "}
-                              {money(preview.newAmountCents)} every month from {fmtDate(preview.renewalDate)}.
+                              {t("um.agree", { now: money(preview.dueTodayCents), monthly: money(preview.newAmountCents), date: fmtDate(preview.renewalDate, locale) })}
                             </span>
                           </label>
 
@@ -369,7 +367,7 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
                               htmlFor="upgrade-confirm"
                               className="mb-2 block text-[11px] uppercase tracking-[0.2em] text-white/45"
                             >
-                              Type <span className="text-white">“{phrase}”</span> to confirm
+                              {t("um.14")} <span className="text-white">“{phrase}”</span> {t("um.15")}
                             </label>
                             <div className="relative">
                               <input
@@ -411,14 +409,14 @@ export default function UpgradeModal({ plan, open, onClose, onUpgraded }: Upgrad
                           <button type="submit" disabled={!canConfirm} className="um-primary flex-1">
                             {submitting ? (
                               <>
-                                <Loader2 className="size-4 animate-spin" /> Processing payment…
+                                <Loader2 className="size-4 animate-spin" /> {t("um.16")}
                               </>
                             ) : (
                               <>Confirm &amp; pay {money(preview.dueTodayCents)}</>
                             )}
                           </button>
                           <button type="button" onClick={onClose} disabled={submitting} className="um-ghost">
-                            Cancel
+                            {t("um.17")}
                           </button>
                         </div>
                       </form>
@@ -450,8 +448,9 @@ function Detail({ icon, children }: { icon: React.ReactNode; children: React.Rea
 }
 
 function ReviewSkeleton() {
+  const { t } = useI18n();
   return (
-    <div className="space-y-5" aria-busy="true" role="status" aria-label="Loading">
+    <div className="space-y-5" aria-busy="true" role="status" aria-label={t("um.18")}>
       <div className="mx-auto h-9 w-2/3 animate-pulse rounded-full bg-white/[0.06]" />
       <div className="h-48 animate-pulse rounded-2xl bg-white/[0.04]" />
       <div className="h-24 animate-pulse rounded-2xl bg-white/[0.04]" />
@@ -478,6 +477,7 @@ function ThankYou({
   onAcademy: () => void;
   onClose: () => void;
 }) {
+  const { t, locale } = useI18n();
   const charged = result.chargedCents ?? preview?.dueTodayCents ?? null;
   const card = result.card ?? preview?.card ?? null;
   const monthly = preview?.newAmountCents ?? plan.amountCents;
@@ -514,7 +514,7 @@ function ThankYou({
         transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
         className="um-title mt-6 text-2xl font-extrabold uppercase tracking-[0.12em] sm:text-3xl"
       >
-        Thank you for upgrading
+        {t("um.19")}
       </motion.h3>
       <motion.p
         initial={reduce ? false : { opacity: 0 }}
@@ -522,21 +522,20 @@ function ThankYou({
         transition={{ duration: 0.8, delay: 0.4 }}
         className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-white/60"
       >
-        Welcome to <strong className="font-semibold text-white">{plan.name}</strong>. Your new benefits are active
-        right now.
+        {t("um.20")} <strong className="font-semibold text-white">{plan.name}</strong>{t("um.21")}
       </motion.p>
 
       {/* receipt */}
       <div className="um-panel mt-7 p-5 text-left sm:p-6">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.4em] text-white/40">Payment receipt</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.4em] text-white/40">{t("um.22")}</p>
         <dl className="mt-4 space-y-2.5 text-sm">
           {charged !== null && (
-            <ReceiptRow label="Charged today" value={money(charged)} strong />
+            <ReceiptRow label={t("um.23")} value={money(charged)} strong />
           )}
-          <ReceiptRow label="Paid with" value={cardLabel(card)} />
-          {result.nextRenewal && <ReceiptRow label="Next renewal" value={fmtDate(result.nextRenewal)} />}
-          <ReceiptRow label="Monthly price from then on" value={`${money(monthly)} / month`} />
-          {result.invoiceNumber && <ReceiptRow label="Invoice" value={result.invoiceNumber} />}
+          <ReceiptRow label={t("um.24")} value={cardLabel(card, t("um.savedCard"))} />
+          {result.nextRenewal && <ReceiptRow label={t("um.25")} value={fmtDate(result.nextRenewal, locale)} />}
+          <ReceiptRow label={t("um.26")} value={`${money(monthly)} / month`} />
+          {result.invoiceNumber && <ReceiptRow label={t("um.27")} value={result.invoiceNumber} />}
         </dl>
         {result.invoiceUrl && (
           <a
@@ -545,7 +544,7 @@ function ThankYou({
             rel="noopener noreferrer"
             className="mt-4 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/70 transition-colors hover:text-white"
           >
-            View receipt <ExternalLink className="size-3.5" />
+            {t("um.28")} <ExternalLink className="size-3.5" />
           </a>
         )}
       </div>
@@ -555,9 +554,9 @@ function ThankYou({
         <div className="mt-8 text-left">
           <div className="mb-4 flex items-center justify-between gap-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.4em] text-white/45">
-              What’s new for you
+              {t("um.29")}
             </p>
-            <span className="um-count">{features.length} benefits</span>
+            <span className="um-count">{t("um.benefits", { n: features.length })}</span>
           </div>
           <FeatureSlider features={features} planName={plan.name} reduce={reduce} />
         </div>
@@ -565,10 +564,10 @@ function ThankYou({
 
       <div className="mt-9 flex flex-col gap-3 sm:flex-row-reverse">
         <button type="button" onClick={onAcademy} className="um-primary flex-1">
-          Go to the Academy <ArrowRight className="size-4" />
+          {t("um.30")} <ArrowRight className="size-4" />
         </button>
         <button type="button" onClick={onClose} className="um-ghost">
-          Close
+          {t("um.31")}
         </button>
       </div>
     </div>
@@ -595,6 +594,7 @@ function FeatureSlider({
   planName: string;
   reduce: boolean;
 }) {
+  const { t, tc } = useI18n();
   const count = features.length;
   const [[index, dir], setPage] = useState<[number, number]>([0, 1]);
   const [paused, setPaused] = useState(false);
@@ -621,7 +621,7 @@ function FeatureSlider({
     <div
       role="region"
       aria-roledescription="carousel"
-      aria-label="New benefits"
+      aria-label={t("um.32")}
       tabIndex={0}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -656,17 +656,17 @@ function FeatureSlider({
             <span className="um-slide-icon">
               <Sparkles className="size-5" />
             </span>
-            <p className="max-w-sm text-base font-medium leading-snug text-white sm:text-lg">{features[index]}</p>
+            <p className="max-w-sm text-base font-medium leading-snug text-white sm:text-lg">{tc(features[index])}</p>
             <span className="um-new-tag">New with {planName}</span>
           </motion.div>
         </AnimatePresence>
 
         {count > 1 && (
           <>
-            <button type="button" onClick={() => go(-1)} aria-label="Previous benefit" className="um-arrow left-2">
+            <button type="button" onClick={() => go(-1)} aria-label={t("um.33")} className="um-arrow left-2">
               <ChevronLeft className="size-4" />
             </button>
-            <button type="button" onClick={() => go(1)} aria-label="Next benefit" className="um-arrow right-2">
+            <button type="button" onClick={() => go(1)} aria-label={t("um.34")} className="um-arrow right-2">
               <ChevronRight className="size-4" />
             </button>
           </>
@@ -679,7 +679,7 @@ function FeatureSlider({
           {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </span>
         {count <= 10 ? (
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose benefit">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label={t("um.35")}>
             {features.map((f, i) => (
               <button
                 key={f}

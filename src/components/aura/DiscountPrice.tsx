@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { BadgeCheck, Crown } from "lucide-react";
 import { getPlan, type PlanId } from "@/lib/plans";
 import { CHROME_FILL } from "@/components/aura/chrome";
+import { useI18n } from "@/lib/i18n";
 
 /** Metallic silver text (vertical chrome, with a soft glow). */
 const silverText = {
@@ -23,10 +24,11 @@ export function MemberBadge({
   percent: number;
   className?: string;
 }) {
+  const { t, tc } = useI18n();
   const reduce = useReducedMotion();
   if (percent <= 0) return null;
   const Icon = planId === "high" ? Crown : BadgeCheck;
-  const name = getPlan(planId)?.name ?? "AURA MEMBER";
+  const name = tc(getPlan(planId)?.name ?? t("bc.member"));
 
   return (
     <span
@@ -76,6 +78,7 @@ export function DiscountedPrice({
   layout?: "stacked" | "inline";
   className?: string;
 }) {
+  const { t } = useI18n();
   const s = SIZES[size];
   const discounted = finalCents < listCents;
 
@@ -93,7 +96,7 @@ export function DiscountedPrice({
   }
 
   const list = (
-    <s className={`${s.list} font-medium text-zinc-500 decoration-zinc-500/80`} aria-label={`Initial price ${format(listCents)}`}>
+    <s className={`${s.list} font-medium text-zinc-500 decoration-zinc-500/80`} aria-label={t("dp.initial", { price: format(listCents) })}>
       {format(listCents)}
     </s>
   );

@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/useAuth"; // was: "@/hooks/useAuth"
 import { isAdminRole } from "@/lib/roles";
 import { getProfileById } from "@/lib/messagingQueries";
 import type { Message } from "@/lib/messaging.types";
+import { useI18n } from "@/lib/i18n";
 
 interface ToastItem {
   id: string;
@@ -21,6 +22,7 @@ const AUTO_DISMISS_MS = 5000;
 const MAX_STACK = 4;
 
 export default function MessageNotifications() {
+  const { t: tr } = useI18n();
   const { profile } = useAuth();
   const navigate = useNavigate();
   const routerState = useRouterState();
@@ -70,7 +72,7 @@ export default function MessageNotifications() {
               };
               profileCache.current.set(row.sender_id, sender);
             } catch {
-              sender = { full_name: "Χρήστης", avatar_url: null, role: "student" };
+              sender = { full_name: tr("mn.user"), avatar_url: null, role: "student" };
             }
           }
 
@@ -79,7 +81,7 @@ export default function MessageNotifications() {
           const toast: ToastItem = {
             id: row.id,
             conversationId: row.conversation_id,
-            senderName: sender.full_name ?? "Χρήστης",
+            senderName: sender.full_name ?? tr("mn.user"),
             senderAvatar: sender.avatar_url,
             senderRole: sender.role,
             content: row.content,
@@ -154,7 +156,7 @@ export default function MessageNotifications() {
                 e.stopPropagation();
                 dismiss(t.id);
               }}
-              aria-label="Κλείσιμο"
+              aria-label={tr("mn.close")}
               className="absolute right-2 top-2 rounded-full p-1 text-white/30 transition hover:bg-white/10 hover:text-white"
             >
               <X size={13} />

@@ -6,6 +6,7 @@ import { Gem, Heart, Images, MapPin, Search, Sparkles } from "lucide-react";
 import { fetchBoard, imageUrl, useIsElite, useMyPortfolio, type BoardEntry } from "@/lib/portfolio";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { pfCss } from "./pfStyles";
+import { useI18n } from "@/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -94,6 +95,7 @@ function SkeletonCard() {
 }
 
 export default function PortfolioBoardPage() {
+  const { t } = useI18n();
   const { user } = useAuthUser();
   const { isElite } = useIsElite(user?.id);
   const { portfolio } = useMyPortfolio(user?.id);
@@ -106,7 +108,7 @@ export default function PortfolioBoardPage() {
     let active = true;
     fetchBoard()
       .then((d) => active && setEntries(d))
-      .catch((e) => active && setError(e instanceof Error ? e.message : "Κάτι πήγε στραβά."));
+      .catch((e) => active && setError(e instanceof Error ? e.message : t("pbl.1")));
     return () => {
       active = false;
     };
@@ -137,26 +139,26 @@ export default function PortfolioBoardPage() {
           transition={{ duration: 0.8, ease: EASE }}
           className="text-center"
         >
-          <span className="pf-kicker">Aura Elite</span>
+          <span className="pf-kicker">{t("pb2.2")}</span>
           <h1 className="pf-title mt-4 text-4xl font-bold tracking-tight sm:text-6xl">Portfolios</h1>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-white/55 sm:text-base">
-            Οι δουλειές των μελών AURA ELITE. Εμπνεύσου, ανακάλυψε στυλ και στήριξε με ένα like.
+            {t("pb2.4")}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {user && isElite && !portfolio && (
               <Link to="/portfolios/create" className="pf-btn pf-btn-solid px-6 py-3 tracking-[0.16em]">
-                <Sparkles className="size-4" /> ΔΗΜΙΟΥΡΓΗΣΕ ΤΟ PORTFOLIO ΣΟΥ
+                <Sparkles className="size-4" /> {t("pb2.5")}
               </Link>
             )}
             {user && isElite && portfolio && (
               <Link to="/portfolios/$slug" params={{ slug: portfolio.slug }} className="pf-btn pf-btn-solid px-6 py-3 tracking-[0.16em]">
-                ΤΟ PORTFOLIO ΜΟΥ
+                {t("pb2.6")}
               </Link>
             )}
             {!isElite && (
               <Link to="/pricing" className="pf-btn px-6 py-3 tracking-[0.16em]">
-                <Gem className="size-4" /> ΓΙΝΕ ELITE
+                <Gem className="size-4" /> {t("pb2.7")}
               </Link>
             )}
           </div>
@@ -173,10 +175,10 @@ export default function PortfolioBoardPage() {
           <input
             className="pf-input"
             style={{ paddingLeft: "2.6rem" }}
-            placeholder="Αναζήτηση ονόματος ή πόλης…"
+            placeholder={t("pb2.8")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            aria-label="Αναζήτηση portfolio"
+            aria-label={t("pb2.9")}
           />
         </motion.div>
 
@@ -196,7 +198,7 @@ export default function PortfolioBoardPage() {
             <div className="pf-panel mx-auto max-w-md p-10 text-center">
               <Images className="mx-auto size-9 text-white/40" />
               <p className="mt-4 text-sm text-white/60">
-                {entries && entries.length === 0 ? "Δεν υπάρχουν ακόμα portfolios. Γίνε ο πρώτος!" : "Δεν βρέθηκε κανένα αποτέλεσμα."}
+                {entries && entries.length === 0 ? t("pbl.2") : t("pbl.3")}
               </p>
             </div>
           ) : (

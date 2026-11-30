@@ -10,11 +10,12 @@ import { db } from "@/lib/db";
 import { useAuth } from "@/lib/useAuth";
 import { useSubscription } from "@/lib/useSubscription";
 import { getPlan } from "@/lib/plans";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/delete/account")({
   head: () => ({
     meta: [
-      { title: "AURA — Διαγραφή λογαριασμού" },
+      { title: "ΛURΛ — Delete account" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -25,17 +26,18 @@ const sb = db as unknown as SupabaseClient;
 const PHRASE = "REMOVE MY ACCOUNT";
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-async function readFunctionError(error: any): Promise<string> {
+async function readFunctionError(error: any, fallback: string): Promise<string> {
   try {
     const body = await error?.context?.json?.();
     if (body?.error) return String(body.error);
   } catch {
     /* fall through */
   }
-  return error?.message ?? "Η διαγραφή απέτυχε.";
+  return error?.message ?? fallback;
 }
 
 function DeleteAccountPage() {
+  const { t, tc } = useI18n();
   const { session, loading: authLoading } = useAuth();
   const userId = session?.user.id;
   const { subscription, hasAccess } = useSubscription(userId);
@@ -68,7 +70,7 @@ function DeleteAccountPage() {
       const { error: fnError } = await sb.functions.invoke("delete-account", {
         body: { confirmation: phrase, acceptedTerms: agreed },
       });
-      if (fnError) throw new Error(await readFunctionError(fnError));
+      if (fnError) throw new Error(await readFunctionError(fnError, t("dal.6")));
 
       // The login no longer exists on the server: clear the local session only.
       try {
@@ -83,7 +85,7 @@ function DeleteAccountPage() {
       }
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Η διαγραφή απέτυχε.");
+      setError(err instanceof Error ? err.message : t("dal.6"));
     } finally {
       setBusy(false);
     }
@@ -113,21 +115,20 @@ function DeleteAccountPage() {
             <span className="da-badge da-badge-ok">
               <Check className="size-6" />
             </span>
-            <h1 className="da-title mt-6 text-3xl font-bold tracking-tight">Ο λογαριασμός σου διαγράφηκε</h1>
+            <h1 className="da-title mt-6 text-3xl font-bold tracking-tight">{t("da.2")}</h1>
             <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/55">
-              Η συνδρομή σου ακυρώθηκε και τα δεδομένα σου αφαιρέθηκαν. Αν αλλάξεις γνώμη, μπορείς να
-              δημιουργήσεις ξανά λογαριασμό όποτε θέλεις. Σε μεταφέρουμε στην αρχική…
+              {t("da.3")}
             </p>
             <a href="/" className="mt-8 inline-block">
-              <ChromeButton type="button">ΑΡΧΙΚΗ</ChromeButton>
+              <ChromeButton type="button">{t("da.4")}</ChromeButton>
             </a>
           </motion.div>
         ) : !session ? (
           <div className="da-card p-10 text-center">
-            <h1 className="da-title text-3xl font-bold tracking-tight">Χρειάζεται σύνδεση</h1>
-            <p className="mt-4 text-sm text-white/55">Συνδέσου για να διαχειριστείς τον λογαριασμό σου.</p>
+            <h1 className="da-title text-3xl font-bold tracking-tight">{t("da.6")}</h1>
+            <p className="mt-4 text-sm text-white/55">{t("da.7")}</p>
             <Link to="/login" className="mt-8 inline-block">
-              <ChromeButton type="button">ΣΥΝΔΕΣΗ</ChromeButton>
+              <ChromeButton type="button">{t("da.8")}</ChromeButton>
             </Link>
           </div>
         ) : (
@@ -140,7 +141,7 @@ function DeleteAccountPage() {
             noValidate
           >
             <Link to="/profile" className="da-back">
-              <ArrowLeft className="size-4" /> Πίσω στο προφίλ
+              <ArrowLeft className="size-4" /> {t("da.9")}
             </Link>
 
             <div className="mt-8 flex items-center gap-4">
@@ -148,8 +149,8 @@ function DeleteAccountPage() {
                 <ShieldAlert className="size-6" />
               </span>
               <div>
-                <p className="text-[11px] uppercase tracking-[0.4em] text-red-300/70">Μόνιμη ενέργεια</p>
-                <h1 className="da-title mt-1 text-3xl font-bold tracking-tight">Διαγραφή λογαριασμού</h1>
+                <p className="text-[11px] uppercase tracking-[0.4em] text-red-300/70">{t("da.10")}</p>
+                <h1 className="da-title mt-1 text-3xl font-bold tracking-tight">{t("da.11")}</h1>
               </div>
             </div>
 
@@ -157,22 +158,21 @@ function DeleteAccountPage() {
               <div className="mt-8 flex gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-100" role="alert">
                 <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-300" />
                 <p className="leading-relaxed">
-                  Έχεις ενεργή συνδρομή{plan ? <strong> {plan.name}</strong> : null}. Θα ακυρωθεί{" "}
-                  <strong>αμέσως</strong> και δεν θα γίνουν άλλες χρεώσεις. Δεν επιστρέφεται το υπόλοιπο της
-                  τρέχουσας περιόδου.
+                  {t("da.active")}{plan ? <strong> {tc(plan.name)}</strong> : null}. {t("da.willCancel")}{" "}
+                  <strong>{t("da.12")}</strong> {t("da.13")}
                 </p>
               </div>
             )}
 
             <section className="mt-8">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.3em] text-white/50">Τι θα διαγραφεί</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.3em] text-white/50">{t("da.14")}</h2>
               <ul className="mt-4 space-y-3 text-sm text-white/70">
                 {[
-                  "Το προφίλ σου, το username και η φωτογραφία σου",
-                  "Η πρόοδος, τα μαθήματα και οι αξιολογήσεις σου",
-                  "Τα μηνύματα και τα αρχεία σου στην κοινότητα",
-                  "Η συνδρομή σου (ακυρώνεται άμεσα)",
-                  "Ο λογαριασμός σύνδεσης (Google / Apple / email)",
+                  t("dal.1"),
+                  t("dal.2"),
+                  t("dal.3"),
+                  t("dal.4"),
+                  t("dal.5"),
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <Trash2 className="mt-0.5 size-4 shrink-0 text-red-300/70" />
@@ -181,16 +181,14 @@ function DeleteAccountPage() {
                 ))}
               </ul>
               <p className="mt-5 text-xs leading-relaxed text-white/40">
-                Τα στοιχεία των παραστατικών (ποσά, ημερομηνίες) διατηρούνται ανωνυμοποιημένα, χωρίς σύνδεση με
-                εσένα, όπως απαιτεί η φορολογική νομοθεσία. Μπορείς να ξαναδημιουργήσεις λογαριασμό στο μέλλον με
-                το ίδιο email ή Google/Apple λογαριασμό· θα ξεκινήσεις από την αρχή.
+                {t("da.15")}
               </p>
             </section>
 
             <div className="da-divider my-8" aria-hidden />
 
             <label htmlFor="da-phrase" className="block text-sm text-white/70">
-              Για επιβεβαίωση γράψε <strong className="select-all font-mono tracking-wider text-white">{PHRASE}</strong>
+              {t("da.16")} <strong className="select-all font-mono tracking-wider text-white">{PHRASE}</strong>
             </label>
             <input
               id="da-phrase"
@@ -205,7 +203,7 @@ function DeleteAccountPage() {
               className="da-input mt-3 font-mono tracking-wider"
             />
             {phrase.length > 0 && !phraseOk && (
-              <p className="mt-2 text-xs text-white/40">Πρέπει να ταιριάζει ακριβώς, με κεφαλαία.</p>
+              <p className="mt-2 text-xs text-white/40">{t("da.17")}</p>
             )}
 
             <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-black/40 p-4">
@@ -217,11 +215,11 @@ function DeleteAccountPage() {
                 className="mt-0.5 h-4 w-4 cursor-pointer accent-white"
               />
               <span className="text-xs leading-relaxed text-white/60">
-                Έχω διαβάσει και αποδέχομαι τους{" "}
+                {t("da.agree")}{" "}
                 <Link to="/terms" target="_blank" className="text-white underline underline-offset-4 hover:text-neutral-300">
-                  Όρους Χρήσης
+                  {t("da.18")}
                 </Link>
-                , και κατανοώ ότι η διαγραφή του λογαριασμού μου είναι μόνιμη και δεν αναιρείται.
+                {t("da.19")}
               </span>
             </label>
 
@@ -234,11 +232,11 @@ function DeleteAccountPage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <button type="submit" disabled={!canSubmit} className="da-danger">
                 {busy ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
-                {busy ? "Διαγραφή…" : "ΔΙΑΓΡΑΦΗ ΛΟΓΑΡΙΑΣΜΟΥ"}
+                {busy ? t("dal.7") : t("dal.8")}
               </button>
               <Link to="/profile" className="flex-1">
                 <ChromeButton type="button" variant="secondary" className="w-full" disabled={busy}>
-                  ΑΚΥΡΩΣΗ
+                  {t("da.20")}
                 </ChromeButton>
               </Link>
             </div>

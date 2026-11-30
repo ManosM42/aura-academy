@@ -24,6 +24,7 @@ import {
   Star,
   UserCheck,
 } from "lucide-react";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
@@ -176,14 +177,15 @@ function isUnlocked(skill: SkillWithState, all: SkillWithState[]): boolean {
 }
 
 /** Maps a review decision to the label students see (no numeric scores). */
-function decisionLabel(decision: string | null | undefined): { text: string; ok: boolean } | null {
+function decisionLabel(decision: string | null | undefined): { text: TranslationKey; ok: boolean } | null {
   if (!decision) return null;
-  if (decision === "passed") return { text: "Verified", ok: true };
-  if (decision === "needs_revision") return { text: "Needs revision", ok: false };
-  return { text: "Not passed", ok: false };
+  if (decision === "passed") return { text: "db.verified", ok: true };
+  if (decision === "needs_revision") return { text: "db.needsRev", ok: false };
+  return { text: "db.notPassed", ok: false };
 }
 
 function DecisionBadge({ decision }: { decision: string | null | undefined }) {
+  const { t } = useI18n();
   const d = decisionLabel(decision);
   if (!d) return <span className="text-white/40">—</span>;
   return (
@@ -195,7 +197,7 @@ function DecisionBadge({ decision }: { decision: string | null | undefined }) {
       }`}
     >
       {d.ok && <ShieldCheck className="size-3.5" />}
-      {d.text}
+      {t(d.text)}
     </span>
   );
 }
@@ -211,6 +213,7 @@ const item = {
 };
 
 function DashboardPage() {
+  const { t, locale } = useI18n();
   const reduce = useReducedMotion();
   const { data, error, loading } = useAsync(getDashboard, []);
   const staff = data ? isStaffRole(data.profile.role) : false;
@@ -264,11 +267,11 @@ function DashboardPage() {
             <div>
               <div className="mb-3 flex items-center gap-3 text-xs uppercase tracking-[0.35em] text-white/50">
                 <span className="h-px w-10 bg-gradient-to-r from-white/70 to-transparent" />
-                AURA Command Center
+                {t("db.1")}
               </div>
               <h1 className="text-3xl font-extrabold uppercase tracking-tight sm:text-5xl">
                 <ChromeText>
-                  Καλωσήρθες{data.profile.full_name ? `, ${data.profile.full_name}` : ""}.
+                  {t("rx.welcome", { name: data.profile.full_name ? `, ${data.profile.full_name}` : "" })}
                 </ChromeText>
               </h1>
             </div>
@@ -279,7 +282,7 @@ function DashboardPage() {
           {/* stats */}
           <motion.div variants={item} className="grid gap-5 sm:grid-cols-3">
             <StatCard
-              label="Verified skills"
+              label={t("db.2")}
               icon={<ShieldCheck className="size-5" />}
               value={
                 <span className="text-4xl font-extrabold tracking-tight text-white">
@@ -289,12 +292,12 @@ function DashboardPage() {
               }
             />
             <StatCard
-              label="Ανοιχτές υποβολές"
+              label={t("db.3")}
               icon={<CheckCircle className="size-5" />}
               value={<span className="text-4xl font-extrabold tracking-tight text-white">{data.openSubmissions}</span>}
             />
             <StatCard
-              label="Τελευταίο αποτέλεσμα"
+              label={t("db.4")}
               icon={<Sparkles className="size-5" />}
               value={
                 data.latestReview ? (
@@ -309,9 +312,9 @@ function DashboardPage() {
           {/* skill tree */}
           {skills.data && skills.data.length > 0 && (
             <motion.div variants={item} className="space-y-4">
-              <SectionTitle>Skill Progression Tree</SectionTitle>
+              <SectionTitle>{t("db.5")}</SectionTitle>
               <p className="-mt-2 px-1 text-xs leading-relaxed text-white/50">
-                Locked → Learning → Practicing → Verified → Mastered. Για να ξεκλειδώσεις ένα skill πρέπει πρώτα να έχεις verified όλα τα προαπαιτούμενά του.
+                {t("db.6")}
               </p>
               <Frame className="w-full" inner="p-4 sm:p-6">
                 <SkillTreeGraph skills={skills.data} />
@@ -322,7 +325,7 @@ function DashboardPage() {
           {/* categorized skills */}
           {skills.data && skills.data.length > 0 && (
             <motion.div variants={item} className="space-y-6">
-              <SectionTitle>Αναλυτική Λίστα Skills</SectionTitle>
+              <SectionTitle>{t("db.7")}</SectionTitle>
               <div className="space-y-9">
                 {(Object.keys(groupedSkills) as SkillCategory[]).map((cat) => (
                   <section key={cat} className="space-y-3">
@@ -362,29 +365,29 @@ function DashboardPage() {
                               )}
                               {s.userSkill?.verified_at && (
                                 <p className="mt-3 text-xs text-white/40">
-                                  Verified {new Date(s.userSkill.verified_at).toLocaleDateString("el-GR")}
+                                  {t("db.verifiedOn", { date: new Date(s.userSkill.verified_at).toLocaleDateString(locale) })}
                                 </p>
                               )}
 
                               <div className="mt-4 border-t border-white/[0.07] pt-4">
                                 {achieved ? (
                                   <span className="flex items-center gap-2 text-xs font-semibold text-white">
-                                    <ShieldCheck className="size-4" /> Ολοκληρώθηκε
+                                    <ShieldCheck className="size-4" /> {t("db.8")}
                                   </span>
                                 ) : unlocked ? (
                                   assignmentId ? (
                                     <ChromeLink
                                       to="/practice/$assignmentId"
                                       params={{ assignmentId }}
-                                      label="Ανέβασε φωτογραφία κουρέματος"
+                                      label={t("db.10")}
                                     />
                                   ) : (
-                                    <span className="text-xs text-white/35">Δεν έχει οριστεί assignment ακόμη.</span>
+                                    <span className="text-xs text-white/35">{t("db.11")}</span>
                                   )
                                 ) : (
                                   <span className="flex items-center gap-2 text-xs text-white/40">
                                     <Lock className="size-3.5 shrink-0" />
-                                    Χρειάζεται πρώτα: {missingPrereqs.map((p) => p!.name).join(", ")}
+                                    {t("rx.needsFirst", { names: missingPrereqs.map((p) => p!.name).join(", ") })}
                                   </span>
                                 )}
                               </div>
@@ -401,7 +404,7 @@ function DashboardPage() {
 
           {/* continue + feedback */}
           <motion.div variants={item} className="grid gap-8 md:grid-cols-2">
-            <Panel title="Continue learning">
+            <Panel title={t("db.12")}>
               {data.continueLesson ? (
                 <motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.99 }}>
                   <Link to="/lesson/$lessonId" params={{ lessonId: data.continueLesson.id }} className="group block outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-2xl">
@@ -426,9 +429,9 @@ function DashboardPage() {
               ) : (
                 <Frame inner="p-5">
                   <p className="text-sm text-white/60">
-                    Δεν υπάρχει μάθημα σε εξέλιξη.{" "}
+                    {t("rx.noLesson")}{" "}
                     <Link to="/academy" className="text-white underline underline-offset-4 hover:text-white/80">
-                      Πήγαινε στην Academy
+                      {t("db.13")}
                     </Link>
                     .
                   </p>
@@ -436,12 +439,12 @@ function DashboardPage() {
               )}
             </Panel>
 
-            <Panel title="Recent feedback">
+            <Panel title={t("db.14")}>
               <Frame inner="p-5">
                 {data.latestReview ? (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs uppercase tracking-[0.25em] text-white/45">Evaluation</span>
+                      <span className="text-xs uppercase tracking-[0.25em] text-white/45">{t("db.15")}</span>
                       <DecisionBadge decision={data.latestReview.decision} />
                     </div>
                     {data.latestReview.next_actions && (
@@ -451,7 +454,7 @@ function DashboardPage() {
                     )}
                   </div>
                 ) : (
-                  <p className="text-sm text-white/45">Δεν υπάρχει feedback ακόμη.</p>
+                  <p className="text-sm text-white/45">{t("db.16")}</p>
                 )}
               </Frame>
             </Panel>
@@ -459,22 +462,22 @@ function DashboardPage() {
 
           {/* next submission */}
           <motion.div variants={item}>
-            <Panel title="Επόμενη υποβολή">
+            <Panel title={t("db.17")}>
               {nextSkill ? (
                 nextAssignmentId ? (
                   <Frame inner="p-5 sm:p-6">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <span className="text-sm text-white/85">
-                        Ανέβασε φωτογραφία για:{" "}
+                        {t("rx.uploadFor")}{" "}
                         <span className="font-semibold text-white underline decoration-white/40 underline-offset-4">{nextSkill.name}</span>
                       </span>
-                      <ChromeLink to="/practice/$assignmentId" params={{ assignmentId: nextAssignmentId }} label="Υποβολή" solid />
+                      <ChromeLink to="/practice/$assignmentId" params={{ assignmentId: nextAssignmentId }} label={t("db.18")} solid />
                     </div>
                   </Frame>
                 ) : (
                   <Frame inner="p-5">
                     <p className="text-sm text-white/60">
-                      Το επόμενο skill (<span className="font-medium text-white">{nextSkill.name}</span>) δεν έχει ακόμη assignment.
+                      {t("db.19")}<span className="font-medium text-white">{nextSkill.name}</span>{t("db.20")}
                     </p>
                   </Frame>
                 )
@@ -482,12 +485,12 @@ function DashboardPage() {
                 <Frame inner="p-5">
                   <p className="flex items-center gap-3 text-sm text-white/85">
                     <ShieldCheck className="size-5 text-white" />
-                    Έχεις ολοκληρώσει όλα τα διαθέσιμα skills προς το παρόν.
+                    {t("db.22")}
                   </p>
                 </Frame>
               ) : (
                 <Frame inner="p-5">
-                  <p className="text-sm text-white/40">Φόρτωση…</p>
+                  <p className="text-sm text-white/40">{t("db.23")}</p>
                 </Frame>
               )}
             </Panel>
@@ -495,8 +498,8 @@ function DashboardPage() {
 
           {/* nav */}
           <motion.nav variants={item} className="flex flex-wrap gap-4 border-t border-white/10 pt-8">
-            <ChromeLink to="/academy" label="Academy" />
-            {staff && <ChromeLink to="/review" label="Review Queue" icon={<UserCheck className="size-4" />} solid />}
+            <ChromeLink to="/academy" label={t("db.24")} />
+            {staff && <ChromeLink to="/review" label={t("db.25")} icon={<UserCheck className="size-4" />} solid />}
           </motion.nav>
         </motion.div>
       )}

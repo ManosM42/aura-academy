@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUp, ArrowUpRight, Instagram, Lock } from "lucide-react";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 /* ---------- Payment methods supported through Stripe ----------
    Logos are inline SVGs drawn for a dark background (no white tiles).
@@ -117,22 +118,29 @@ const METHODS: Method[] = [
   },
 ];
 
-const LINKS = {
-  Explore: [
-    { to: "/method", label: "Method" },
-    { to: "/pricing", label: "Pricing" },
-    { to: "/about", label: "About" },
-  ],
-  Support: [
-    { to: "/contact", label: "Contact" },
-    { to: "/terms", label: "Terms" },
-  ],
-} as const;
+const LINKS: { title: TranslationKey; items: { to: string; label: TranslationKey }[] }[] = [
+  {
+    title: "footer.explore",
+    items: [
+      { to: "/method", label: "footer.method" },
+      { to: "/pricing", label: "footer.pricing" },
+      { to: "/about", label: "footer.about" },
+    ],
+  },
+  {
+    title: "footer.support",
+    items: [
+      { to: "/contact", label: "footer.contact" },
+      { to: "/terms", label: "footer.terms" },
+    ],
+  },
+];
 
 const linkCls =
   "inline-flex items-center gap-1 text-sm text-aura-text-secondary transition-all duration-300 hover:text-aura-white hover:[text-shadow:0_0_18px_rgba(220,226,235,0.55)] focus-visible:outline-none focus-visible:text-aura-white";
 
 export default function Footer() {
+  const { t } = useI18n();
   return (
     <footer className="relative w-full overflow-hidden bg-aura-bg2 px-6 pb-10 pt-24">
       {/* Top glowing chrome edge */}
@@ -170,31 +178,31 @@ export default function Footer() {
               Λ U R Λ
             </span>
             <p className="font-aura mt-5 max-w-xs text-sm leading-relaxed text-aura-text-secondary">
-              The operating system for the modern barber. Learn. Practice. Prove.
+              {t("footer.tagline")}
             </p>
 
             <Link
               to="/pricing"
               className="font-aura group relative mt-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-aura-white transition-all duration-300 hover:border-white/40 hover:bg-white/[0.07] hover:shadow-[0_0_28px_rgba(220,226,235,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
             >
-              Start learning
+              {t("footer.startLearning")}
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           </div>
 
           {/* Link columns */}
-          {Object.entries(LINKS).map(([title, items]) => (
+          {LINKS.map(({ title, items }) => (
             <nav
               key={title}
-              aria-label={title}
+              aria-label={t(title)}
               className="font-aura flex flex-col items-center gap-4 md:items-start"
             >
-              <h3 className="chrome-text text-sm font-bold tracking-[0.2em]">{title}</h3>
+              <h3 className="chrome-text text-sm font-bold tracking-[0.2em]">{t(title)}</h3>
               <ul className="flex flex-col items-center gap-3 md:items-start">
                 {items.map((item) => (
                   <li key={item.to}>
                     <Link to={item.to} className={linkCls}>
-                      {item.label}
+                      {t(item.label)}
                     </Link>
                   </li>
                 ))}
@@ -204,7 +212,7 @@ export default function Footer() {
 
           {/* Social */}
           <div className="font-aura flex flex-col items-center gap-4 md:items-start">
-            <h3 className="chrome-text text-sm font-bold tracking-[0.2em]">Follow</h3>
+            <h3 className="chrome-text text-sm font-bold tracking-[0.2em]">{t("footer.follow")}</h3>
             <a
               href="https://www.instagram.com/aura_.method/?__pwa=1"
               target="_blank"
@@ -221,7 +229,7 @@ export default function Footer() {
         <div className="mt-24 flex flex-col items-center text-center">
           <div className="font-aura flex items-center gap-2.5 text-sm text-aura-text-secondary">
             <Lock className="size-4 text-aura-white/80" />
-            <span>Secure checkout, powered by</span>
+            <span>{t("footer.secureCheckout")}</span>
             <span className="chrome-text text-lg font-extrabold tracking-tight drop-shadow-[0_0_14px_rgba(220,226,235,0.4)]">
               viva.com
             </span>
@@ -244,7 +252,7 @@ export default function Footer() {
           </ul>
 
           <p className="font-aura mt-8 text-xs text-aura-text-muted">
-            Available payment methods vary by country and device.
+            {t("footer.paymentNote")}
           </p>
         </div>
 
@@ -256,7 +264,7 @@ export default function Footer() {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            aria-label="Back to top"
+            aria-label={t("footer.backToTop")}
             className="group flex size-9 items-center justify-center rounded-full border border-white/10 text-aura-text-secondary transition-all duration-300 hover:border-white/40 hover:text-aura-white hover:shadow-[0_0_22px_rgba(220,226,235,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
             <ArrowUp className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5" />

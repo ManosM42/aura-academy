@@ -10,6 +10,7 @@ import ChromeButton from "@/components/aura/ChromeButton";
 import PricingCards from "@/components/aura/PricingCards";
 import { supabase } from "@/lib/supabase";
 import { cleanupDeadSubscriptions, fetchAccess, isPublicPath } from "@/lib/access";
+import { useI18n } from "@/lib/i18n";
 
 type Phase = "loading" | "allowed" | "locked" | "error";
 interface Result {
@@ -143,26 +144,28 @@ function useSignOut() {
 }
 
 function GateLoader() {
+  const { t } = useI18n();
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-aura-bg" role="status" aria-label="Loading">
+    <div className="flex min-h-screen w-full items-center justify-center bg-aura-bg" role="status" aria-label={t("gate.loading")}>
       <Loader2 className="size-7 animate-spin text-white/60" />
     </div>
   );
 }
 
 function GateError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useI18n();
   const { signOut, signingOut } = useSignOut();
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center gap-5 bg-aura-bg px-6 text-center text-white">
       <p className="max-w-sm text-sm text-white/65" role="alert">
-        We couldn’t verify your access. Check your connection and try again.
+        {t("gate.verifyFail")}
       </p>
       <div className="flex flex-wrap justify-center gap-3">
         <ChromeButton type="button" onClick={onRetry}>
-          TRY AGAIN
+          {t("gate.tryAgain")}
         </ChromeButton>
         <ChromeButton type="button" variant="secondary" onClick={() => void signOut()} disabled={signingOut}>
-          SIGN OUT
+          {t("gate.signOut")}
         </ChromeButton>
       </div>
     </div>
@@ -170,6 +173,7 @@ function GateError({ onRetry }: { onRetry: () => void }) {
 }
 
 function LockedScreen({ hadPlan }: { hadPlan: boolean }) {
+  const { t } = useI18n();
   const { signOut, signingOut } = useSignOut();
 
   return (
@@ -183,28 +187,28 @@ function LockedScreen({ hadPlan }: { hadPlan: boolean }) {
             <Lock className="size-6 text-white/90" />
           </span>
           <span className="chrome-text mt-6 block text-[11px] font-semibold uppercase tracking-[0.5em]">
-            Members only
+            {t("gate.kicker")}
           </span>
           <h1 className="chrome-text mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
-            Join AURA to unlock access
+            {t("gate.title")}
           </h1>
           <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-white/60 sm:text-base">
-            You need an active plan to access the Academy. Choose your plan below and you’re in.
+            {t("gate.body")}
           </p>
           {hadPlan && (
             <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-white/40">
-              Your previous plan has ended or could not be renewed.
+              {t("gate.ended")}
             </p>
           )}
         </header>
 
-        <section className="mt-14" aria-label="Plans">
+        <section className="mt-14" aria-label={t("gate.plans")}>
           <PricingCards />
         </section>
 
         <div className="mt-14 flex justify-center">
           <ChromeButton type="button" variant="secondary" onClick={() => void signOut()} disabled={signingOut}>
-            {signingOut ? "SIGNING OUT…" : "SIGN OUT"}
+            {signingOut ? t("gate.signingOut") : t("gate.signOut")}
           </ChromeButton>
         </div>
       </div>

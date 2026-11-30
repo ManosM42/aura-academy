@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { CourseStep } from "@/lib/courses.types";
+import { useI18n } from "@/lib/i18n";
 
 interface CourseStepPlayerProps {
   step: CourseStep;
@@ -23,6 +24,7 @@ export default function CourseStepPlayer({
   alreadyCompleted,
   onWatched,
 }: CourseStepPlayerProps) {
+  const { t } = useI18n();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const notifiedRef = useRef(false);
   const [watchedPct, setWatchedPct] = useState(0);
@@ -61,14 +63,14 @@ export default function CourseStepPlayer({
       exit={{ opacity: 0, y: -28 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="space-y-8"
-      aria-label={`Βήμα ${index + 1} από ${total}`}
+      aria-label={t("csp.aria", { n: index + 1, total })}
     >
       <header className="space-y-3">
         <p className="text-[10px] uppercase tracking-[0.5em] text-neutral-500">
-          ΒΗΜΑ {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+          {t("csp.stepHdr")} {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </p>
         <h2 className="text-2xl font-semibold tracking-tight text-neutral-100 sm:text-3xl">
-          {step.title || `Βήμα ${index + 1}`}
+          {step.title || t("csp.step", { n: index + 1 })}
         </h2>
       </header>
 
@@ -100,7 +102,7 @@ export default function CourseStepPlayer({
             />
           ) : (
             <div className="flex aspect-video w-full items-center justify-center text-xs uppercase tracking-[0.4em] text-neutral-500">
-              ΦΟΡΤΩΣΗ ΒΙΝΤΕΟ…
+              {t("csp.2")}
             </div>
           )}
         </div>
@@ -126,8 +128,8 @@ export default function CourseStepPlayer({
       {step.video_path && !alreadyCompleted ? (
         <p className="text-[11px] uppercase tracking-[0.3em] text-neutral-600">
           {watchedPct >= 95
-            ? "ΤΟ ΒΙΝΤΕΟ ΟΛΟΚΛΗΡΩΘΗΚΕ"
-            : `ΠΑΡΑΚΟΛΟΥΘΗΣΗ ${Math.floor(watchedPct)}% — ΤΕΛΕΙΩΣΕ ΤΟ ΒΙΝΤΕΟ ΓΙΑ ΤΟ ΕΠΟΜΕΝΟ ΒΗΜΑ`}
+            ? t("cspl.1")
+            : t("csp.watching", { pct: Math.floor(watchedPct) })}
         </p>
       ) : null}
     </motion.section>

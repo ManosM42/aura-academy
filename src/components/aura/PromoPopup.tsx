@@ -3,11 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, X } from "lucide-react";
 import forza from "@/assets/forza.jpeg";
+import { useI18n } from "@/lib/i18n";
 
 const DELAY_MS = 10_000;
 const STORAGE_KEY = "aura-promo-seen";
 
 export default function PromoPopup() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -90,7 +92,7 @@ export default function PromoPopup() {
               <div className="relative min-h-[15rem] md:min-h-[28rem]">
                 <img
                   src={forza}
-                  alt="Forza Brava hair products"
+                  alt={t("pp.alt")}
                   className="absolute inset-0 h-full w-full object-cover"
                 />
                 <div
@@ -98,7 +100,7 @@ export default function PromoPopup() {
                   className="absolute inset-0 bg-gradient-to-t from-aura-bg2 via-transparent to-black/20 md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-aura-bg2"
                 />
                 <div className="font-aura absolute left-4 top-4 rounded-full border border-white/30 bg-black/50 px-3.5 py-1.5 text-xs font-bold tracking-[0.2em] text-aura-white shadow-[0_0_24px_rgba(220,226,235,0.35)] backdrop-blur-md">
-                  10% OFF
+                  {t("pp.badge")}
                 </div>
               </div>
 
@@ -107,7 +109,7 @@ export default function PromoPopup() {
                 <button
                   type="button"
                   onClick={close}
-                  aria-label="Close"
+                  aria-label={t("pp.close")}
                   className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border border-white/10 text-aura-text-secondary transition-all duration-300 hover:border-white/40 hover:text-aura-white hover:shadow-[0_0_22px_rgba(220,226,235,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                 >
                   <X className="size-4" />
@@ -117,15 +119,14 @@ export default function PromoPopup() {
                   id="promo-title"
                   className="chrome-text text-3xl font-extrabold leading-[1.1] tracking-tight drop-shadow-[0_0_24px_rgba(220,226,235,0.3)] md:text-4xl"
                 >
-                  Get 10% off Forza Brava hair products
+                  {t("pp.title")}
                 </h2>
 
                 <p
                   id="promo-desc"
                   className="mx-auto max-w-sm text-sm leading-relaxed text-aura-text-secondary md:mx-0"
                 >
-                  Included with every AURA Pro and Elite plan. Choose your plan and the discount
-                  is yours.
+                  {t("pp.desc")}
                 </p>
 
                 <div className="flex flex-col items-center gap-3 md:items-start">
@@ -138,7 +139,7 @@ export default function PromoPopup() {
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/70 opacity-0 blur-md transition-all duration-700 group-hover:left-[130%] group-hover:opacity-100"
                     />
-                    <span className="relative">GET NOW</span>
+                    <span className="relative">{t("pp.cta")}</span>
                     <ArrowUpRight className="relative size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </Link>
 
@@ -147,7 +148,7 @@ export default function PromoPopup() {
                     onClick={close}
                     className="rounded-full px-3 py-1.5 text-xs text-aura-text-muted transition-colors duration-300 hover:text-aura-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                   >
-                    No thanks
+                    {t("pp.no")}
                   </button>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 // src/lib/book.ts
 import { supabase } from "@/lib/supabase";
+import { tNow } from "@/lib/i18n";
 
 export interface BookSettings {
   id: number;
@@ -70,11 +71,11 @@ export function formatMoney(cents: number, currency = "eur"): string {
 }
 
 const ERROR_TEXT: Record<string, string> = {
-  invalid_input: "Please check your details and try again.",
-  sold_out: "Sorry, there are not enough copies left.",
-  book_unavailable: "The book is not available for ordering right now.",
-  not_found: "We could not find this order.",
-  server_error: "Something went wrong on our side. Please try again.",
+  get invalid_input() { return tNow("bkm.1"); },
+  get sold_out() { return tNow("bkm.2"); },
+  get book_unavailable() { return tNow("bkm.3"); },
+  get not_found() { return tNow("bkm.4"); },
+  get server_error() { return tNow("bkm.5"); },
 };
 
 async function invoke<T>(name: string, body: unknown): Promise<T> {

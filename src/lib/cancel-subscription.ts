@@ -1,5 +1,6 @@
 // src/lib/cancel-subscription.ts
 import { supabase } from "@/lib/supabase";
+import { tNow } from "@/lib/i18n";
 
 export interface CancelSubscriptionResult {
   status: string;
@@ -30,11 +31,11 @@ export async function cancelMySubscription(): Promise<CancelSubscriptionResult> 
         if (parseErr instanceof Error && parseErr.message) throw parseErr;
       }
     }
-    throw new Error(error.message || "Η ακύρωση απέτυχε.");
+    throw new Error(error.message || tNow("lm1.1"));
   }
 
   if (data?.error) throw new Error(data.error);
-  if (!data?.subscription) throw new Error("Δεν επιστράφηκε η κατάσταση της συνδρομής.");
+  if (!data?.subscription) throw new Error(tNow("lm1.2"));
 
   return data.subscription;
 }

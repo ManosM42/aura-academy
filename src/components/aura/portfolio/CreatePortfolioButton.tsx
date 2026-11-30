@@ -6,8 +6,10 @@ import { motion } from "motion/react";
 import { Images, Sparkles } from "lucide-react";
 import { useIsElite, useMyPortfolio } from "@/lib/portfolio";
 import { pfCss } from "./pfStyles";
+import { useI18n } from "@/lib/i18n";
 
 export default function CreatePortfolioButton({ userId }: { userId: string | undefined }) {
+  const { t } = useI18n();
   const { isElite, loading: eliteLoading } = useIsElite(userId);
   const { portfolio, loading: pfLoading } = useMyPortfolio(userId);
 
@@ -23,11 +25,11 @@ export default function CreatePortfolioButton({ userId }: { userId: string | und
       <style>{pfCss}</style>
       {portfolio ? (
         <Link to="/portfolios/$slug" params={{ slug: portfolio.slug }} className="pf-btn pf-btn-solid px-7 py-3.5 tracking-[0.16em]">
-          <Images className="size-4" /> ΤΟ PORTFOLIO ΜΟΥ
+          <Images className="size-4" /> {t("cpb.1")}
         </Link>
       ) : (
         <Link to="/portfolios/create" className="pf-btn pf-btn-solid px-7 py-3.5 tracking-[0.16em]">
-          <Sparkles className="size-4" /> ΔΗΜΙΟΥΡΓΗΣΕ ΤΟ PORTFOLIO ΣΟΥ
+          <Sparkles className="size-4" /> {t("cpb.2")}
         </Link>
       )}
     </motion.div>

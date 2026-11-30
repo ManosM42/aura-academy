@@ -22,7 +22,7 @@ export default function AuraMark({ size = "md", className = "" }: AuraMarkProps)
     <span
       className={`aura-mark ${SIZE_CLASS[size]} ${className}`}
       role="img"
-      aria-label="AURA"
+      aria-label="ΛURΛ"
     >
       <img src={auraLogo} alt="" className="aura-mark-img" draggable={false} />
       <span className="aura-mark-sweep" aria-hidden />

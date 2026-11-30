@@ -8,6 +8,7 @@ import { useSubscription } from "@/lib/useSubscription";
 import { usePlans } from "@/lib/usePlans";
 import { clearCheckoutIntent, setCheckoutIntent } from "@/lib/checkout-intent";
 import { isPlanId, type PlanId } from "@/lib/plans";
+import { useI18n } from "@/lib/i18n";
 
 interface CheckoutSearch {
   plan?: PlanId;
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/checkout/")({
   }),
   head: () => ({
     meta: [
-      { title: "AURA — Checkout" },
+      { title: "ΛURΛ — Checkout" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/checkout/")({
 });
 
 function CheckoutPage() {
+  const { t, tc } = useI18n();
   const { plan: planId } = Route.useSearch();
   const navigate = useNavigate();
   const { session, loading: authLoading } = useAuth();
@@ -101,22 +103,21 @@ function CheckoutPage() {
     return (
       <div className="mx-auto max-w-lg px-5 pb-24 pt-32 text-center sm:pt-40">
         <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">
-          ΑΠΑΙΤΕΙΤΑΙ ΣΥΝΔΕΣΗ
+          {t("ci.1")}
         </p>
         <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">
-          Συνδέσου για να ολοκληρώσεις
+          {t("ci.2")}
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-          Διάλεξες <span className="text-neutral-200">{plan.name}</span> ({plan.priceLabel}/μήνα).
-          Μετά τη σύνδεση επιστρέφεις αυτόματα εδώ για την πληρωμή.
+          {t("ci.3")} <span className="text-neutral-200">{tc(plan.name)}</span> {t("rx.ciAfter", { price: plan.priceLabel })}
         </p>
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Link to="/login" search={{ plan: plan.id }}>
-            <ChromeButton type="button">ΣΥΝΔΕΣΗ / ΕΓΓΡΑΦΗ</ChromeButton>
+            <ChromeButton type="button">{t("ci.4")}</ChromeButton>
           </Link>
           <Link to="/pricing">
             <ChromeButton type="button" variant="secondary">
-              ΑΛΛΑΓΗ ΠΑΚΕΤΟΥ
+              {t("ci.5")}
             </ChromeButton>
           </Link>
         </div>
@@ -126,20 +127,20 @@ function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 pb-24 pt-32 sm:pt-40">
-      <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">CHECKOUT</p>
-      <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">{plan.name}</h1>
+      <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">{t("ci.6")}</p>
+      <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">{tc(plan.name)}</h1>
       <p className="mt-3 text-sm text-neutral-400">
-        {plan.priceLabel} / μήνα — ακύρωση ανά πάσα στιγμή.
+        {t("rx.ciLine", { price: plan.priceLabel })}
       </p>
 
       {!modalOpen && (
         <div className="mt-8 flex flex-wrap gap-3">
           <ChromeButton type="button" onClick={() => setModalOpen(true)}>
-            ΣΥΝΕΧΕΙΑ ΣΤΗΝ ΠΛΗΡΩΜΗ
+            {t("ci.7")}
           </ChromeButton>
           <Link to="/pricing">
             <ChromeButton type="button" variant="secondary">
-              ΑΛΛΑΓΗ ΠΑΚΕΤΟΥ
+              {t("ci.8")}
             </ChromeButton>
           </Link>
         </div>

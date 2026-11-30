@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { Loader2 } from "lucide-react";
 import { db } from "@/lib/db";
 import  EliteLocked  from "@/components/aura/elite/EliteLocked";
+import { useI18n } from "@/lib/i18n";
 
 // Chat code (and its heavy CSS) only downloads for Elite members.
 const EliteCommunity = lazy(() => import("@/components/aura/elite/EliteCommunity"));
@@ -12,7 +13,7 @@ const EliteCommunity = lazy(() => import("@/components/aura/elite/EliteCommunity
 const sb = db as unknown as SupabaseClient;
 
 export const Route = createFileRoute("/elite")({
-  head: () => ({ meta: [{ title: "AURA Elite Community" }] }),
+  head: () => ({ meta: [{ title: "ΛURΛ Elite Community" }] }),
   component: CommunityPage,
 });
 
@@ -23,6 +24,7 @@ type Gate =
   | { status: "elite"; id: string; name: string };
 
 function CommunityPage() {
+  const { t } = useI18n();
   const [gate, setGate] = useState<Gate>({ status: "loading" });
 
   useEffect(() => {
@@ -70,7 +72,7 @@ function CommunityPage() {
   if (gate.status === "loading") {
     return (
       <div className="fixed inset-0 z-10 grid place-items-center bg-[#050505] text-white/60">
-        <Loader2 className="size-6 animate-spin" aria-label="Loading" />
+        <Loader2 className="size-6 animate-spin" aria-label={t("el.1")} />
       </div>
     );
   }
@@ -82,7 +84,7 @@ function CommunityPage() {
     <Suspense
       fallback={
         <div className="fixed inset-0 z-10 grid place-items-center bg-[#050505] text-white/60">
-          <Loader2 className="size-6 animate-spin" aria-label="Loading" />
+          <Loader2 className="size-6 animate-spin" aria-label={t("el.2")} />
         </div>
       }
     >

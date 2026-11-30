@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { isPlanId, type PlanId } from "@/lib/plans";
+import { tNow } from "@/lib/i18n";
 
 export interface SubscriptionRow {
   id: string;
@@ -85,7 +86,7 @@ export function useSubscription(
         } else {
           if (data) {
             console.error("subscriptions row with unknown plan_id", data);
-            setError("Άγνωστο πακέτο στη συνδρομή.");
+            setError(tNow("lm10.1"));
           }
           setSubscription(null);
         }

@@ -1,0 +1,51 @@
+// Greek source text (e.g. coming from the database or default plans) -> English.
+// Anything not listed here is shown as-is. Add new entries as content grows.
+export const CONTENT_EN: Record<string, string> = {
+  "Η πρώτη επαφή με την εκπαιδευτική φιλοσοφία και τη μεθοδολογία της AURA. Για barbers που θέλουν να αποκτήσουν πρόσβαση σε επαγγελματική γνώση και να ξεκινήσουν την εξέλιξή τους.": "The first contact with ΛURΛ’s educational philosophy and methodology. For barbers who want access to professional knowledge and to begin their growth.",
+  "Ένα ολοκληρωμένο εκπαιδευτικό επίπεδο για barbers που θέλουν να αναπτύξουν την τεχνική τους, να διευρύνουν τις γνώσεις τους και να εξελίξουν την επαγγελματική τους ταυτότητα.": "A complete educational level for barbers who want to develop their technique, broaden their knowledge and grow their professional identity.",
+  "Το ανώτερο επίπεδο εκπαίδευσης της AURA. Μια αποκλειστική εμπειρία που συνδυάζει εξειδικευμένη εκπαίδευση, προσωπική καθοδήγηση, αξιολόγηση και επαγγελματική εξέλιξη.": "ΛURΛ’s highest level of education. An exclusive experience that combines specialised training, personal guidance, assessment and professional growth.",
+  "ΔΗΜΟΦΙΛΕΣ": "MOST POPULAR",
+  "Μηνιαία εκπαιδευτικά videos": "Monthly educational videos",
+  "AURA Social Access": "ΛURΛ Social Access",
+  "Πρόσβαση στο Review System": "Access to the Review System",
+  "AURA Find Job – πρόσβαση σε επαγγελματικές ευκαιρίες": "ΛURΛ Find Job – access to professional opportunities",
+  "Δυνατότητα ακύρωσης ανά πάσα στιγμή": "Cancel anytime",
+  "Όλα τα προνόμια του AURA BASIC": "All the perks of ΛURΛ BASIC",
+  "Προχωρημένα εκπαιδευτικά videos κουρεμάτων": "Advanced educational haircut videos",
+  "Πρόσβαση στο AURA Certification": "Access to ΛURΛ Certification",
+  "50% έκπτωση στο AURA Professional Hair Method E-book": "50% off the ΛURΛ Professional Hair Method e-book",
+  "25% έκπτωση στο αυθεντικό φυσικό AURA Professional Hair Method Book με QR Codes": "25% off the authentic physical ΛURΛ Professional Hair Method Book with QR codes",
+  "10% έκπτωση στα προϊόντα FORZA BRAVA": "10% off FORZA BRAVA products",
+  "Όλα τα προνόμια του AURA PRO": "All the perks of ΛURΛ PRO",
+  "Προσωπικό AURA Portfolio": "Personal ΛURΛ Portfolio",
+  "Προσωπική αξιολόγηση κουρεμάτων από εκπαιδευτή AURA": "Personal haircut review from a ΛURΛ educator",
+  "Έως 4 προσωπικές αξιολογήσεις τον μήνα": "Up to 4 personal reviews per month",
+  "Αναλυτικό feedback και προτάσεις βελτίωσης": "Detailed feedback and improvement suggestions",
+  "AURA Personal Progress Tracking": "ΛURΛ Personal Progress Tracking",
+  "Αποκλειστικά ELITE εκπαιδευτικά μαθήματα": "Exclusive ELITE courses",
+  "AURA Elite Challenges – μηνιαίες εκπαιδευτικές προκλήσεις": "ΛURΛ Elite Challenges – monthly educational challenges",
+  "Early Access – πρώτοι στα νέα εκπαιδευτικά videos πριν από τη δημοσίευσή τους": "Early Access – be first to new educational videos before they’re published",
+  "Αποκλειστική ιδιωτική κοινότητα AURA ELITE": "Exclusive private ΛURΛ ELITE community",
+  "Προτεραιότητα στο Support": "Priority support",
+  "Πρόσβαση δημοσίευσης εργασιών στην Ακαδημία": "Publishing access for your work in the Academy",
+  "50% έκπτωση στο φυσικό AURA Professional Hair Method Book": "50% off the physical ΛURΛ Professional Hair Method Book",
+  "25% έκπτωση στα AURA Online Seminars": "25% off ΛURΛ Online Seminars"
+};
+
+// English source text (e.g. gallery captions in code) -> Greek.
+export const CONTENT_EL: Record<string, string> = {
+  "Where barbers are made.": "Εκεί που φτιάχνονται οι barbers.",
+  "Craft first, always.": "Πρώτα η τέχνη, πάντα.",
+  "Precision, patience, pride.": "Ακρίβεια, υπομονή, υπερηφάνεια.",
+  "Barbering is an art.": "Το barbering είναι τέχνη.",
+  "Built in the chair.": "Χτισμένο πάνω στην καρέκλα.",
+  "The ΛURΛ standard.": "Το πρότυπο ΛURΛ.",
+  "Sharp. Clean. Confident.": "Καθαρό. Άψογο. Αυτοπεποίθηση.",
+  "Passion you can see.": "Πάθος που φαίνεται.",
+  "ENTER THE ΛURΛ SYSTEM.": "ΜΠΕΣ ΣΤΟ ΣΥΣΤΗΜΑ ΛURΛ.",
+  "MASTER YOUR CRAFT.": "ΚΑΤΑΚΤΗΣΕ ΤΗΝ ΤΕΧΝΗ ΣΟΥ.",
+  "DON’T JUST LEARN. EVOLVE.": "ΜΗΝ ΜΑΘΑΙΝΕΙΣ ΑΠΛΑ. ΕΞΕΛΙΣΣΟΥ.",
+  "VIP Community Status": "VIP κατάσταση κοινότητας",
+  "ΛURΛ Personal Progress Tracking": "Προσωπική παρακολούθηση προόδου ΛURΛ",
+  "ΛURΛ Social Access": "Πρόσβαση στα social ΛURΛ",
+};

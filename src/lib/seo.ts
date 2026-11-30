@@ -3,12 +3,12 @@ export const SITE_URL = (
   (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://www.aura-academy.com"
 ).replace(/\/$/, "");
 
-export const SITE_NAME = "AURA Academy";
+export const SITE_NAME = "ΛURΛ Academy";
 
-export const DEFAULT_TITLE = "AURA Academy | Professional Barber Education & Seminars";
+export const DEFAULT_TITLE = "ΛURΛ Academy | Professional Barber Education & Seminars";
 
 export const DEFAULT_DESCRIPTION =
-  "Learn precision haircutting and clean fades at AURA Academy. Barber seminars led by founder Theopistos, professional education for barbers, and the AURA book.";
+  "Learn precision haircutting and clean fades at ΛURΛ Academy. Barber seminars led by founder Theopistos, professional education for barbers, and the ΛURΛ book.";
 
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`; // 1200x630
 

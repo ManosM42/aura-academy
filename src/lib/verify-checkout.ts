@@ -1,5 +1,6 @@
 // src/lib/verify-checkout.ts
 import { supabase } from "@/lib/supabase";
+import { tNow } from "@/lib/i18n";
 
 export interface VerifiedSubscription {
   planId: string;
@@ -42,10 +43,10 @@ export async function verifyCheckoutSession(
         if (parseErr instanceof Error && parseErr.message) throw parseErr;
       }
     }
-    throw new Error(error.message || "Η επιβεβαίωση της πληρωμής απέτυχε.");
+    throw new Error(error.message || tNow("lm11.1"));
   }
 
-  if (!data) throw new Error("Κενή απάντηση από τον server.");
+  if (!data) throw new Error(tNow("lm11.2"));
   if (data.error) throw new Error(data.error);
 
   return {

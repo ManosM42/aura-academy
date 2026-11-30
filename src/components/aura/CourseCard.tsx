@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { getPlan } from "@/lib/plans";
 import type { CourseListItem } from "@/lib/courses.types";
+import { useI18n } from "@/lib/i18n";
 
 interface CourseCardProps {
   item: CourseListItem;
@@ -16,12 +17,13 @@ function formatDuration(seconds: number | null): string | null {
 }
 
 export default function CourseCard({ item, index }: CourseCardProps) {
+  const { t } = useI18n();
   const { course, locked } = item;
   const plan = getPlan(course.required_plan);
   const duration = formatDuration(course.video_duration_seconds);
   const hasVideo = course.video_status === "ready" || course.video_status === "uploaded";
 
-  const cta = locked ? "ΚΛΕΙΔΩΜΕΝΟ" : "ΔΕΣ ΤΟ VIDEO";
+  const cta = locked ? t("ccdl.1") : t("ccdl.2");
 
   return (
     <motion.article
@@ -62,7 +64,7 @@ export default function CourseCard({ item, index }: CourseCardProps) {
 
       {!hasVideo && !locked ? (
         <p className="relative mt-4 text-[10px] uppercase tracking-[0.3em] text-neutral-600">
-          Έρχεται σύντομα
+          {t("ccd.1")}
         </p>
       ) : null}
 
@@ -72,7 +74,7 @@ export default function CourseCard({ item, index }: CourseCardProps) {
             to="/pricing"
             className="inline-flex items-center gap-2 border-b border-white/20 pb-1 text-[11px] uppercase tracking-[0.35em] text-neutral-400 transition hover:border-white/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/60"
           >
-            {cta} — ΔΕΣ ΠΛΑΝΑ →
+            {cta} — {t("fx.seePlans")} →
           </Link>
         ) : (
           <Link

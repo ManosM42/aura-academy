@@ -7,14 +7,15 @@ import ChromeButton from "@/components/aura/ChromeButton";
 import ChromeCursor from "@/components/aura/ChromeCursor";
 import PricingCards from "@/components/aura/PricingCards";
 import { AURA_PLANS } from "@/lib/plans";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/pricing")({
   head: () =>
     seo({
-      title: "Πλάνα & Τιμές",
+      title: "Plans & Pricing",
       description:
-        "AURA Basic, Pro και Elite: τρία επίπεδα εκπαίδευσης για barbers. Videos, Certification, αξιολογήσεις και κοινότητα. Ακύρωση ανά πάσα στιγμή.",
+        "ΛURΛ Basic, Pro and Elite: three levels of education for barbers. Videos, Certification, reviews and community. Cancel anytime.",
       path: "/pricing",
     }),
   component: PricingPage,
@@ -37,95 +38,82 @@ function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }
 
 /* ---------------- comparison data ---------------- */
 
-type Cell = boolean | string;
-interface Row { label: string; values: [Cell, Cell, Cell] }
+type Cell = boolean | string | { k: TranslationKey };
+interface Row { label: TranslationKey; values: [Cell, Cell, Cell] }
 
-const GROUPS: { title: string; rows: Row[] }[] = [
+const GROUPS: { title: TranslationKey; rows: Row[] }[] = [
   {
-    title: "Εκπαίδευση",
+    title: "pr.g1",
     rows: [
-      { label: "Μηνιαία εκπαιδευτικά videos", values: [true, true, true] },
-      { label: "Προχωρημένα videos κουρεμάτων", values: [false, true, true] },
-      { label: "Αποκλειστικά ELITE μαθήματα", values: [false, false, true] },
-      { label: "AURA Certification", values: [false, true, true] },
-      { label: "AURA Elite Challenges", values: [false, false, true] },
-      { label: "Early Access σε νέα videos", values: [false, false, true] },
+      { label: "pr.g1.r1", values: [true, true, true] },
+      { label: "pr.g1.r2", values: [false, true, true] },
+      { label: "pr.g1.r3", values: [false, false, true] },
+      { label: "pr.g1.r4", values: [false, true, true] },
+      { label: "pr.g1.r5", values: [false, false, true] },
+      { label: "pr.g1.r6", values: [false, false, true] },
     ],
   },
   {
-    title: "Αξιολόγηση & εξέλιξη",
+    title: "pr.g2",
     rows: [
-      { label: "Review System", values: [true, true, true] },
-      { label: "Προσωπικό AURA Portfolio", values: [false, false, true] },
-      { label: "Προσωπική αξιολόγηση από εκπαιδευτή", values: [false, false, "Έως 4 / μήνα"] },
-      { label: "Αναλυτικό feedback & προτάσεις", values: [false, false, true] },
-      { label: "Personal Progress Tracking", values: [false, false, true] },
+      { label: "pr.g2.r1", values: [true, true, true] },
+      { label: "pr.g2.r2", values: [false, false, true] },
+      { label: "pr.g2.r3", values: [false, false, { k: "pr.up4" }] },
+      { label: "pr.g2.r4", values: [false, false, true] },
+      { label: "pr.g2.r5", values: [false, false, true] },
     ],
   },
   {
-    title: "Κοινότητα & καριέρα",
+    title: "pr.g3",
     rows: [
-      { label: "AURA Social Access", values: [true, true, true] },
-      { label: "AURA Find Job", values: [true, true, true] },
-      { label: "Ιδιωτική κοινότητα ELITE", values: [false, false, true] },
-      { label: "VIP Community Status", values: [false, false, true] },
-      { label: "Δημοσίευση εργασιών στην Ακαδημία", values: [false, false, true] },
-      { label: "Προτεραιότητα στο Support", values: [false, false, true] },
+      { label: "pr.g3.r1", values: [true, true, true] },
+      { label: "pr.g3.r2", values: [true, true, true] },
+      { label: "pr.g3.r3", values: [false, false, true] },
+      { label: "pr.g3.r4", values: [false, false, true] },
+      { label: "pr.g3.r5", values: [false, false, true] },
+      { label: "pr.g3.r6", values: [false, false, true] },
     ],
   },
   {
-    title: "Εκπτώσεις",
+    title: "pr.g4",
     rows: [
-      { label: "E-book AURA Professional Hair Method", values: [false, "50%", "50%"] },
-      { label: "Φυσικό AURA Hair Method Book", values: [false, "25%", "50%"] },
-      { label: "AURA Online Seminars", values: [false, false, "25%"] },
-      { label: "Προϊόντα FORZA BRAVA", values: [false, "10%", "10%"] },
+      { label: "pr.g4.r1", values: [false, "50%", "50%"] },
+      { label: "pr.g4.r2", values: [false, "25%", "50%"] },
+      { label: "pr.g4.r3", values: [false, false, "25%"] },
+      { label: "pr.g4.r4", values: [false, "10%", "10%"] },
     ],
   },
   {
-    title: "Ευελιξία",
-    rows: [{ label: "Ακύρωση ανά πάσα στιγμή", values: [true, true, true] }],
+    title: "pr.g5",
+    rows: [
+      { label: "pr.g5.r1", values: [true, true, true] },
+    ],
   },
 ];
 
 function CellView({ v }: { v: Cell }) {
+  const { t } = useI18n();
   if (v === true)
     return (
-      <span className="pp-tick" role="img" aria-label="Περιλαμβάνεται">
+      <span className="pp-tick" role="img" aria-label={t("pr.incl")}>
         <Check className="size-3.5" strokeWidth={3} />
       </span>
     );
   if (v === false)
     return (
-      <span className="pp-cross" role="img" aria-label="Δεν περιλαμβάνεται">
+      <span className="pp-cross" role="img" aria-label={t("pr.notIncl")}>
         <X className="size-3.5" />
       </span>
     );
-  return <span className="pp-val">{v}</span>;
+  return <span className="pp-val">{typeof v === "string" ? v : t(v.k)}</span>;
 }
 
-const FAQ = [
-  {
-    q: "Μπορώ να ακυρώσω τη συνδρομή μου;",
-    a: "Ναι. Όλα τα πλάνα έχουν δυνατότητα ακύρωσης ανά πάσα στιγμή, χωρίς δέσμευση.",
-  },
-  {
-    q: "Πώς γίνεται η χρέωση;",
-    a: "Η συνδρομή είναι μηνιαία και η πληρωμή γίνεται με ασφάλεια μέσω Viva.com. Ξεκινάς από τη σελίδα checkout αφού συνδεθείς.",
-  },
-  {
-    q: "Σε ποιες εκπτώσεις έχω πρόσβαση;",
-    a: "Το PRO δίνει 50% στο E-book, 25% στο φυσικό βιβλίο και 10% στα FORZA BRAVA. Το ELITE προσθέτει 50% στο φυσικό βιβλίο και 25% στα Online Seminars.",
-  },
-  {
-  q: "Μπορώ να αναβαθμίσω το πλάνο μου;",
-  a: "Ναι. Πληρώνεις μόνο τη διαφορά από το τρέχον πλάνο σου και από εκείνη τη μέρα η συνδρομή ανανεώνεται κάθε μήνα με τη νέα τιμή.",
-},
-];
+const FAQ = [1, 2, 3, 4].map((n) => ({ q: `pr.q${n}` as TranslationKey, a: `pr.a${n}` as TranslationKey }));
 
 /* ---------------- hero ---------------- */
 
 function Hero() {
+  const { t } = useI18n();
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -142,7 +130,7 @@ function Hero() {
           transition={{ duration: 0.8, ease: EASE }}
           className="chrome-text text-[11px] font-semibold uppercase tracking-[0.5em]"
         >
-          Aura Academy · Πλάνα
+          {t("pr.kicker")}
         </motion.span>
         <motion.h1
           initial={{ opacity: 0, y: 28, filter: "blur(10px)" }}
@@ -150,7 +138,7 @@ function Hero() {
           transition={{ duration: 1.1, ease: EASE, delay: 0.15 }}
           className="pp-title mt-6 text-4xl font-bold tracking-tight sm:text-6xl"
         >
-          Διάλεξε το επίπεδό σου
+          {t("pr.h1")}
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 20 }}
@@ -158,8 +146,7 @@ function Hero() {
           transition={{ duration: 1, ease: EASE, delay: 0.35 }}
           className="mx-auto mt-6 max-w-xl text-sm leading-relaxed text-white/55 sm:text-base"
         >
-          Τρία επίπεδα εκπαίδευσης για barbers που θέλουν να εξελιχθούν. Ξεκίνα από εκεί που
-          σου ταιριάζει και ακύρωσε ανά πάσα στιγμή.
+          {t("pr.sub")}
         </motion.p>
       </motion.div>
     </section>
@@ -169,6 +156,7 @@ function Hero() {
 /* ---------------- page ---------------- */
 
 function PricingPage() {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
 
   return (
@@ -198,13 +186,13 @@ function PricingPage() {
           <Reveal>
             <div className="pp-trust grid gap-px overflow-hidden rounded-2xl sm:grid-cols-3">
               {[
-                { icon: Undo2, t: "Ακύρωση ανά πάσα στιγμή", d: "Χωρίς δέσμευση και χωρίς κρυφές χρεώσεις." },
-                { icon: ShieldCheck, t: "Ασφαλής πληρωμή", d: "Οι πληρωμές γίνονται μέσω Viva.com." },
-                { icon: Zap, t: "Γρήγορη έναρξη", d: "Πρόσβαση μόλις ολοκληρωθεί η πληρωμή." },
-              ].map(({ icon: Icon, t, d }) => (
-                <div key={t} className="pp-trust-item flex flex-col items-center gap-3 px-6 py-8 text-center">
+                { icon: Undo2, t: t("pr.tr1"), d: t("pr.tr1d") },
+                { icon: ShieldCheck, t: t("pr.tr2"), d: t("pr.tr2d") },
+                { icon: Zap, t: t("pr.tr3"), d: t("pr.tr3d") },
+              ].map(({ icon: Icon, t: title, d }) => (
+                <div key={title} className="pp-trust-item flex flex-col items-center gap-3 px-6 py-8 text-center">
                   <span className="pp-icon"><Icon className="size-5 text-white/85" /></span>
-                  <h3 className="text-sm font-semibold tracking-wide">{t}</h3>
+                  <h3 className="text-sm font-semibold tracking-wide">{title}</h3>
                   <p className="text-xs leading-relaxed text-white/50">{d}</p>
                 </div>
               ))}
@@ -216,12 +204,12 @@ function PricingPage() {
         <section className="mx-auto max-w-5xl px-5 pb-28 sm:px-8" aria-labelledby="compare-title">
           <Reveal>
             <div className="mb-10 text-center">
-              <span className="chrome-text text-[11px] font-semibold uppercase tracking-[0.5em]">Σύγκριση</span>
+              <span className="chrome-text text-[11px] font-semibold uppercase tracking-[0.5em]">{t("pr.cmp")}</span>
               <h2 id="compare-title" className="pp-title mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
-                Τι περιλαμβάνει το κάθε πλάνο
+                {t("pr.cmpTitle")}
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-sm text-white/50">
-                Δες με μια ματιά τι κερδίζεις σε κάθε επίπεδο.
+                {t("pr.cmpSub")}
               </p>
             </div>
           </Reveal>
@@ -229,14 +217,14 @@ function PricingPage() {
           <Reveal delay={0.1}>
             <div className="pp-table-wrap">
               <table className="pp-table w-full min-w-[680px] border-collapse text-left">
-                <caption className="sr-only">Σύγκριση των πλάνων AURA Basic, Pro και Elite</caption>
+                <caption className="sr-only">{t("pr.caption")}</caption>
                 <thead>
                   <tr>
-                    <th scope="col" className="pp-th-label">Προνόμιο</th>
+                    <th scope="col" className="pp-th-label">{t("pr.perk")}</th>
                     {AURA_PLANS.map((p) => (
                       <th key={p.id} scope="col" className={`pp-th ${p.highlight ? "pp-col-hi" : ""}`}>
                         <span className="block text-xs font-bold tracking-[0.2em]">{p.name}</span>
-                        <span className="mt-1 block text-[11px] font-normal text-white/50">{p.priceLabel} / μήνα</span>
+                        <span className="mt-1 block text-[11px] font-normal text-white/50">{p.priceLabel} {t("pr.perMonth")}</span>
                       </th>
                     ))}
                   </tr>
@@ -255,7 +243,7 @@ function PricingPage() {
         <section className="mx-auto max-w-3xl px-5 pb-28 sm:px-8" aria-labelledby="faq-title">
           <Reveal>
             <h2 id="faq-title" className="pp-title mb-8 text-center text-3xl font-bold tracking-tight sm:text-4xl">
-              Συχνές ερωτήσεις
+              {t("pr.faq")}
             </h2>
           </Reveal>
           <div className="space-y-3">
@@ -263,10 +251,10 @@ function PricingPage() {
               <Reveal key={f.q} delay={i * 0.08}>
                 <details className="pp-faq group">
                   <summary>
-                    <span>{f.q}</span>
+                    <span>{t(f.q)}</span>
                     <span className="pp-plus" aria-hidden />
                   </summary>
-                  <p className="px-6 pb-6 text-sm leading-relaxed text-white/60">{f.a}</p>
+                  <p className="px-6 pb-6 text-sm leading-relaxed text-white/60">{t(f.a)}</p>
                 </details>
               </Reveal>
             ))}
@@ -277,16 +265,16 @@ function PricingPage() {
         <section className="mx-auto max-w-3xl px-5 pb-32 text-center sm:px-8">
           <Reveal>
             <div className="pp-cta px-6 py-14 sm:px-12">
-              <h2 className="pp-title text-3xl font-bold tracking-tight sm:text-5xl">Ξεκίνα την εξέλιξή σου</h2>
+              <h2 className="pp-title text-3xl font-bold tracking-tight sm:text-5xl">{t("pr.ctaTitle")}</h2>
               <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-white/55">
-                Διάλεξε το πλάνο σου και μπες στο AURA system.
+                {t("pr.ctaSub")}
               </p>
               <div className="mt-8 flex justify-center">
                 <ChromeButton
                   type="button"
                   onClick={() => document.getElementById("plans")?.scrollIntoView({ behavior: "smooth" })}
                 >
-                  ΔΕΣ ΤΑ ΠΛΑΝΑ
+                  {t("pr.ctaBtn")}
                 </ChromeButton>
               </div>
             </div>
@@ -297,15 +285,16 @@ function PricingPage() {
   );
 }
 
-function GroupRows({ title, rows }: { title: string; rows: Row[] }) {
+function GroupRows({ title, rows }: { title: TranslationKey; rows: Row[] }) {
+  const { t } = useI18n();
   return (
     <>
       <tr>
-        <th colSpan={4} scope="colgroup" className="pp-group">{title}</th>
+        <th colSpan={4} scope="colgroup" className="pp-group">{t(title)}</th>
       </tr>
       {rows.map((r) => (
         <tr key={r.label} className="pp-row">
-          <th scope="row" className="pp-label">{r.label}</th>
+          <th scope="row" className="pp-label">{t(r.label)}</th>
           {r.values.map((v, i) => (
             <td key={i} className={`pp-cell ${AURA_PLANS[i]?.highlight ? "pp-col-hi" : ""}`}>
               <CellView v={v} />

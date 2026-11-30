@@ -4,6 +4,7 @@
 // Saved through a database function that validates every field again on the
 // server and only ever writes the signed-in customer's own row.
 import { db } from "@/lib/db";
+import { tNow } from "@/lib/i18n";
 
 export interface BillingProfile {
   full_name: string;
@@ -36,16 +37,16 @@ export const EMPTY_BILLING_PROFILE: BillingProfile = {
 export type ProfileErrors = Partial<Record<keyof BillingProfile, string>>;
 
 const MESSAGES = {
-  full_name: "Γράψε το ονοματεπώνυμό σου.",
-  phone: "Γράψε ένα έγκυρο τηλέφωνο.",
-  address_line1: "Γράψε τη διεύθυνσή σου.",
-  address_line2: "Η διεύθυνση είναι πολύ μεγάλη.",
-  city: "Γράψε την πόλη σου.",
-  postal_code: "Γράψε τον ταχυδρομικό κώδικα.",
-  country: "Γράψε τη χώρα σου.",
-  company_name: "Γράψε την επωνυμία της επιχείρησης.",
-  vat_number: "Γράψε έγκυρο ΑΦΜ (8-14 χαρακτήρες).",
-  tax_office: "Γράψε τη ΔΟΥ.",
+  get full_name() { return tNow("bpg.1"); },
+  get phone() { return tNow("bpg.2"); },
+  get address_line1() { return tNow("bpg.3"); },
+  get address_line2() { return tNow("bpg.4"); },
+  get city() { return tNow("bpg.5"); },
+  get postal_code() { return tNow("bpg.6"); },
+  get country() { return tNow("bpg.7"); },
+  get company_name() { return tNow("bpg.8"); },
+  get vat_number() { return tNow("bpg.9"); },
+  get tax_office() { return tNow("bpg.10"); },
 } as const;
 
 /** The same rules the database applies, so the customer sees the problem before sending. */
@@ -107,8 +108,8 @@ export async function saveMyBillingProfile(p: BillingProfile): Promise<void> {
   });
   if (error) {
     const m = /invalid_billing_profile:(\w+)/.exec(error.message);
-    if (m && m[1]) throw new Error((MESSAGES as Record<string, string>)[m[1]] ?? "Έλεγξε τα στοιχεία σου.");
-    if (/not_signed_in/.test(error.message)) throw new Error("Πρέπει να συνδεθείς για να συνεχίσεις.");
-    throw new Error("Δεν ήταν δυνατή η αποθήκευση των στοιχείων. Δοκίμασε ξανά.");
+    if (m && m[1]) throw new Error((MESSAGES as Record<string, string>)[m[1]] ?? tNow("bpl.1"));
+    if (/not_signed_in/.test(error.message)) throw new Error(tNow("bpl.2"));
+    throw new Error(tNow("bpl.3"));
   }
 }

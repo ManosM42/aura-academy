@@ -13,6 +13,7 @@ import {
 } from "react";
 import { motion } from "motion/react";
 import welcomeVideo from "@/assets/welcome.mp4";
+import { useI18n } from "@/lib/i18n";
 
 export const AURA_INTRO_KEY = "aura:intro-seen";
 
@@ -45,6 +46,7 @@ interface AuraIntroProps {
 }
 
 export default function AuraIntro({ onComplete }: AuraIntroProps) {
+  const { t } = useI18n();
   const [phase, setPhase] = useState<Phase>("playing");
   const [ready, setReady] = useState(false);
 
@@ -107,7 +109,7 @@ export default function AuraIntro({ onComplete }: AuraIntroProps) {
   return (
     <motion.div
       role="dialog"
-      aria-label="Welcome to AURA"
+      aria-label={t("intro.aria")}
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === "reveal" ? 0 : 1 }}
       transition={{ duration: 1.2, ease: EASE }}

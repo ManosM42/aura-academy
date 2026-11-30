@@ -14,6 +14,7 @@ import {
 import { isVivaCheckoutUrl } from "@/lib/create-viva-checkout";
 import { CHROME_FILL, ChromeCTA, ChromeText, EASE, fieldClass } from "@/components/aura/chrome";
 import { MemberBadge } from "@/components/aura/DiscountPrice";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 import { applyPercent } from "@/lib/discounts";
 import { getPlan, type PlanId } from "@/lib/plans";
 
@@ -32,10 +33,10 @@ const EMPTY = {
   notes: "",
 };
 
-const STEPS: { key: Step; label: string }[] = [
-  { key: "details", label: "Shipping" },
-  { key: "pay", label: "Payment" },
-  { key: "done", label: "Done" },
+const STEPS: { key: Step; label: TranslationKey }[] = [
+  { key: "details", label: "bc.step1" },
+  { key: "pay", label: "bc.step2" },
+  { key: "done", label: "bc.step3" },
 ];
 
 export default function BookCheckoutModal({
@@ -52,6 +53,7 @@ export default function BookCheckoutModal({
   discountPercent?: number;
   planId?: PlanId | null;
 }) {
+  const { t, tc } = useI18n();
   const reduce = useReducedMotion();
   const [step, setStep] = useState<Step>("details");
   const [form, setForm] = useState(EMPTY);
@@ -73,7 +75,7 @@ export default function BookCheckoutModal({
   const total = subtotal + settings.shipping_cents; // shipping is never discounted
   const payTotal = serverQuote?.total ?? total;
   const payPercent = serverQuote ? serverQuote.percent : discountPercent;
-  const planName = getPlan(planId)?.name ?? "AURA MEMBER";
+  const planName = tc(getPlan(planId)?.name ?? t("bc.member"));
 
   // Reset every time it opens
   useEffect(() => {
@@ -121,7 +123,7 @@ export default function BookCheckoutModal({
       // Viva's payment page cannot be embedded: send the customer there. They come back to
       // /checkout/return, which confirms the payment with Viva before showing anything.
       if (!res.redirectUrl || !isVivaCheckoutUrl(res.redirectUrl)) {
-        throw new Error("Δεν δημιουργήθηκε σελίδα πληρωμής. Δοκίμασε ξανά.");
+        throw new Error(t("bc.errNoPage"));
       }
       redirecting = true;
       window.location.assign(res.redirectUrl);
@@ -143,7 +145,7 @@ export default function BookCheckoutModal({
       if (res.redirectUrl && isVivaCheckoutUrl(res.redirectUrl)) {
         window.location.assign(res.redirectUrl);
       } else {
-        throw new Error("Δεν βρέθηκε σύνδεση πληρωμής Viva.");
+        throw new Error(t("bc.errNoViva"));
       }
     } catch (err) {
       setError((err as Error).message);
@@ -159,7 +161,7 @@ export default function BookCheckoutModal({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Order the AURA book"
+          aria-label={t("bc.aria")}
           className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -196,7 +198,7 @@ export default function BookCheckoutModal({
                 type="button"
                 onClick={onClose}
                 disabled={busy}
-                aria-label="Close"
+                aria-label={t("bc.close")}
                 className="absolute right-4 top-4 z-10 flex size-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white/70 outline-none transition-all hover:border-white/50 hover:bg-white/10 hover:text-white hover:shadow-[0_0_20px_rgba(255,255,255,0.25)] focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-40"
               >
                 <X className="size-4" />
@@ -204,7 +206,7 @@ export default function BookCheckoutModal({
 
               {/* header */}
               <div className="relative">
-                <p className="text-[11px] uppercase tracking-[0.4em] text-transparent bg-clip-text bg-gradient-to-r from-slate-300 via-neutral-100 to-slate-400 font-semibold">Order</p>
+                <p className="text-[11px] uppercase tracking-[0.4em] text-transparent bg-clip-text bg-gradient-to-r from-slate-300 via-neutral-100 to-slate-400 font-semibold">{t("bc.kicker")}</p>
                 <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
                   <ChromeText>{settings.title}</ChromeText>
                 </h2>
@@ -227,7 +229,7 @@ export default function BookCheckoutModal({
                         >
                           {done ? <Check className="size-3.5" /> : i + 1}
                         </span>
-                        <span className={`hidden text-xs font-semibold sm:block ${on || done ? "text-white" : "text-white/35"}`}>{s.label}</span>
+                        <span className={`hidden text-xs font-semibold sm:block ${on || done ? "text-white" : "text-white/35"}`}>{t(s.label)}</span>
                         {i < STEPS.length - 1 && (
                           <span className="relative mx-1 h-px flex-1 bg-white/10">
                             <motion.span
@@ -259,41 +261,41 @@ export default function BookCheckoutModal({
                       className="grid gap-8 md:grid-cols-[1.4fr_1fr]"
                     >
                       <div className="space-y-4">
-                        <Field label="Full name" required>
-                          <input required autoFocus autoComplete="name" className={fieldClass} value={form.fullName} onChange={(e) => set("fullName", e.target.value)} placeholder="Your full name" />
+                        <Field label={t("bc.fullName")} required>
+                          <input required autoFocus autoComplete="name" className={fieldClass} value={form.fullName} onChange={(e) => set("fullName", e.target.value)} placeholder={t("bc.fullNamePh")} />
                         </Field>
                         <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label="Email" required>
+                          <Field label={t("bc.email")} required>
                             <input required type="email" autoComplete="email" className={fieldClass} value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="you@email.com" />
                           </Field>
-                          <Field label="Phone" required>
+                          <Field label={t("bc.phone")} required>
                             <input required type="tel" autoComplete="tel" className={fieldClass} value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+30 ..." />
                           </Field>
                         </div>
-                        <Field label="Address" required>
-                          <input required autoComplete="address-line1" className={fieldClass} value={form.addressLine1} onChange={(e) => set("addressLine1", e.target.value)} placeholder="Street and number" />
+                        <Field label={t("bc.address")} required>
+                          <input required autoComplete="address-line1" className={fieldClass} value={form.addressLine1} onChange={(e) => set("addressLine1", e.target.value)} placeholder={t("bc.addressPh")} />
                         </Field>
-                        <Field label="Apartment, floor, etc.">
+                        <Field label={t("bc.apt")}>
                           <input autoComplete="address-line2" className={fieldClass} value={form.addressLine2} onChange={(e) => set("addressLine2", e.target.value)} placeholder="Optional" />
                         </Field>
                         <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label="City" required>
+                          <Field label={t("bc.city")} required>
                             <input required autoComplete="address-level2" className={fieldClass} value={form.city} onChange={(e) => set("city", e.target.value)} />
                           </Field>
-                          <Field label="Region / State">
+                          <Field label={t("bc.region")}>
                             <input autoComplete="address-level1" className={fieldClass} value={form.region} onChange={(e) => set("region", e.target.value)} placeholder="Optional" />
                           </Field>
                         </div>
                         <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label="Postal code" required>
+                          <Field label={t("bc.postal")} required>
                             <input required autoComplete="postal-code" className={fieldClass} value={form.postalCode} onChange={(e) => set("postalCode", e.target.value)} />
                           </Field>
-                          <Field label="Country" required>
+                          <Field label={t("bc.country")} required>
                             <input required autoComplete="country-name" className={fieldClass} value={form.country} onChange={(e) => set("country", e.target.value)} />
                           </Field>
                         </div>
-                        <Field label="Delivery notes">
-                          <textarea rows={2} className={fieldClass} value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Optional: doorbell, preferred time..." />
+                        <Field label={t("bc.notes")}>
+                          <textarea rows={2} className={fieldClass} value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder={t("bc.notesPh")} />
                         </Field>
                       </div>
 
@@ -306,21 +308,21 @@ export default function BookCheckoutModal({
                           </div>
 
                           <div className="mt-4 flex items-center justify-between">
-                            <span className="text-sm text-white/80">Quantity</span>
+                            <span className="text-sm text-white/80">{t("bc.qty")}</span>
                             <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/50 p-1">
-                              <QtyBtn label="Decrease" disabled={quantity <= 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))}><Minus className="size-3.5" /></QtyBtn>
+                              <QtyBtn label={t("bc.dec")} disabled={quantity <= 1} onClick={() => setQuantity((q) => Math.max(1, q - 1))}><Minus className="size-3.5" /></QtyBtn>
                               <AnimatePresence mode="popLayout" initial={false}>
                                 <motion.span key={quantity} initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.2 }} className="w-8 text-center text-sm font-bold text-white">
                                   {quantity}
                                 </motion.span>
                               </AnimatePresence>
-                              <QtyBtn label="Increase" disabled={quantity >= maxQty} onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}><Plus className="size-3.5" /></QtyBtn>
+                              <QtyBtn label={t("bc.inc")} disabled={quantity >= maxQty} onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}><Plus className="size-3.5" /></QtyBtn>
                             </div>
                           </div>
 
                           <dl className="mt-5 space-y-2.5 border-t border-white/10 pt-4 text-sm">
                             <Row
-                              label={`Book × ${quantity}`}
+                              label={t("bc.bookX", { n: quantity })}
                               value={
                                 hasDiscount ? (
                                   <s className="font-normal text-white/40 decoration-white/40">
@@ -333,7 +335,7 @@ export default function BookCheckoutModal({
                             />
                             {hasDiscount && (
                               <Row
-                                label={`${planName} member price`}
+                                label={t("bc.memberPrice", { name: planName })}
                                 value={
                                   <span
                                     className="font-bold drop-shadow-[0_0_14px_rgba(255,255,255,0.4)]"
@@ -349,11 +351,11 @@ export default function BookCheckoutModal({
                                 }
                               />
                             )}
-                            <Row label="Shipping" value={settings.shipping_cents > 0 ? formatMoney(settings.shipping_cents, settings.currency) : "Free"} />
+                            <Row label={t("bc.shipping")} value={settings.shipping_cents > 0 ? formatMoney(settings.shipping_cents, settings.currency) : t("bc.free")} />
                           </dl>
 
                           <div className="mt-4 flex items-baseline justify-between border-t border-white/10 pt-4">
-                            <span className="text-sm text-white/70">Total</span>
+                            <span className="text-sm text-white/70">{t("bc.total")}</span>
                             <motion.span key={total} initial={{ scale: 1.15, opacity: 0.5 }} animate={{ scale: 1, opacity: 1 }} className="text-2xl font-extrabold text-white drop-shadow-[0_0_18px_rgba(255,255,255,0.5)]">
                               {formatMoney(total, settings.currency)}
                             </motion.span>
@@ -371,10 +373,10 @@ export default function BookCheckoutModal({
                           <div className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-white via-slate-300 to-slate-500 opacity-75 blur-md transition duration-500 group-hover:opacity-100" />
                           <ChromeCTA type="submit" disabled={busy} className="relative w-full">
                             {busy ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
-                            {busy ? "Μεταφορά στη Viva..." : "Συνέχεια στην πληρωμή"}
+                            {busy ? t("bc.redirecting") : t("bc.continue")}
                           </ChromeCTA>
                         </div>
-                        <p className="mt-3 text-center text-[11px] text-white/35">Ασφαλής πληρωμή μέσω Viva.com.</p>
+                        <p className="mt-3 text-center text-[11px] text-white/35">{t("bc.secure")}</p>
                       </div>
                     </motion.form>
                   )}
@@ -391,7 +393,7 @@ export default function BookCheckoutModal({
                     >
                       <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 max-w-md mx-auto">
                         <span className="text-sm text-white/70">
-                          {quantity} × book · to {form.city}
+                          {t("bc.summary", { n: quantity, city: form.city })}
                         </span>
                         <span className="flex flex-col items-end gap-1.5">
                           {payPercent > 0 && <MemberBadge planId={planId} percent={payPercent} />}
@@ -400,7 +402,7 @@ export default function BookCheckoutModal({
                       </div>
                       
                       <p className="max-w-md mx-auto text-sm leading-relaxed text-slate-300 mb-6">
-                        Θα μεταφερθείς στη σελίδα ασφαλούς πληρωμής της <strong className="text-white font-medium">Viva.com</strong> για να ολοκληρώσεις την παραγγελία σου.
+                        {t("bc.redirectText")} <strong className="text-white font-medium">Viva.com</strong> {t("bc.redirectEnd")}
                       </p>
 
                       <div className="relative group max-w-xs mx-auto">
@@ -412,7 +414,7 @@ export default function BookCheckoutModal({
                           className="relative flex items-center justify-center gap-3 w-full rounded-full bg-gradient-to-r from-white via-slate-100 to-slate-300 px-7 py-3.5 text-xs font-bold uppercase tracking-[0.25em] text-black shadow-[0_0_30px_rgba(255,255,255,0.4)] transition-all hover:scale-[1.02]"
                         >
                           {busy ? <Loader2 className="size-4 animate-spin text-black" /> : <ShieldCheck className="size-4 text-black" />}
-                          <span>{busy ? "Μεταφορά..." : "Πληρωμή με Viva"}</span>
+                          <span>{busy ? t("bc.moving") : t("bc.payViva")}</span>
                         </button>
                       </div>
 
@@ -421,7 +423,7 @@ export default function BookCheckoutModal({
                         onClick={() => { setStep("details"); setOrderId(null); }}
                         className="mt-6 inline-flex items-center gap-2 text-xs text-white/50 outline-none transition-colors hover:text-white focus-visible:text-white"
                       >
-                        <ArrowLeft className="size-3.5" /> Edit shipping details
+                        <ArrowLeft className="size-3.5" /> {t("bc.edit")}
                       </button>
                     </motion.div>
                   )}
@@ -454,16 +456,16 @@ export default function BookCheckoutModal({
                           <Check className="size-9" strokeWidth={3} />
                         </motion.span>
                       </div>
-                      <h3 className="text-2xl font-extrabold sm:text-3xl"><ChromeText>Order received</ChromeText></h3>
+                      <h3 className="text-2xl font-extrabold sm:text-3xl"><ChromeText>{t("bc.received")}</ChromeText></h3>
                       <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/60">
-                        Thank you, {form.fullName.split(" ")[0] || "friend"}. Your book will be shipped to{" "}
-                        <span className="text-white">{form.addressLine1}, {form.city}</span>. We will contact you at{" "}
-                        <span className="text-white">{form.email}</span> about your delivery.
+                        {t("bc.thanks", { name: form.fullName.split(" ")[0] || t("bc.friend") })}{" "}
+                        <span className="text-white">{form.addressLine1}, {form.city}</span>. {t("bc.contactAt")}{" "}
+                        <span className="text-white">{form.email}</span> {t("bc.aboutDelivery")}
                       </p>
                       <p className="mt-3 text-xs text-white/35">
-                        {confirmed ? "Payment confirmed." : "Confirming your payment..."}
+                        {confirmed ? t("bc.confirmed") : t("bc.confirming")}
                       </p>
-                      <ChromeCTA type="button" onClick={onClose} className="mt-8">Close</ChromeCTA>
+                      <ChromeCTA type="button" onClick={onClose} className="mt-8">{t("bc.done")}</ChromeCTA>
                     </motion.div>
                   )}
                 </AnimatePresence>

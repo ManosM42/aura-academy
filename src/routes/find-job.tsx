@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { sb } from "@/lib/jobs";
 import JobsLocked from "@/components/aura/jobs/JobsLocked";
+import { useI18n } from "@/lib/i18n";
 
 // The listings UI only downloads for users who are allowed to see it.
 const FindJob = lazy(() => import("@/components/aura/jobs/FindJob"));
@@ -20,9 +21,10 @@ type Gate =
   | { status: "ok"; id: string; name: string; email: string };
 
 function Spinner() {
+  const { t } = useI18n();
   return (
     <div className="fixed inset-0 z-10 grid place-items-center bg-[#050505] text-white/60">
-      <Loader2 className="size-6 animate-spin" aria-label="Loading" />
+      <Loader2 className="size-6 animate-spin" aria-label={t("fj.1")} />
     </div>
   );
 }

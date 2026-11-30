@@ -32,6 +32,7 @@ import {
   type BannedUser,
   type PostingStatus,
 } from "@/lib/academy-moderation";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/academy/")({ component: AcademyPage });
 
@@ -44,6 +45,7 @@ const MAX_IMAGE_MB = 10;
 /* ------------------------------------------------------------------------ */
 
 function DraggableOnlineUsersPanel() {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth < 1024 : false,
@@ -77,7 +79,7 @@ function DraggableOnlineUsersPanel() {
       {isMobile && (
         <button
           type="button"
-          aria-label={isOpen ? "Close online users" : "Open online users"}
+          aria-label={isOpen ? t("acl.1") : t("acl.2")}
           onClick={() => setIsOpen((o) => !o)}
           className="flex w-9 shrink-0 cursor-grab items-center justify-center rounded-l-2xl border-y border-l border-white/20 bg-[#0a0a0b] shadow-[-8px_0_20px_rgba(0,0,0,0.6)] outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-white/60"
         >
@@ -105,6 +107,7 @@ function DraggableOnlineUsersPanel() {
 /* ------------------------------------------------------------------------ */
 
 function AcademyPage() {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const profile = useAsync(getMyProfile, []);
   const feed = useAsync(getAcademyFeed, []);
@@ -179,10 +182,10 @@ function AcademyPage() {
           >
             <div className="mb-3 flex items-center gap-3 text-xs uppercase tracking-[0.35em] text-white/50">
               <span className="h-px w-10 bg-gradient-to-r from-white/70 to-transparent" />
-              AURA Academy
+              {t("ac.1")}
             </div>
             <h1 className="text-3xl font-extrabold uppercase tracking-tight sm:text-5xl">
-              <ChromeText>Community Feed</ChromeText>
+              <ChromeText>{t("ac.2")}</ChromeText>
             </h1>
           </motion.header>
 
@@ -230,8 +233,8 @@ function AcademyPage() {
             <Surface>
               <div className="p-8 text-center">
                 <EmptyState
-                  title="Δεν υπάρχουν αναρτήσεις ακόμη"
-                  hint="Γίνε ο πρώτος που θα μοιραστεί κάτι με την κοινότητα."
+                  title={t("ac.3")}
+                  hint={t("ac.4")}
                 />
               </div>
             </Surface>
@@ -277,7 +280,7 @@ function AcademyPage() {
               )}
               {visible >= total && total > PAGE_SIZE && (
                 <p className="py-6 text-center text-xs uppercase tracking-[0.3em] text-white/25">
-                  Τέλος του feed
+                  {t("ac.5")}
                 </p>
               )}
             </div>
@@ -330,6 +333,7 @@ function Avatar({ src, name }: { src: string | null; name: string | null }) {
 }
 
 function BannedNotice({ reason }: { reason: string | null }) {
+  const { t } = useI18n();
   return (
     <Surface>
       <div className="flex items-start gap-4 p-5">
@@ -337,11 +341,10 @@ function BannedNotice({ reason }: { reason: string | null }) {
           <Lock className="size-5" />
         </span>
         <div>
-          <p className="text-sm font-semibold text-white">Η δημοσίευση είναι απενεργοποιημένη</p>
+          <p className="text-sm font-semibold text-white">{t("ac.6")}</p>
           <p className="mt-1 text-sm leading-relaxed text-white/55">
-            Οι διαχειριστές έχουν περιορίσει τη δυνατότητά σου να γράφεις στο feed. Μπορείς να συνεχίσεις να διαβάζεις
-            την Academy κανονικά.
-            {reason && <span className="mt-1 block text-white/40">Λόγος: {reason}</span>}
+            {t("rx.postRestricted")}
+            {reason && <span className="mt-1 block text-white/40">{t("rx.reason", { reason })}</span>}
           </p>
         </div>
       </div>
@@ -362,6 +365,7 @@ function Composer({
   onPosted: () => void;
   onBanned: () => void;
 }) {
+  const { t } = useI18n();
   const [content, setContent] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -376,7 +380,7 @@ function Composer({
   function pick(file: File | null) {
     setErr(null);
     if (file && file.size > MAX_IMAGE_MB * 1024 * 1024) {
-      setErr(`Η εικόνα πρέπει να είναι έως ${MAX_IMAGE_MB}MB.`);
+      setErr(t("ac.imgMax", { mb: MAX_IMAGE_MB }));
       return;
     }
     setImage(file);
@@ -421,9 +425,9 @@ function Composer({
               onKeyDown={(e) => {
                 if ((e.metaKey || e.ctrlKey) && e.key === "Enter") void submit();
               }}
-              placeholder="Μοιράσου κάτι με την κοινότητα…"
+              placeholder={t("ac.7")}
               rows={focused || content ? 4 : 2}
-              aria-label="Νέα ανάρτηση"
+              aria-label={t("ac.8")}
               className="w-full resize-none rounded-xl border border-white/10 bg-black/50 p-3.5 text-sm text-white outline-none transition-all duration-300 placeholder:text-white/30 focus:border-white/45 focus:bg-black/70 focus:shadow-[0_0_24px_rgba(255,255,255,0.08)]"
             />
 
@@ -441,7 +445,7 @@ function Composer({
                     <button
                       type="button"
                       onClick={() => pick(null)}
-                      aria-label="Αφαίρεση εικόνας"
+                      aria-label={t("ac.9")}
                       className="absolute -right-2 -top-2 rounded-full bg-black p-1.5 text-white ring-1 ring-white/30 outline-none transition-all hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-white"
                     >
                       <X size={13} />
@@ -461,7 +465,7 @@ function Composer({
               <div className="flex items-center gap-3">
                 <label className="flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-white/80 transition-all hover:border-white/50 hover:bg-white/[0.09] hover:text-white hover:shadow-[0_0_18px_rgba(255,255,255,0.12)] focus-within:ring-2 focus-within:ring-white/60">
                   <ImagePlus size={14} />
-                  <span>Εικόνα</span>
+                  <span>{t("ac.10")}</span>
                   <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
                 </label>
                 {content.length > MAX_CHARS * 0.8 && (
@@ -479,7 +483,7 @@ function Composer({
                 style={{ backgroundImage: CHROME_FILL, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.95), 0 0 22px rgba(255,255,255,0.15)" }}
               >
                 {busy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                <span>Δημοσίευση</span>
+                <span>{t("ac.11")}</span>
               </motion.button>
             </div>
           </div>
@@ -504,6 +508,7 @@ function ModBar({
   onDeleted: () => void;
   onBanChanged: () => void;
 }) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<null | "delete" | "ban">(null);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -533,12 +538,12 @@ function ModBar({
     <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="mr-1 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-white/35">
-          <ShieldCheck className="size-3.5" /> Moderation
+          <ShieldCheck className="size-3.5" /> {t("ac.12")}
         </span>
 
         {mode !== "delete" && (
           <button type="button" className={ghost} onClick={() => { setMode("delete"); setErr(null); }} disabled={busy}>
-            <Trash2 className="size-3.5" /> Διαγραφή
+            <Trash2 className="size-3.5" /> {t("ac.13")}
           </button>
         )}
 
@@ -549,17 +554,17 @@ function ModBar({
             disabled={busy}
             onClick={() => void run(() => setPostingBan(authorId, false), onBanChanged)}
           >
-            {busy ? <Loader2 className="size-3.5 animate-spin" /> : <ShieldOff className="size-3.5" />} Unban
+            {busy ? <Loader2 className="size-3.5 animate-spin" /> : <ShieldOff className="size-3.5" />} {t("ac.unban")}
           </button>
         ) : (
           mode !== "ban" && (
             <button type="button" className={ghost} onClick={() => { setMode("ban"); setErr(null); }} disabled={busy}>
-              <Ban className="size-3.5" /> Ban συγγραφέα
+              <Ban className="size-3.5" /> {t("ac.14")}
             </button>
           )
         )}
 
-        {authorBanned && <span className="text-[11px] text-white/45">Ο συγγραφέας είναι αποκλεισμένος</span>}
+        {authorBanned && <span className="text-[11px] text-white/45">{t("ac.15")}</span>}
       </div>
 
       <AnimatePresence initial={false}>
@@ -576,13 +581,13 @@ function ModBar({
                 <input
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Λόγος (προαιρετικό)"
+                  placeholder={t("ac.16")}
                   maxLength={200}
                   autoFocus
                   className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/50 px-3 py-2 text-xs text-white outline-none placeholder:text-white/30 focus:border-white/50"
                 />
               )}
-              {mode === "delete" && <span className="text-xs text-white/70">Να διαγραφεί οριστικά αυτή η ανάρτηση;</span>}
+              {mode === "delete" && <span className="text-xs text-white/70">{t("ac.17")}</span>}
               <button
                 type="button"
                 className={solid}
@@ -595,10 +600,10 @@ function ModBar({
                 }
               >
                 {busy && <Loader2 className="size-3.5 animate-spin" />}
-                {mode === "delete" ? "Ναι, διαγραφή" : "Επιβεβαίωση ban"}
+                {mode === "delete" ? t("acl.3") : t("acl.4")}
               </button>
               <button type="button" className={ghost} onClick={() => setMode(null)} disabled={busy}>
-                Άκυρο
+                {t("ac.18")}
               </button>
             </div>
           </motion.div>
@@ -615,6 +620,7 @@ function ModBar({
 }
 
 function BannedPanel({ users, onUnbanned }: { users: BannedUser[]; onUnbanned: (id: string) => void }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -642,7 +648,7 @@ function BannedPanel({ users, onUnbanned }: { users: BannedUser[]; onUnbanned: (
       >
         <span className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/70">
           <ShieldCheck className="size-4 text-white" />
-          Αποκλεισμένοι χρήστες
+          {t("ac.19")}
           <span
             className="rounded-full px-2 py-0.5 text-[10px] font-bold text-neutral-950"
             style={{ backgroundImage: CHROME_FILL }}
@@ -663,14 +669,14 @@ function BannedPanel({ users, onUnbanned }: { users: BannedUser[]; onUnbanned: (
             className="overflow-hidden"
           >
             <div className="border-t border-white/10 px-5 py-3">
-              {users.length === 0 && <p className="py-3 text-sm text-white/45">Κανένας χρήστης δεν είναι αποκλεισμένος.</p>}
+              {users.length === 0 && <p className="py-3 text-sm text-white/45">{t("ac.20")}</p>}
               <ul className="divide-y divide-white/[0.06]">
                 {users.map((u) => (
                   <li key={u.id} className="flex items-center justify-between gap-3 py-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <Avatar src={u.avatar_url} name={u.full_name} />
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-white">{u.full_name ?? "Χωρίς όνομα"}</p>
+                        <p className="truncate text-sm font-semibold text-white">{u.full_name ?? t("acl.5")}</p>
                         {u.reason && <p className="truncate text-xs text-white/45">{u.reason}</p>}
                       </div>
                     </div>

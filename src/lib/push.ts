@@ -1,5 +1,6 @@
 // src/lib/push.ts  — browser side of the admin push notifications
 import { supabase } from "@/lib/supabase";
+import { tNow } from "@/lib/i18n";
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 
@@ -46,10 +47,10 @@ export async function getPushState(): Promise<PushState> {
 
 export async function enablePush(): Promise<void> {
   const quick = pushState();
-  if (quick === "insecure") throw new Error("Οι ειδοποιήσεις χρειάζονται HTTPS. Το site τρέχει σε http.");
-  if (quick === "unsupported") throw new Error("Ο browser δεν υποστηρίζει push ειδοποιήσεις.");
+  if (quick === "insecure") throw new Error(tNow("lm8.1"));
+  if (quick === "unsupported") throw new Error(tNow("lm8.2"));
   if (quick === "denied") {
-    throw new Error("Οι ειδοποιήσεις είναι μπλοκαρισμένες. Επίτρεψέ τες από το εικονίδιο κλειδαριάς δίπλα στη διεύθυνση.");
+    throw new Error(tNow("pu.1"));
   }
   if (!VAPID_PUBLIC_KEY) throw new Error("Λείπει το VITE_VAPID_PUBLIC_KEY.");
 
@@ -57,7 +58,7 @@ export async function enablePush(): Promise<void> {
   await navigator.serviceWorker.ready;
 
   const permission = await Notification.requestPermission();
-  if (permission !== "granted") throw new Error("Δεν δόθηκε άδεια για ειδοποιήσεις.");
+  if (permission !== "granted") throw new Error(tNow("lm8.3"));
 
   const sub =
     (await reg.pushManager.getSubscription()) ??
@@ -68,7 +69,7 @@ export async function enablePush(): Promise<void> {
 
   const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
   if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) {
-    throw new Error("Η εγγραφή στις ειδοποιήσεις δεν ολοκληρώθηκε.");
+    throw new Error(tNow("lm8.4"));
   }
 
   const { error } = await supabase.rpc("register_push_subscription", {
@@ -92,8 +93,8 @@ export async function disablePush(): Promise<void> {
 export async function sendTestNotification(): Promise<void> {
   const { error } = await supabase.from("admin_notifications").insert({
     type: "test",
-    title: "Δοκιμαστική ειδοποίηση",
-    body: "Οι ειδοποιήσεις του AURA λειτουργούν σωστά.",
+    title: tNow("pu.2"),
+    body: tNow("pu.3"),
     url: "/admin/notifications",
   });
   if (error) throw new Error(error.message);

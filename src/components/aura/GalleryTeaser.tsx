@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, Images, Play } from "lucide-react";
 import { GALLERY } from "@/lib/gallery";
+import { useI18n } from "@/lib/i18n";
 
 const chromeText = "bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent";
 const glow = "bg-[radial-gradient(circle,rgba(255,255,255,0.09),transparent_68%)]";
@@ -15,6 +16,7 @@ const FRAMES = [
 ];
 
 export default function GalleryTeaser() {
+  const { t } = useI18n();
   const ref = useRef<HTMLElement>(null);
   const reduce = !!useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -50,14 +52,13 @@ export default function GalleryTeaser() {
           >
             <div className="mb-4 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.3em] text-white/50 lg:justify-start">
               <span className="h-px w-10 bg-gradient-to-r from-white/60 to-transparent" />
-              Portfolio
+              {t("gt.kicker")}
             </div>
             <h2 className={`text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl ${chromeText}`}>
-              See the craft up close.
+              {t("gt.title")}
             </h2>
             <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg lg:mx-0">
-              The people, the work and the moments behind AURA. Browse the Barbers' Gallery and open any piece
-              full screen.
+              {t("gt.body")}
             </p>
 
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.98 }} className="mt-9 inline-block">
@@ -66,7 +67,7 @@ export default function GalleryTeaser() {
                 className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-gradient-to-b from-zinc-100 via-zinc-300 to-zinc-400 px-7 py-3.5 text-base font-semibold text-black shadow-[0_0_30px_rgba(255,255,255,0.25)] outline-none transition-shadow duration-300 before:absolute before:inset-y-0 before:-left-1/2 before:w-1/2 before:-skew-x-12 before:bg-white/70 before:blur-md before:transition-transform before:duration-700 hover:shadow-[0_0_60px_rgba(255,255,255,0.5)] hover:before:translate-x-[300%] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:px-8 sm:py-4"
               >
                 <Images className="relative size-5" />
-                <span className="relative">View our Gallery</span>
+                <span className="relative">{t("gt.cta")}</span>
                 <ArrowRight className="relative size-5 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </motion.div>
@@ -78,7 +79,7 @@ export default function GalleryTeaser() {
               const fr = FRAMES[i];
               return (
                 <motion.div key={f.id} style={{ y: reduce ? 0 : ys[i] }} className={`${fr.w} ${fr.mt}`}>
-                  <Link to="/gallery" aria-label="Open the gallery" className="block">
+                  <Link to="/gallery" aria-label={t("gt.open")} className="block">
                     <motion.div
                       initial={{ opacity: 0, scale: 0.92, rotate: 0 }}
                       whileInView={{ opacity: 1, scale: 1, rotate: fr.rot }}
@@ -88,7 +89,7 @@ export default function GalleryTeaser() {
                       className={`group relative w-full overflow-hidden rounded-xl border border-white/15 bg-zinc-950 shadow-[0_30px_70px_-25px_rgba(0,0,0,0.95)] transition-[border-color,box-shadow] duration-300 hover:border-white/50 hover:shadow-[0_0_50px_-8px_rgba(255,255,255,0.3)] sm:rounded-2xl ${fr.ratio}`}
                     >
                       {f.type === "image" ? (
-                        <img src={f.thumb} alt="AURA gallery" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                        <img src={f.thumb} alt={t("gt.imgAlt")} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-700 group-hover:scale-110" />
                       ) : (
                         <video
                           src={`${f.src}#t=0.1`}
@@ -105,7 +106,7 @@ export default function GalleryTeaser() {
                       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-all duration-1000 group-hover:translate-x-[450%] group-hover:opacity-100" />
                       {f.type === "video" && (
                         <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full border border-white/25 bg-black/70 p-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-200 sm:left-3 sm:top-3 sm:px-2.5 sm:py-1">
-                          <Play className="size-2.5 fill-current sm:size-3" /> <span className="hidden sm:inline">Film</span>
+                          <Play className="size-2.5 fill-current sm:size-3" /> <span className="hidden sm:inline">{t("gt.film")}</span>
                         </span>
                       )}
                     </motion.div>

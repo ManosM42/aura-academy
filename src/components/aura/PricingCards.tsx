@@ -11,6 +11,7 @@ import { setCheckoutIntent } from "@/lib/checkout-intent";
 import { getPlanCardState, type PlanCardState } from "@/lib/changePlan";
 import type { AuraPlan, PlanId } from "@/lib/plans";
 import { usePlans } from "@/lib/usePlans";
+import { useI18n } from "@/lib/i18n";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const COLLAPSED = 7;
@@ -28,26 +29,27 @@ function PlanCard({
   loading: boolean;
   onSelect: (id: PlanId) => void;
 }) {
+  const { t, tc } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const list = open ? plan.features : plan.features.slice(0, COLLAPSED);
   const hidden = plan.features.length - COLLAPSED;
-  const short = plan.name.replace("AURA ", "");
+  const short = tc(plan.name).replace("ΛURΛ ", "");
 
   const label =
     state === "current"
-      ? "ΕΧΕΙΣ ΠΡΟΣΒΑΣΗ"
+      ? t("pc.current")
       : state === "upgrade"
-        ? `ΑΝΑΒΑΘΜΙΣΗ ΣΕ ${short}`
+        ? t("pc.upgrade", { name: short })
         : state === "lower"
-          ? "ΠΕΡΙΛΑΜΒΑΝΕΤΑΙ"
-          : `ΞΕΚΙΝΑ ΜΕ ${short}`;
+          ? t("pc.included")
+          : t("pc.start", { name: short });
 
   const note =
     state === "upgrade"
-      ? "Πληρώνεις μόνο τις υπόλοιπες μέρες του κύκλου σου με τη νέα τιμή. Η ημέρα χρέωσης δεν αλλάζει."
+      ? t("pc.noteUpgrade")
       : state === "lower"
-        ? "Έχεις ήδη πρόσβαση μέσω του ανώτερου πλάνου σου."
+        ? t("pc.noteLower")
         : null;
 
   function onMove(e: MouseEvent<HTMLElement>) {
@@ -79,32 +81,32 @@ function PlanCard({
           <div className="relative flex flex-1 flex-col">
             <div className="flex min-h-7 items-center">
               {state === "current" ? (
-                <span className="pr-badge">ΤΟ ΠΛΑΝΟ ΣΟΥ</span>
+                <span className="pr-badge">{t("pc.yourPlan")}</span>
               ) : plan.badge ? (
-                <span className="pr-badge">{plan.badge}</span>
+                <span className="pr-badge">{tc(plan.badge)}</span>
               ) : null}
             </div>
 
             <h3 id={`plan-${plan.id}`} className="pr-name mt-3 text-2xl font-bold tracking-[0.12em]">
-              {plan.name}
+              {tc(plan.name)}
             </h3>
             <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.32em] text-white/70">
-              {plan.slogan}
+              {tc(plan.slogan)}
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-white/55">{plan.tagline}</p>
+            <p className="mt-4 text-sm leading-relaxed text-white/55">{tc(plan.tagline)}</p>
 
             <div className="mt-7 border-y border-white/[0.07] py-6">
               <span className="text-[10px] uppercase tracking-[0.35em] text-white/35">
-                Monthly subscription
+                {t("pc.monthly")}
               </span>
               <p className="mt-2 flex items-baseline gap-2">
                 <span className="pr-price">{plan.priceLabel}</span>
-                <span className="text-xs uppercase tracking-[0.25em] text-white/45">/ Μήνα</span>
+                <span className="text-xs uppercase tracking-[0.25em] text-white/45">{t("pc.perMonth")}</span>
               </p>
             </div>
 
             <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.4em] text-white/40">
-              Περιλαμβάνει
+              {t("pc.includes")}
             </p>
             <ul className="mt-4 space-y-3">
               {list.map((feature) => (
@@ -112,7 +114,7 @@ function PlanCard({
                   <span className="pr-check" aria-hidden>
                     <Check className="size-3" strokeWidth={3} />
                   </span>
-                  <span>{feature}</span>
+                  <span>{tc(feature)}</span>
                 </li>
               ))}
             </ul>
@@ -124,7 +126,7 @@ function PlanCard({
                 aria-expanded={open}
                 className="pr-more mt-4"
               >
-                {open ? "Λιγότερα" : `+ ${hidden} ακόμη προνόμια`}
+                {open ? t("pc.less") : t("pc.more", { n: hidden })}
                 <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
               </button>
             )}

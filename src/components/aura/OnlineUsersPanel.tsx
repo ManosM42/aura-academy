@@ -5,8 +5,10 @@ import { useAuth } from "@/lib/useAuth";
 import { useOnlinePresence, type PresenceUser } from "@/lib/usePresence";
 import { isAdminRole } from "@/lib/roles";
 import UserProfileModal from "@/components/aura/UserProfileModal";
+import { useI18n } from "@/lib/i18n";
 
 export default function OnlineUsersPanel() {
+  const { t } = useI18n();
   const { profile } = useAuth();
   const onlineUsers = useOnlinePresence(
     profile
@@ -33,10 +35,10 @@ export default function OnlineUsersPanel() {
       <aside className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-xl">
         <div className="border-b border-white/10 px-5 py-4">
           <p className="text-xs uppercase tracking-[0.25em] text-white/50">
-            Online τώρα
+            {t("oup.1")}
           </p>
           <p className="mt-1 text-sm text-white/40">
-            {onlineUsers.length} συνδεδεμένοι
+            {t("fx.nOnline", { n: onlineUsers.length })}
           </p>
         </div>
 
@@ -44,7 +46,7 @@ export default function OnlineUsersPanel() {
           {admins.length > 0 && (
             <div>
               <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
-                Admins
+                {t("oup.2")}
               </p>
               <div className="space-y-1">
                 {admins.map((u) => (
@@ -61,11 +63,11 @@ export default function OnlineUsersPanel() {
 
           <div>
             <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
-              Μαθητές
+              {t("oup.3")}
             </p>
             <div className="space-y-1">
               {students.length === 0 && (
-                <p className="px-2 text-xs text-white/30">Κανείς online.</p>
+                <p className="px-2 text-xs text-white/30">{t("oup.4")}</p>
               )}
               {students.map((u) => (
                 <UserRow
@@ -99,6 +101,7 @@ function UserRow({
   isAdmin: boolean;
   onClick: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <button
       onClick={onClick}
@@ -122,7 +125,7 @@ function UserRow({
         />
       </div>
       <span className="min-w-0 flex-1 truncate text-sm text-white/85">
-        {user.full_name ?? "Χρήστης"}
+        {user.full_name ?? t("oupl.1")}
       </span>
       {isAdmin && <ShieldCheck size={15} className="shrink-0 text-white/70" />}
     </button>

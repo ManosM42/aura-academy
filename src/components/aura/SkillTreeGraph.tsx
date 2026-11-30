@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { SkillCategory, SkillState, SkillWithState } from "@/lib/database.types";
+import { useI18n } from "@/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -139,6 +140,7 @@ function edgePath(a: LaidOutNode, b: LaidOutNode) {
 }
 
 export default function SkillTreeGraph({ skills }: { skills: SkillWithState[] }) {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const { nodes, edges, titles, width, height } = useMemo(() => layout(skills), [skills]);
 
@@ -173,7 +175,7 @@ export default function SkillTreeGraph({ skills }: { skills: SkillWithState[] })
           }}
         />
 
-        <svg viewBox={`0 0 ${width} ${height}`} className="relative block h-auto w-full select-none" role="group" aria-label="Skill progression tree">
+        <svg viewBox={`0 0 ${width} ${height}`} className="relative block h-auto w-full select-none" role="group" aria-label={t("stg.1")}>
           <defs>
             <linearGradient id="stg-edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={width} y2={height}>
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
@@ -361,7 +363,7 @@ export default function SkillTreeGraph({ skills }: { skills: SkillWithState[] })
                 <p className="font-aura mt-0.5 line-clamp-2 text-xs leading-relaxed text-white/55">{sel.skill.definition}</p>
               )}
               {sel.state === "locked" && prereqNames.length > 0 && (
-                <p className="font-aura mt-0.5 text-[11px] text-white/40">Χρειάζεται πρώτα: {prereqNames.join(", ")}</p>
+                <p className="font-aura mt-0.5 text-[11px] text-white/40">{t("fx.needsFirst", { names: prereqNames.join(", ") })}</p>
               )}
             </div>
             <span
@@ -383,19 +385,19 @@ export default function SkillTreeGraph({ skills }: { skills: SkillWithState[] })
       <div className="font-aura mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[11px] text-white/55">
         <span className="flex items-center gap-1.5">
           <i className="inline-block size-2.5 rounded-full" style={{ background: "radial-gradient(circle at 35% 30%, #fff, #8a9098)", boxShadow: "0 0 6px rgba(255,255,255,0.7)" }} />
-          Verified / Mastered
+          {t("stg.2")}
         </span>
         <span className="flex items-center gap-1.5">
           <i className="inline-block size-2.5 rounded-full border border-[#d4d8dd] bg-[#161718]" />
-          Practicing
+          {t("stg.3")}
         </span>
         <span className="flex items-center gap-1.5">
           <i className="inline-block size-2.5 rounded-full border border-dashed border-[#d4d8dd]/70 bg-[#161718]" />
-          Learning
+          {t("stg.4")}
         </span>
         <span className="flex items-center gap-1.5">
           <i className="inline-block size-2.5 rounded-full border border-white/15 bg-[#0a0a0a]" />
-          Locked
+          {t("stg.5")}
         </span>
       </div>
     </section>

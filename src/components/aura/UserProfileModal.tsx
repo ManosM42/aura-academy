@@ -16,6 +16,7 @@ import {
 } from "@/lib/messagingQueries";
 import { isAdminRole } from "@/lib/roles";
 import type { Profile } from "@/lib/database.types";
+import { useI18n } from "@/lib/i18n";
 
 export default function UserProfileModal({
   userId,
@@ -24,6 +25,7 @@ export default function UserProfileModal({
   userId: string;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -114,7 +116,7 @@ export default function UserProfileModal({
 
                 <div className="mt-3 flex items-center gap-2">
                   <h2 className="text-lg font-semibold text-white">
-                    {profile.full_name ?? "Χρήστης"}
+                    {profile.full_name ?? t("upm.1")}
                   </h2>
                   {isAdminRole(profile.role) && (
                     <ShieldCheck size={16} className="text-white/70" />
@@ -160,7 +162,7 @@ export default function UserProfileModal({
                   ) : (
                     <MessageCircle size={14} />
                   )}
-                  Στείλε μήνυμα
+                  {t("fx.sendMsg")}
                 </button>
               </div>
             </div>

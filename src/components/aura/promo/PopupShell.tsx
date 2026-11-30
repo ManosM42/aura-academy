@@ -6,13 +6,14 @@ import type { ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { EASE } from "@/components/aura/chrome";
+import { useI18n } from "@/lib/i18n";
 
 export default function PopupShell({
   open,
   onClose,
   titleId,
   descId,
-  closeLabel = "Close",
+  closeLabel,
   className = "max-w-lg",
   children,
 }: {
@@ -26,6 +27,7 @@ export default function PopupShell({
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!open) return;
@@ -72,7 +74,7 @@ export default function PopupShell({
             <button
               type="button"
               onClick={onClose}
-              aria-label={closeLabel}
+              aria-label={closeLabel ?? t("pp.close")}
               className="absolute right-4 top-4 z-30 flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white/70 outline-none backdrop-blur transition-all hover:border-white/60 hover:text-white hover:shadow-[0_0_22px_rgba(255,255,255,0.3)] focus-visible:ring-2 focus-visible:ring-white/70"
             >
               <X className="size-4" />

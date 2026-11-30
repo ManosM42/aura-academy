@@ -9,6 +9,7 @@ import {
   LockedState,
 } from "@/components/aura/States";
 import { Sparkles, ShieldAlert, Clock, ChevronRight, User } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/review/")({ component: ReviewQueue });
 
@@ -30,6 +31,7 @@ function Frame({ children, className = "", inner = "p-6" }: { children: React.Re
 }
 
 function ReviewQueue() {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const profile = useAsync(getMyProfile, []);
   const staff = profile.data ? isStaffRole(profile.data.role) : false;
@@ -56,7 +58,7 @@ function ReviewQueue() {
         <div>
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.05] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.3em] text-white/80">
             <Sparkles className="size-3.5" />
-            Educator Hub
+            {t("ri.1")}
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">
             <motion.span
@@ -72,7 +74,7 @@ function ReviewQueue() {
               }}
               className="inline-block drop-shadow-[0_0_30px_rgba(255,255,255,0.5)]"
             >
-              Review Queue
+              {t("ri.2")}
             </motion.span>
           </h1>
         </div>
@@ -84,7 +86,7 @@ function ReviewQueue() {
               <span className="relative inline-flex size-2 rounded-full bg-white" />
             </span>
             <span>
-              <strong className="font-bold text-white">{queue.data.length}</strong> εκκρεμείς αξιολογήσεις
+              <strong className="font-bold text-white">{queue.data.length}</strong> {t("ri.3")}
             </span>
           </div>
         )}
@@ -99,7 +101,7 @@ function ReviewQueue() {
             <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl border border-white/20 bg-white/[0.05] text-white">
               <ShieldAlert className="size-6" />
             </div>
-            <LockedState reason="Μόνο εκπαιδευτές έχουν πρόσβαση στην ουρά αξιολόγησης." />
+            <LockedState reason={t("ri.4")} />
           </Frame>
         )}
 
@@ -111,8 +113,8 @@ function ReviewQueue() {
             {queue.data && queue.data.length === 0 && (
               <Frame inner="p-12 text-center">
                 <EmptyState
-                  title="Καμία εκκρεμής υποβολή"
-                  hint="Όταν ένας student υποβάλει εργασία, θα εμφανιστεί εδώ."
+                  title={t("ri.5")}
+                  hint={t("ri.6")}
                 />
               </Frame>
             )}
@@ -149,7 +151,7 @@ function ReviewQueue() {
                               </p>
                               <p className="mt-1 flex items-center gap-2 truncate text-xs text-white/50">
                                 <User className="size-3.5 text-white/40" />
-                                <span className="text-white/70">{row.student?.full_name ?? "Άγνωστος μαθητής"}</span>
+                                <span className="text-white/70">{row.student?.full_name ?? t("ril.1")}</span>
                                 <span>·</span>
                                 <span>attempt {row.attempt}</span>
                               </p>

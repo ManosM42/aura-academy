@@ -22,20 +22,21 @@ import { formatMoney, getBookSettings, type BookSettings } from "@/lib/book";
 import BookMemberPopup from "@/components/aura/promo/BookMemberPopup";
 import { applyPercent, usePlanDiscountTable, useMyDiscounts } from "@/lib/discounts";
 import { useGuestPromo } from "@/lib/useGuestPromo";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/book")({
-  head: () => ({ meta: [{ title: "AURA — The Barbering Book" }] }),
+  head: () => ({ meta: [{ title: "ΛURΛ — The Barbering Book" }] }),
   component: BookPage,
 });
 
 const TOPICS = [
-  { icon: Ruler, title: "Cutting geometry", text: "The angles, sections and shapes behind every clean haircut." },
-  { icon: Scissors, title: "Every tool, mastered", text: "Scissors, razor and clipper technique, explained step by step." },
-  { icon: Layers, title: "Fades and blending", text: "From fast fades to photo-ready transitions." },
-  { icon: Compass, title: "Face shapes", text: "Read the client and choose the cut that suits them." },
-  { icon: MessageCircle, title: "Client experience", text: "Consultation and service that turn visitors into regulars." },
-  { icon: Crown, title: "Professional mindset", text: "The standards, image and confidence behind the chair." },
-];
+  { icon: Ruler, title: "pb.t1.title", text: "pb.t1.text" },
+  { icon: Scissors, title: "pb.t2.title", text: "pb.t2.text" },
+  { icon: Layers, title: "pb.t3.title", text: "pb.t3.text" },
+  { icon: Compass, title: "pb.t4.title", text: "pb.t4.text" },
+  { icon: MessageCircle, title: "pb.t5.title", text: "pb.t5.text" },
+  { icon: Crown, title: "pb.t6.title", text: "pb.t6.text" },
+] as const;
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
 const fadeUp = {
@@ -44,6 +45,7 @@ const fadeUp = {
 };
 
 function BookPage() {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const [settings, setSettings] = useState<BookSettings | null>(null);
   const [loading, setLoading] = useState(true);
@@ -99,17 +101,15 @@ function BookPage() {
           <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.12 } } }}>
             <motion.div variants={fadeUp} className="mb-5 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/50">
               <span className="h-px w-10 bg-gradient-to-r from-white/70 to-transparent" />
-              The ΛURΛ book
+              {t("pb.kicker")}
             </motion.div>
 
             <motion.h1 variants={fadeUp} className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              <ChromeText>Years of chair time, bound in one book.</ChromeText>
+              <ChromeText>{t("pb.title")}</ChromeText>
             </motion.h1>
 
             <motion.p variants={fadeUp} className="mt-6 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-              The AURA physical book is a barbering reference built to live at your station. Clear technique
-              breakdowns, cutting geometry, fades from clean to photo-ready, and the client skills that keep your
-              chair full.
+              {t("pb.body")}
             </motion.p>
 
             {/* price + order */}
@@ -118,13 +118,13 @@ function BookPage() {
                 {loading ? (
                   <div className="h-16 animate-pulse rounded-xl bg-white/5" aria-busy="true" />
                 ) : loadError || !settings ? (
-                  <p className="text-sm text-white/55">The book is not available to order right now. Please check back soon.</p>
+                  <p className="text-sm text-white/55">{t("bk.unavailable")}</p>
                 ) : (
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-3">
                         <p className="text-[11px] uppercase tracking-[0.3em] text-white/45">
-                          {hasDiscount ? "Member price" : "Price"}
+                          {hasDiscount ? t("bk.memberPrice") : t("bk.price")}
                         </p>
                         {hasDiscount && <MemberBadge planId={planId} percent={bookPercent} />}
                       </div>
@@ -138,7 +138,7 @@ function BookPage() {
                             align="start"
                           />
                           <div className="mt-3">
-                            <SavingsLine label="You save" amount={formatMoney(listCents - memberCents, settings.currency)} />
+                            <SavingsLine label={t("bk.save")} amount={formatMoney(listCents - memberCents, settings.currency)} />
                           </div>
                         </div>
                       ) : (
@@ -148,8 +148,8 @@ function BookPage() {
                       )}
                       <p className="mt-1 text-xs text-white/45">
                         {settings.shipping_cents > 0
-                          ? `+ ${formatMoney(settings.shipping_cents, settings.currency)} shipping`
-                          : "Free shipping"}
+                          ? t("bk.shipping", { amount: formatMoney(settings.shipping_cents, settings.currency) })
+                          : t("bk.freeShipping")}
                       </p>
                       {lowStock && (
                         <p className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-white">
@@ -157,13 +157,13 @@ function BookPage() {
                             <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-70" />
                             <span className="relative inline-flex size-2 rounded-full bg-white" />
                           </span>
-                          Only {settings.stock} left
+                          {t("bk.onlyLeft", { n: settings.stock ?? 0 })}
                         </p>
                       )}
                     </div>
                     <ChromeCTA type="button" disabled={!available} onClick={openOrder} className="sm:min-w-[210px]">
                       <BookOpen className="size-4" />
-                      {soldOut ? "Sold out" : "Order the book"}
+                      {soldOut ? t("bk.soldOut") : t("bk.order")}
                     </ChromeCTA>
                   </div>
                 )}
@@ -171,9 +171,9 @@ function BookPage() {
             </motion.div>
 
             <motion.ul variants={fadeUp} className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-xs text-white/55">
-              <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-white/80" /> Secure payment</li>
-              <li className="flex items-center gap-2"><Truck className="size-4 text-white/80" /> Shipped to your address</li>
-              <li className="flex items-center gap-2"><BookOpen className="size-4 text-white/80" /> Hardcover edition</li>
+              <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-white/80" /> {t("bk.secure")}</li>
+              <li className="flex items-center gap-2"><Truck className="size-4 text-white/80" /> {t("bk.shipped")}</li>
+              <li className="flex items-center gap-2"><BookOpen className="size-4 text-white/80" /> {t("bk.hardcover")}</li>
             </motion.ul>
           </motion.div>
 
@@ -191,8 +191,8 @@ function BookPage() {
             transition={{ duration: 0.8, ease: EASE }}
             className="mb-10 text-center"
           >
-            <p className="text-xs uppercase tracking-[0.4em] text-white/45">Table of contents</p>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl"><ChromeText>What is inside.</ChromeText></h2>
+            <p className="text-xs uppercase tracking-[0.4em] text-white/45">{t("bk.toc")}</p>
+            <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl"><ChromeText>{t("bk.whatInside")}</ChromeText></h2>
           </motion.div>
 
           <div className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-2">
@@ -208,7 +208,7 @@ function BookPage() {
               >
                 <div className="group flex items-center gap-5 rounded-2xl border border-white/10 bg-white/[0.025] px-5 py-4 transition-all duration-300 hover:border-white/40 hover:bg-white/[0.06] hover:shadow-[0_0_30px_rgba(255,255,255,0.08)]">
                   <span className="w-9 shrink-0 font-serif text-2xl text-white/35 transition-colors group-hover:text-white">{ROMAN[i]}</span>
-                  <span className="text-sm font-medium text-white/85 group-hover:text-white">{c}</span>
+                  <span className="text-sm font-medium text-white/85 group-hover:text-white">{t(c)}</span>
                 </div>
               </motion.div>
             ))}
@@ -224,14 +224,14 @@ function BookPage() {
             transition={{ duration: 0.8, ease: EASE }}
             className="mb-10 text-center"
           >
-            <p className="text-xs uppercase tracking-[0.4em] text-white/45">Inside the book</p>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl"><ChromeText>Everything behind the chair.</ChromeText></h2>
+            <p className="text-xs uppercase tracking-[0.4em] text-white/45">{t("bk.insideKicker")}</p>
+            <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl"><ChromeText>{t("bk.behind")}</ChromeText></h2>
           </motion.div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {TOPICS.map((t, i) => (
+            {TOPICS.map((topic, i) => (
               <motion.div
-                key={t.title}
+                key={topic.title}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
@@ -241,10 +241,10 @@ function BookPage() {
               >
                 <Frame className="h-full" inner="p-6">
                   <span className="flex size-12 items-center justify-center rounded-xl border border-white/15 bg-black/60 text-zinc-200 transition-all duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:border-white/50 group-hover:text-white group-hover:shadow-[0_0_26px_rgba(255,255,255,0.4)]">
-                    <t.icon className="size-5" />
+                    <topic.icon className="size-5" />
                   </span>
-                  <h3 className="mt-5 text-base font-semibold text-white">{t.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">{t.text}</p>
+                  <h3 className="mt-5 text-base font-semibold text-white">{t(topic.title)}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">{t(topic.text)}</p>
                 </Frame>
               </motion.div>
             ))}
@@ -261,12 +261,12 @@ function BookPage() {
             className="mx-auto max-w-4xl"
           >
             <Frame inner="p-6 sm:p-10">
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl"><ChromeText>Edition and delivery.</ChromeText></h2>
+              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl"><ChromeText>{t("bk.edition")}</ChromeText></h2>
               <dl className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-                <Detail label="Format" value="Hardcover, black pages" />
-                <Detail label="Title" value={settings?.title ?? "ΛURΛ — The Barbering Book"} />
+                <Detail label={t("bk.format")} value={t("bk.formatV")} />
+                <Detail label={t("bk.titleLabel")} value={settings?.title ?? t("bk.title")} />
                 <Detail
-                  label={hasDiscount ? "Member price" : "Price"}
+                  label={hasDiscount ? t("bk.memberPrice") : t("bk.price")}
                   value={
                     settings && settings.price_cents > 0 ? (
                       hasDiscount ? (
@@ -286,20 +286,20 @@ function BookPage() {
                   }
                 />
                 <Detail
-                  label="Shipping"
-                  value={settings ? (settings.shipping_cents > 0 ? formatMoney(settings.shipping_cents, settings.currency) : "Free") : "—"}
+                  label={t("bk.shippingLabel")}
+                  value={settings ? (settings.shipping_cents > 0 ? formatMoney(settings.shipping_cents, settings.currency) : t("bk.free")) : "—"}
                 />
-                <Detail label="Delivery" value="Shipped to the address you enter at checkout" />
-                <Detail label="Payment" value="Secure card payment, right here on the site" />
+                <Detail label={t("bk.delivery")} value={t("bk.deliveryV")} />
+                <Detail label={t("bk.payment")} value={t("bk.paymentV")} />
               </dl>
 
               <div className="mt-10 flex flex-col items-start gap-4 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
                 <p className="max-w-md text-sm leading-relaxed text-white/55">
-                  Order in less than a minute. Enter your shipping details, pay securely, and we take care of the rest.
+                  {t("bk.cta")}
                 </p>
                 <ChromeCTA type="button" disabled={!available} onClick={openOrder}>
                   <BookOpen className="size-4" />
-                  {soldOut ? "Sold out" : "Order the book"}
+                  {soldOut ? t("bk.soldOut") : t("bk.order")}
                 </ChromeCTA>
               </div>
             </Frame>

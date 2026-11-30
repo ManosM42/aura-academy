@@ -14,6 +14,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/useAuth";
 import { formatDuration, type CallLog } from "@/lib/call-logs";
+import { useI18n } from "@/lib/i18n";
 
 type Kind = "audio" | "video";
 type Phase = "idle" | "ringing" | "connecting" | "connected";
@@ -100,6 +101,7 @@ async function openChannel(
 }
 
 export function CallProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const { profile } = useAuth();
   const myId = profile?.id;
 
@@ -268,7 +270,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         if (connTimer.current) return;
         connTimer.current = setTimeout(() => {
           if (phaseRef.current !== "connected") {
-            showNotice("Δεν έγινε σύνδεση (δίκτυο/TURN). Δοκίμασε ξανά.");
+            showNotice(t("cpl.1"));
             void endCall("ended");
           }
         }, 25_000);
@@ -283,7 +285,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         console.log("[call] pc:", pc.connectionState);
         if (pc.connectionState === "connected") markConnected();
         if (pc.connectionState === "failed") {
-          showNotice("Η σύνδεση απέτυχε.");
+          showNotice(t("cpl.2"));
           void endCall("ended");
         }
       };
@@ -352,10 +354,10 @@ export function CallProvider({ children }: { children: ReactNode }) {
 
   const mediaErrorText = (e: unknown) => {
     const name = (e as Error)?.name;
-    if (name === "NotAllowedError") return "Επίτρεψε μικρόφωνο/κάμερα στον browser.";
-    if (name === "NotFoundError") return "Δεν βρέθηκε μικρόφωνο/κάμερα.";
-    if (!window.isSecureContext) return "Οι κλήσεις θέλουν HTTPS.";
-    return "Η κλήση απέτυχε. Δοκίμασε ξανά.";
+    if (name === "NotAllowedError") return t("cpl.3");
+    if (name === "NotFoundError") return t("cpl.4");
+    if (!window.isSecureContext) return t("cpl.5");
+    return t("cpl.6");
   };
 
   // ---------- outgoing ----------
@@ -407,7 +409,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       if (row.status !== "ringing" || row.ended_at) return;
       if (Date.now() - new Date(row.created_at).getTime() > 60_000) return;
 
-      let name = "Χρήστης";
+      let name = t("cpl.7");
       let avatar: string | null = null;
       try {
         const { data } = await supabase
@@ -512,7 +514,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       }, 1000);
       connTimer.current = setTimeout(() => {
         if (phaseRef.current !== "connected") {
-          showNotice("Δεν έγινε σύνδεση (δίκτυο/TURN). Δοκίμασε ξανά.");
+          showNotice(t("cpl.1"));
           void endCall("ended");
         }
       }, 25_000);
@@ -583,10 +585,10 @@ export function CallProvider({ children }: { children: ReactNode }) {
                 {phase === "connected"
                   ? formatDuration(seconds)
                   : phase === "connecting"
-                    ? "Σύνδεση…"
+                    ? t("cpl.8")
                     : incomingRinging
-                      ? isVideo ? "Εισερχόμενη βιντεοκλήση" : "Εισερχόμενη κλήση"
-                      : "Καλεί…"}
+                      ? isVideo ? t("cpl.9") : t("cpl.10")
+                      : t("cpl.11")}
               </p>
             </div>
           )}
@@ -610,24 +612,24 @@ export function CallProvider({ children }: { children: ReactNode }) {
           <div className="relative z-10 flex items-center justify-center gap-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-6">
             {incomingRinging ? (
               <>
-                <button onClick={decline} aria-label="Απόρριψη" className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500">
+                <button onClick={decline} aria-label={t("cp.1")} className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500">
                   <PhoneOff size={26} />
                 </button>
-                <button onClick={accept} aria-label="Απάντηση" className="flex h-16 w-16 items-center justify-center rounded-full bg-green-500">
+                <button onClick={accept} aria-label={t("cp.2")} className="flex h-16 w-16 items-center justify-center rounded-full bg-green-500">
                   {isVideo ? <Video size={26} /> : <Phone size={26} />}
                 </button>
               </>
             ) : (
               <>
-                <button onClick={toggleMute} aria-label="Σίγαση" className={`flex h-14 w-14 items-center justify-center rounded-full ${muted ? "bg-white text-black" : "bg-white/15"}`}>
+                <button onClick={toggleMute} aria-label={t("cp.3")} className={`flex h-14 w-14 items-center justify-center rounded-full ${muted ? "bg-white text-black" : "bg-white/15"}`}>
                   {muted ? <MicOff size={22} /> : <Mic size={22} />}
                 </button>
                 {isVideo && (
-                  <button onClick={toggleCam} aria-label="Κάμερα" className={`flex h-14 w-14 items-center justify-center rounded-full ${camOff ? "bg-white text-black" : "bg-white/15"}`}>
+                  <button onClick={toggleCam} aria-label={t("cp.4")} className={`flex h-14 w-14 items-center justify-center rounded-full ${camOff ? "bg-white text-black" : "bg-white/15"}`}>
                     {camOff ? <VideoOff size={22} /> : <Video size={22} />}
                   </button>
                 )}
-                <button onClick={() => endCall("ended")} aria-label="Τερματισμός" className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500">
+                <button onClick={() => endCall("ended")} aria-label={t("cp.5")} className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500">
                   <PhoneOff size={26} />
                 </button>
               </>

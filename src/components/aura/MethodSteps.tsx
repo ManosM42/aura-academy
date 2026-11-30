@@ -1,59 +1,25 @@
 import { useState } from "react";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 interface Step {
   index: string;
-  title: string;
-  subtitle: string;
-  body: string;
+  title: TranslationKey;
+  subtitle: TranslationKey;
+  body: TranslationKey;
   image: string;
 }
 
 const STEPS: Step[] = [
-  {
-    index: "01",
-    title: "OBSERVE",
-    subtitle: "Παρατήρησε πριν αγγίξεις",
-    body: "Κάθε κεφάλι είναι διαφορετικό. Πριν πιάσεις ψαλίδι, μαθαίνεις να διαβάζεις σχήμα κρανίου, γραμμή μαλλιών, πυκνότητα, κατεύθυνση φυσικής πτώσης και αναλογίες προσώπου. Η παρατήρηση είναι δεξιότητα, όχι ταλέντο.",
-    image: "/images/method/observe.jpg",
-  },
-  {
-    index: "02",
-    title: "ANALYZE",
-    subtitle: "Κατάλαβε το γιατί",
-    body: "Μετατρέπεις αυτό που βλέπεις σε δεδομένα: τι δουλεύει, τι δημιουργεί πρόβλημα, τι περιορίζει το αποτέλεσμα. Εδώ σταματάει η αντιγραφή και ξεκινάει η κρίση.",
-    image: "/images/method/analyze.jpg",
-  },
-  {
-    index: "03",
-    title: "DESIGN",
-    subtitle: "Σχεδίασε το αποτέλεσμα",
-    body: "Πριν το πρώτο πέρασμα, υπάρχει πλάνο: γραμμές, βάρη, μεταβάσεις, τελικό σχήμα. Ένα κούρεμα σχεδιάζεται στο μυαλό και μετά εκτελείται στα χέρια.",
-    image: "/images/method/design.jpg",
-  },
-  {
-    index: "04",
-    title: "EXECUTE",
-    subtitle: "Εκτέλεσε με ακρίβεια",
-    body: "Τεχνική, σειρά κινήσεων, έλεγχος πίεσης, σωστό εργαλείο στη σωστή στιγμή. Η εκτέλεση κρίνεται στη συνέπεια, όχι στην ταχύτητα.",
-    image: "/images/method/execute.jpg",
-  },
-  {
-    index: "05",
-    title: "EVALUATE",
-    subtitle: "Αξιολόγησε με στοιχεία",
-    body: "Ανεβάζεις before / process / after, εξηγείς τι επέλεξες και γιατί, και παίρνεις δομημένο feedback από AURA educator πάνω σε συγκεκριμένο rubric. Αποδείξεις, όχι εντυπώσεις.",
-    image: "/images/method/evaluate.jpg",
-  },
-  {
-    index: "06",
-    title: "EVOLVE",
-    subtitle: "Εξελίξου μετρήσιμα",
-    body: "Κάθε verified skill ξεκλειδώνει το επόμενο βήμα. Το επίπεδό σου δεν προχωράει επειδή πλήρωσες, αλλά επειδή αποδείχθηκε.",
-    image: "/images/method/evolve.jpg",
-  },
+  { index: "01", title: "ms.1.title", subtitle: "ms.1.sub", body: "ms.1.body", image: "/images/method/observe.jpg" },
+  { index: "02", title: "ms.2.title", subtitle: "ms.2.sub", body: "ms.2.body", image: "/images/method/analyze.jpg" },
+  { index: "03", title: "ms.3.title", subtitle: "ms.3.sub", body: "ms.3.body", image: "/images/method/design.jpg" },
+  { index: "04", title: "ms.4.title", subtitle: "ms.4.sub", body: "ms.4.body", image: "/images/method/execute.jpg" },
+  { index: "05", title: "ms.5.title", subtitle: "ms.5.sub", body: "ms.5.body", image: "/images/method/evaluate.jpg" },
+  { index: "06", title: "ms.6.title", subtitle: "ms.6.sub", body: "ms.6.body", image: "/images/method/evolve.jpg" },
 ];
 
 function StepMedia({ step }: { step: Step }) {
+  const { t } = useI18n();
   const [failed, setFailed] = useState(false);
 
   return (
@@ -70,7 +36,7 @@ function StepMedia({ step }: { step: Step }) {
       ) : (
         <img
           src={step.image}
-          alt={`AURA Method — ${step.title}`}
+          alt={`${t("ms.imgAlt")} ${t(step.title)}`}
           loading="lazy"
           onError={() => setFailed(true)}
           className="h-full w-full object-cover grayscale transition-all duration-700 hover:scale-[1.03] hover:grayscale-0"
@@ -81,6 +47,7 @@ function StepMedia({ step }: { step: Step }) {
 }
 
 export default function MethodSteps() {
+  const { t } = useI18n();
   return (
     <ol className="space-y-20">
       {STEPS.map((step, i) => (
@@ -93,16 +60,16 @@ export default function MethodSteps() {
           </div>
           <div className={i % 2 === 1 ? "lg:order-1" : undefined}>
             <span className="text-xs uppercase tracking-[0.4em] text-neutral-600">
-              STEP {step.index}
+              {t("ms.step")} {step.index}
             </span>
             <h3 className="mt-3 text-3xl font-semibold tracking-tight text-neutral-100 sm:text-4xl">
-              {step.title}
+              {t(step.title)}
             </h3>
             <p className="mt-2 text-sm uppercase tracking-[0.2em] text-neutral-500">
-              {step.subtitle}
+              {t(step.subtitle)}
             </p>
             <p className="mt-5 max-w-prose text-base leading-relaxed text-neutral-400">
-              {step.body}
+              {t(step.body)}
             </p>
           </div>
         </li>

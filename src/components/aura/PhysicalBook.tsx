@@ -22,55 +22,24 @@ import {
 // Front cover artwork (adjust the path/alias if your project differs)
 import bookCover from "@/assets/book.png";
 import { ChromeCTALink } from "@/components/aura/chrome";
+import { useI18n } from "@/lib/i18n";
 
 
 /* ------------------------------------------------------------------ */
 /* Content (edit freely)                                              */
 /* ------------------------------------------------------------------ */
 
-const CHAPTERS = [
-  "Foundations of the craft",
-  "Cutting geometry and shapes",
-  "Scissors, razor and clippers",
-  "Fades and blending",
-  "Face shapes and consultation",
-  "Styling and finishing",
-  "Clients, image and mindset",
-];
+const CHAPTERS = ["pb.ch1", "pb.ch2", "pb.ch3", "pb.ch4", "pb.ch5", "pb.ch6", "pb.ch7"] as const;
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
 const TOPICS = [
-  {
-    icon: Ruler,
-    title: "Cutting geometry",
-    text: "The angles, sections and shapes behind every clean haircut.",
-  },
-  {
-    icon: Scissors,
-    title: "Every tool, mastered",
-    text: "Scissors, razor and clipper technique, explained step by step.",
-  },
-  {
-    icon: Layers,
-    title: "Fades and blending",
-    text: "From fast fades to photo-ready transitions.",
-  },
-  {
-    icon: Compass,
-    title: "Face shapes",
-    text: "Read the client and choose the cut that suits them.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Client experience",
-    text: "Consultation and service that turn visitors into regulars.",
-  },
-  {
-    icon: Crown,
-    title: "Professional mindset",
-    text: "The standards, image and confidence behind the chair.",
-  },
-];
+  { icon: Ruler, title: "pb.t1.title", text: "pb.t1.text" },
+  { icon: Scissors, title: "pb.t2.title", text: "pb.t2.text" },
+  { icon: Layers, title: "pb.t3.title", text: "pb.t3.text" },
+  { icon: Compass, title: "pb.t4.title", text: "pb.t4.text" },
+  { icon: MessageCircle, title: "pb.t5.title", text: "pb.t5.text" },
+  { icon: Crown, title: "pb.t6.title", text: "pb.t6.text" },
+] as const;
 
 /* ------------------------------------------------------------------ */
 /* Book geometry                                                      */
@@ -158,6 +127,7 @@ function SpotlightCard({ children }: { children: ReactNode }) {
 /* ------------------------------------------------------------------ */
 
 export default function PhysicalBook() {
+  const { t } = useI18n();
   const sectionRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
 
@@ -245,37 +215,34 @@ export default function PhysicalBook() {
           >
             <div className="mb-4 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/50">
               <span className="h-px w-10 bg-gradient-to-r from-white/60 to-transparent" />
-              The ΛURΛ book
+              {t("pb.kicker")}
             </div>
             <h2
               className={`text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl ${chromeText}`}
             >
-              Years of chair time, bound in one book.
+              {t("pb.title")}
             </h2>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-              The AURA physical book is a barbering reference built to live at
-              your station. Clear technique breakdowns, cutting geometry, fades
-              from clean to photo-ready, and the client skills that keep your
-              chair full.
+              {t("pb.body")}
             </p>
           </motion.div>
      <div className="mt-8">
-  <ChromeCTALink to="/book">Order the book</ChromeCTALink>
+  <ChromeCTALink to="/book">{t("pb.cta")}</ChromeCTALink>
 </div>     
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            {TOPICS.map((t) => (
-              <SpotlightCard key={t.title}>
+            {TOPICS.map((topic) => (
+              <SpotlightCard key={topic.title}>
                 <div className="flex items-start gap-4">
                   <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-black/60 text-zinc-200 transition-all duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:border-white/50 group-hover:text-white group-hover:shadow-[0_0_24px_rgba(255,255,255,0.35)]">
-                    <t.icon className="size-5" />
+                    <topic.icon className="size-5" />
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-white">
-                      {t.title}
+                      {t(topic.title)}
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-zinc-400">
-                      {t.text}
+                      {t(topic.text)}
                     </p>
                   </div>
                 </div>
@@ -289,7 +256,7 @@ export default function PhysicalBook() {
           role="button"
           tabIndex={0}
           aria-pressed={open}
-          aria-label="Open or close the AURA book"
+          aria-label={t("pb.toggleAria")}
           onPointerEnter={(e) => {
             if (e.pointerType === "mouse") setHovered(true);
           }}
@@ -488,7 +455,7 @@ export default function PhysicalBook() {
                     transform: `translateZ(${T / 2 - B - 0.5}px)`,
                   }}
                 >
-                  <p className="font-serif text-lg text-zinc-100">Inside</p>
+                  <p className="font-serif text-lg text-zinc-100">{t("pb.inside")}</p>
                   <div className="mt-2 h-px bg-gradient-to-r from-zinc-400/60 to-transparent" />
                   <ol className="mt-5 space-y-3">
                     {CHAPTERS.map((c, i) => (
@@ -499,7 +466,7 @@ export default function PhysicalBook() {
                         <span className="w-6 shrink-0 text-zinc-500">
                           {ROMAN[i]}
                         </span>
-                        <span>{c}</span>
+                        <span>{t(c)}</span>
                       </li>
                     ))}
                   </ol>
@@ -530,7 +497,7 @@ export default function PhysicalBook() {
                   >
                     <img
                       src={bookCover}
-                      alt="AURA The Barbering Book cover"
+                      alt={t("pb.coverAlt")}
                       draggable={false}
                       className="absolute inset-0 h-full w-full select-none object-cover"
                     />
@@ -600,11 +567,11 @@ export default function PhysicalBook() {
                   >
                     <Scissors className="size-6 text-zinc-300" />
                     <p className="font-serif text-sm italic leading-relaxed text-zinc-300">
-                      For the barber who never stops learning.
+                      {t("pb.dedication")}
                     </p>
                     <div className="h-px w-16 bg-gradient-to-r from-transparent via-zinc-400 to-transparent" />
                     <p className="text-[9px] uppercase tracking-[0.35em] text-zinc-500">
-                      AURA
+                      {t("pb.backBrand")}
                     </p>
                   </div>
 
@@ -646,7 +613,7 @@ export default function PhysicalBook() {
 
           <p className="absolute bottom-1 flex items-center gap-2 text-xs text-zinc-500">
             <BookOpen className="size-3.5" />
-            Hover to open the book. On touch screens, tap it.
+            {t("pb.hint")}
           </p>
         </div>
       </div>

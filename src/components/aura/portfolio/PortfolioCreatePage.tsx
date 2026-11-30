@@ -6,28 +6,30 @@ import { ArrowLeft, Camera, Gem, Loader2, Lock, UserRound, Share2 } from "lucide
 import { createPortfolio, updatePortfolio, useIsElite, useMyPortfolio, type PortfolioForm } from "@/lib/portfolio";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { pfCss } from "./pfStyles";
+import { useI18n } from "@/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const STEPS = [
   {
     icon: UserRound,
-    title: "Φτιάξε το προφίλ σου",
-    text: "Γράψε έναν σύντομο τίτλο, λίγα λόγια για σένα, την πόλη σου και το Instagram σου.",
+    title: "pcs.1t",
+    text: "pcs.1x",
   },
   {
     icon: Camera,
-    title: "Ανέβασε τις δουλειές σου",
-    text: "Πρόσθεσε φωτογραφίες από κουρέματα και fades, με περιγραφή για την τεχνική που χρησιμοποίησες.",
+    title: "pcs.2t",
+    text: "pcs.2x",
   },
   {
     icon: Share2,
-    title: "Δείξε τες σε όλους",
-    text: "Το portfolio εμφανίζεται στη δημόσια λίστα και όλοι μπορούν να το δουν και να κάνουν like.",
+    title: "pcs.3t",
+    text: "pcs.3x",
   },
-];
+] as const;
 
 export default function PortfolioCreatePage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuthUser();
   const { isElite, loading: eliteLoading } = useIsElite(user?.id);
@@ -69,7 +71,7 @@ export default function PortfolioCreatePage() {
       }
       await navigate({ to: "/portfolios/$slug", params: { slug } });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Κάτι πήγε στραβά.");
+      setError(err instanceof Error ? err.message : t("pcl.1"));
       setBusy(false);
     }
   }
@@ -97,9 +99,9 @@ export default function PortfolioCreatePage() {
     return shell(
       <div className="pf-panel mx-auto max-w-md p-10 text-center">
         <Lock className="mx-auto size-9 text-white/40" />
-        <h1 className="pf-title mt-4 text-2xl font-bold">Συνδέσου για να συνεχίσεις</h1>
+        <h1 className="pf-title mt-4 text-2xl font-bold">{t("pc.1")}</h1>
         <Link to="/login" className="pf-btn pf-btn-solid mt-6 px-8">
-          Σύνδεση
+          {t("pc.2")}
         </Link>
       </div>,
     );
@@ -109,10 +111,10 @@ export default function PortfolioCreatePage() {
     return shell(
       <div className="pf-panel mx-auto max-w-md p-10 text-center">
         <Gem className="mx-auto size-9 text-white/60" />
-        <h1 className="pf-title mt-4 text-2xl font-bold">Μόνο για μέλη AURA ELITE</h1>
-        <p className="mt-3 text-sm text-white/55">Κάνε upgrade για να δημιουργήσεις το δικό σου portfolio.</p>
+        <h1 className="pf-title mt-4 text-2xl font-bold">{t("pc.3")}</h1>
+        <p className="mt-3 text-sm text-white/55">{t("pc.4")}</p>
         <Link to="/pricing" className="pf-btn pf-btn-solid mt-6 px-8 tracking-[0.16em]">
-          UPGRADE TO ELITE
+          {t("pc.5")}
         </Link>
       </div>,
     );
@@ -125,7 +127,7 @@ export default function PortfolioCreatePage() {
         params={editing && portfolio ? { slug: portfolio.slug } : undefined}
         className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-white/45 transition hover:text-white"
       >
-        <ArrowLeft className="size-3.5" /> Πίσω
+        <ArrowLeft className="size-3.5" /> {t("pc.6")}
       </Link>
 
       <motion.header
@@ -134,9 +136,9 @@ export default function PortfolioCreatePage() {
         transition={{ duration: 0.8, ease: EASE }}
         className="mt-8 text-center"
       >
-        <span className="pf-kicker">Aura Elite</span>
+        <span className="pf-kicker">{t("pc.7")}</span>
         <h1 className="pf-title mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
-          {editing ? "Επεξεργασία portfolio" : "Δημιούργησε το portfolio σου"}
+          {editing ? t("pcl.2") : t("pcl.3")}
         </h1>
       </motion.header>
 
@@ -144,7 +146,7 @@ export default function PortfolioCreatePage() {
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {STEPS.map((s, i) => (
             <motion.div
-              key={s.title}
+              key={t(s.title)}
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.15 + i * 0.1, ease: EASE }}
@@ -152,8 +154,8 @@ export default function PortfolioCreatePage() {
             >
               <span className="pf-step-n">{i + 1}</span>
               <s.icon className="mt-4 size-5 text-white/70" />
-              <h3 className="mt-3 text-sm font-semibold text-white">{s.title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-white/55">{s.text}</p>
+              <h3 className="mt-3 text-sm font-semibold text-white">{t(s.title)}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-white/55">{t(s.text)}</p>
             </motion.div>
           ))}
         </div>
@@ -168,11 +170,11 @@ export default function PortfolioCreatePage() {
       >
         <label className="block">
           <span className="mb-1.5 flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-white/45">
-            Τίτλος <span className="normal-case tracking-normal">{form.headline.length}/80</span>
+            {t("pc.8")} <span className="normal-case tracking-normal">{form.headline.length}/80</span>
           </span>
           <input
             className="pf-input"
-            placeholder="π.χ. Fade specialist · Barber στην Αθήνα"
+            placeholder={t("pc.9")}
             maxLength={80}
             value={form.headline}
             onChange={(e) => set("headline", e.target.value)}
@@ -182,11 +184,11 @@ export default function PortfolioCreatePage() {
 
         <label className="block">
           <span className="mb-1.5 flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-white/45">
-            Bio <span className="normal-case tracking-normal">{form.bio.length}/500</span>
+            {t("pc.10")} <span className="normal-case tracking-normal">{form.bio.length}/500</span>
           </span>
           <textarea
             className="pf-input min-h-[110px] resize-y"
-            placeholder="Πες λίγα λόγια για σένα και το στυλ σου…"
+            placeholder={t("pc.11")}
             maxLength={500}
             value={form.bio}
             onChange={(e) => set("bio", e.target.value)}
@@ -196,14 +198,14 @@ export default function PortfolioCreatePage() {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.22em] text-white/45">Πόλη</span>
-            <input className="pf-input" placeholder="Αθήνα" maxLength={60} value={form.city} onChange={(e) => set("city", e.target.value)} disabled={busy} />
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.22em] text-white/45">{t("pc.12")}</span>
+            <input className="pf-input" placeholder={t("pc.13")} maxLength={60} value={form.city} onChange={(e) => set("city", e.target.value)} disabled={busy} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.22em] text-white/45">Instagram</span>
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.22em] text-white/45">{t("pc.14")}</span>
             <input
               className="pf-input"
-              placeholder="username (χωρίς @)"
+              placeholder={t("pc.15")}
               maxLength={40}
               value={form.instagram}
               onChange={(e) => set("instagram", e.target.value.replace(/[^A-Za-z0-9._]/g, ""))}
@@ -220,7 +222,7 @@ export default function PortfolioCreatePage() {
                 <>
                   {" "}
                   <Link to="/profile" className="font-semibold underline underline-offset-4">
-                    Πήγαινε στο προφίλ
+                    {t("pc.16")}
                   </Link>
                 </>
               )}
@@ -230,11 +232,11 @@ export default function PortfolioCreatePage() {
 
         <button type="submit" className="pf-btn pf-btn-solid w-full py-3.5 tracking-[0.18em]" disabled={busy}>
           {busy && <Loader2 className="size-4 animate-spin" />}
-          {busy ? "Αποθήκευση…" : editing ? "ΑΠΟΘΗΚΕΥΣΗ" : "ΔΗΜΙΟΥΡΓΙΑ PORTFOLIO"}
+          {busy ? t("pcl.4") : editing ? t("pcl.5") : t("pcl.6")}
         </button>
         {!editing && (
           <p className="text-center text-[11px] text-white/35">
-            Η διεύθυνση του portfolio σου προκύπτει από το username σου και δεν αλλάζει.
+            {t("pc.17")}
           </p>
         )}
       </motion.form>

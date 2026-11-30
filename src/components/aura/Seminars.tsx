@@ -24,6 +24,7 @@ import {
   User,
   Users,
 } from "lucide-react";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 <section id="seminars">
   <Seminars />
 </section>
@@ -33,68 +34,22 @@ import {
 /* ------------------------------------------------------------------ */
 
 const DAYS = [
-  {
-    day: "Day 1",
-    icon: Eye,
-    title: "Look & Learn",
-    where: "On a mannequin",
-    text: "Watch every technique broken down step by step, then practice it until it clicks.",
-  },
-  {
-    day: "Day 2",
-    icon: Hand,
-    title: "Workshop",
-    where: "On a real model",
-    text: "Put everything to work on a live model, the way you will in your own chair.",
-  },
-];
+  { day: "sm.d1.day", icon: Eye, title: "sm.d1.title", where: "sm.d1.where", text: "sm.d1.text" },
+  { day: "sm.d2.day", icon: Hand, title: "sm.d2.title", where: "sm.d2.where", text: "sm.d2.text" },
+] as const;
 
 const TOPICS = [
-  {
-    icon: Ruler,
-    title: "Cutting geometry",
-    text: "The shapes and structure behind every clean cut.",
-  },
-  {
-    icon: Scissors,
-    title: "Scissors, razor, clipper",
-    text: "Control every tool, one technique at a time.",
-  },
-  {
-    icon: Layers,
-    title: "Fades and blending",
-    text: "Fast fades, photo-ready fades and seamless blends.",
-  },
-  {
-    icon: Compass,
-    title: "Styling and face shapes",
-    text: "Choose the right cut for every client.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Client experience",
-    text: "Communication and service that build loyalty.",
-  },
-  {
-    icon: Crown,
-    title: "Professional mindset",
-    text: "The image and confidence of a working pro.",
-  },
-];
+  { icon: Ruler, title: "sm.t1.title", text: "sm.t1.text" },
+  { icon: Scissors, title: "sm.t2.title", text: "sm.t2.text" },
+  { icon: Layers, title: "sm.t3.title", text: "sm.t3.text" },
+  { icon: Compass, title: "sm.t4.title", text: "sm.t4.text" },
+  { icon: MessageCircle, title: "sm.t5.title", text: "sm.t5.text" },
+  { icon: Crown, title: "sm.t6.title", text: "sm.t6.text" },
+] as const;
 
 const FORMATS = [
-  {
-    key: "group",
-    label: "Group",
-    icon: Users,
-    text: "Train alongside other barbers, swap ideas and push each other to improve.",
-  },
-  {
-    key: "private",
-    label: "Private",
-    icon: User,
-    text: "One-to-one attention, with the seminar shaped around your level and goals.",
-  },
+  { key: "group", label: "sm.f.group", icon: Users, text: "sm.f.groupText" },
+  { key: "private", label: "sm.f.private", icon: User, text: "sm.f.privateText" },
 ] as const;
 
 type FormatKey = (typeof FORMATS)[number]["key"];
@@ -171,6 +126,7 @@ function IconRing({ icon: Icon }: { icon: typeof Scissors }) {
 /* ------------------------------------------------------------------ */
 
 export default function Seminars() {
+  const { t } = useI18n();
   const sectionRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const [format, setFormat] = useState<FormatKey>("group");
@@ -221,18 +177,15 @@ export default function Seminars() {
           >
             <div className="mb-4 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/50">
               <span className="h-px w-10 bg-gradient-to-r from-white/60 to-transparent" />
-              Seminars
+              {t("sm.kicker")}
             </div>
             <h2
               className={`text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl ${chromeText}`}
             >
-              Train hands-on with Theopistos.
+              {t("sm.title")}
             </h2>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-              This seminar is for barbers and hairstylists who want to grow and
-              stand out. Theopistos shares the techniques, secrets and
-              experience behind his own work, along with the mindset that comes
-              with it.
+              {t("sm.body")}
             </p>
           </motion.div>
 
@@ -254,9 +207,9 @@ export default function Seminars() {
               </div>
             </div>
             <div>
-              <p className="text-lg font-semibold text-white">Theopistos</p>
+              <p className="text-lg font-semibold text-white">{t("sm.founderName")}</p>
               <p className="text-sm text-zinc-400">
-                Founder and Head Educator, AURA
+                {t("sm.founderRole")}
               </p>
             </div>
           </div>
@@ -298,19 +251,19 @@ export default function Seminars() {
         {/* ----------------------- What you'll work on ----------------------- */}
         <div className="mt-20">
           <h3 className="text-xl font-semibold text-white sm:text-2xl">
-            What you will work on
+            {t("sm.work")}
           </h3>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {TOPICS.map((t) => (
-              <ChromeCard key={t.title}>
+            {TOPICS.map((topic) => (
+              <ChromeCard key={topic.title}>
                 <div className="flex items-start gap-4">
-                  <IconRing icon={t.icon} />
+                  <IconRing icon={topic.icon} />
                   <div>
                     <h4 className="text-sm font-semibold text-white">
-                      {t.title}
+                      {t(topic.title)}
                     </h4>
                     <p className="mt-1 text-sm leading-relaxed text-zinc-400">
-                      {t.text}
+                      {t(topic.text)}
                     </p>
                   </div>
                 </div>
@@ -328,12 +281,12 @@ export default function Seminars() {
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
             <div>
               <h3 className="text-2xl font-semibold text-white sm:text-3xl">
-                Private or group, your choice.
+                {t("sm.formatTitle")}
               </h3>
 
               <div
                 role="tablist"
-                aria-label="Seminar format"
+                aria-label={t("sm.formatAria")}
                 className="mt-6 inline-flex rounded-full border border-white/15 bg-black/60 p-1"
               >
                 {FORMATS.map((f) => {
@@ -363,7 +316,7 @@ export default function Seminars() {
                         />
                       )}
                       <f.icon className="size-4" />
-                      {f.label}
+                      {t(f.label)}
                     </button>
                   );
                 })}
@@ -379,7 +332,7 @@ export default function Seminars() {
                     transition={{ duration: 0.25 }}
                     className="text-base leading-relaxed text-zinc-400"
                   >
-                    {active.text}
+                    {t(active.text)}
                   </motion.p>
                 </AnimatePresence>
               </div>
@@ -387,8 +340,7 @@ export default function Seminars() {
 
             <div className="flex flex-col items-start gap-4 lg:items-end lg:text-right">
               <p className="max-w-xs text-sm leading-relaxed text-zinc-400">
-                Tell us which format you want and we will help you pick the
-                right dates.
+                {t("sm.formatHelp")}
               </p>
               <motion.div
                 whileHover={{ scale: 1.04 }}
@@ -399,7 +351,7 @@ export default function Seminars() {
                   to="/seminars"
                   className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-gradient-to-b from-zinc-100 via-zinc-300 to-zinc-400 px-8 py-4 text-base font-semibold text-black shadow-[0_0_30px_rgba(255,255,255,0.25)] outline-none transition-shadow duration-300 before:absolute before:inset-y-0 before:-left-1/2 before:w-1/2 before:-skew-x-12 before:bg-white/70 before:blur-md before:transition-transform before:duration-700 hover:shadow-[0_0_60px_rgba(255,255,255,0.5)] hover:before:translate-x-[300%] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 >
-                  <span className="relative">Book your seminar</span>
+                  <span className="relative">{t("sm.book")}</span>
                   <ArrowRight className="relative size-5 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </motion.div>
@@ -418,25 +370,26 @@ function DayContent({
   where,
   text,
 }: {
-  day: string;
+  day: TranslationKey;
   icon: typeof Scissors;
-  title: string;
-  where: string;
-  text: string;
+  title: TranslationKey;
+  where: TranslationKey;
+  text: TranslationKey;
 }) {
+  const { t } = useI18n();
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between">
         <IconRing icon={icon} />
         <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300">
-          {day}
+          {t(day)}
         </span>
       </div>
       <h3 className={`mt-6 text-2xl font-bold sm:text-3xl ${chromeText}`}>
-        {title}
+        {t(title)}
       </h3>
-      <p className="mt-1 text-sm font-medium text-zinc-300">{where}</p>
-      <p className="mt-3 text-sm leading-relaxed text-zinc-400">{text}</p>
+      <p className="mt-1 text-sm font-medium text-zinc-300">{t(where)}</p>
+      <p className="mt-3 text-sm leading-relaxed text-zinc-400">{t(text)}</p>
     </div>
   );
 }

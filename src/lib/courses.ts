@@ -15,6 +15,7 @@ import type {
   StepDraft,
 } from "@/lib/courses.types";
 import { planUnlocks } from "@/lib/courses.types";
+import { tNow } from "@/lib/i18n";
 
 export const COURSE_VIDEO_BUCKET = "course-videos"; // legacy Supabase Storage bucket — reads only, no new writes
 export const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
@@ -213,7 +214,7 @@ export async function getCourseForPlay(slug: string): Promise<CourseWithVideo> {
     .maybeSingle();
 
   if (courseError) throw courseError;
-  if (!courseRow) throw new Error("Το video δεν βρέθηκε.");
+  if (!courseRow) throw new Error(tNow("lm4.1"));
 
   const course = asCourse(courseRow);
 
@@ -255,7 +256,7 @@ export async function getStepVideoUrl(path: string, courseId: string): Promise<s
     .from(COURSE_VIDEO_BUCKET)
     .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
   if (error) throw error;
-  if (!data?.signedUrl) throw new Error("Δεν δημιουργήθηκε σύνδεσμος βίντεο.");
+  if (!data?.signedUrl) throw new Error(tNow("lm4.2"));
   return data.signedUrl;
 }
 
@@ -336,7 +337,7 @@ export async function getCourseForEdit(courseId: string): Promise<{ course: Aura
     .eq("id", courseId)
     .maybeSingle();
   if (error) throw error;
-  if (!data) throw new Error("Το video δεν βρέθηκε.");
+  if (!data) throw new Error(tNow("lm4.1"));
   return { course: asCourse(data) };
 }
 

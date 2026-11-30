@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { signedMediaUrl } from "@/lib/queries";
+import { useI18n } from "@/lib/i18n";
 
 const VIDEO_RE = /\.(mp4|mov|webm|m4v)$/i;
 
 export function MediaThumb({ path }: { path: string }) {
+  const { t } = useI18n();
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState(false);
 
@@ -22,7 +24,7 @@ export function MediaThumb({ path }: { path: string }) {
   if (error) {
     return (
       <div className="flex h-28 w-full items-center justify-center rounded-lg border border-red-500/30 bg-red-500/5 text-xs text-red-300">
-        Αποτυχία φόρτωσης
+        {t("mt.1")}
       </div>
     );
   }
@@ -44,7 +46,7 @@ export function MediaThumb({ path }: { path: string }) {
   return (
     <img
       src={url}
-      alt="Submission media"
+      alt={t("mt.2")}
       className="h-28 w-full rounded-lg object-cover"
       loading="lazy"
     />

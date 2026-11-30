@@ -1,5 +1,6 @@
 // src/lib/academy-moderation.ts
 import { supabase } from "@/lib/supabase";
+import { tNow } from "@/lib/i18n";
 
 // Change this if your posts table has another name.
 export const POSTS_TABLE = "academy_posts";
@@ -21,11 +22,11 @@ export interface BannedUser {
 }
 
 const ERROR_TEXT: Record<string, string> = {
-  POSTING_BANNED: "Η δημοσίευση έχει απενεργοποιηθεί για τον λογαριασμό σου.",
-  CANNOT_BAN_SELF: "Δεν μπορείς να αποκλείσεις τον εαυτό σου.",
-  CANNOT_BAN_MODERATOR: "Δεν μπορείς να αποκλείσεις άλλον διαχειριστή.",
-  USER_NOT_FOUND: "Ο χρήστης δεν βρέθηκε.",
-  FORBIDDEN: "Δεν έχεις δικαίωμα για αυτή την ενέργεια.",
+  get POSTING_BANNED() { return tNow("amg.1"); },
+  get CANNOT_BAN_SELF() { return tNow("amg.2"); },
+  get CANNOT_BAN_MODERATOR() { return tNow("amg.3"); },
+  get USER_NOT_FOUND() { return tNow("amg.4"); },
+  get FORBIDDEN() { return tNow("amg.5"); },
 };
 
 /** Turns a raw Supabase / Postgres error into a friendly Greek message. */
@@ -85,7 +86,7 @@ export async function deletePostAsModerator(postId: string): Promise<void> {
   const { data, error } = await supabase.from(POSTS_TABLE).delete().eq("id", postId).select("id");
   if (error) throw new Error(friendlyError(new Error(error.message)));
   // RLS silently deletes 0 rows when you are not allowed to
-  if (!data || data.length === 0) throw new Error("Δεν ήταν δυνατή η διαγραφή (δεν έχεις δικαίωμα).");
+  if (!data || data.length === 0) throw new Error(tNow("lm13.1"));
 }
 
 /** Best-effort author id: your post objects may use any of these field names. */

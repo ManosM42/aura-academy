@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import ChromeButton from "@/components/aura/ChromeButton";
 import { db } from "@/lib/db";
 import { useAuth } from "@/lib/useAuth";
+import { useI18n } from "@/lib/i18n";
 
 type Kind = "message" | "appointment";
 
@@ -21,6 +22,7 @@ const inputClass =
 const labelClass = "mb-2 block text-[11px] uppercase tracking-[0.25em] text-neutral-500";
 
 export default function ContactForm() {
+  const { t } = useI18n();
   const { session } = useAuth();
 
   const [kind, setKind] = useState<Kind>("message");
@@ -38,16 +40,16 @@ export default function ContactForm() {
 
   function validate(): FieldErrors {
     const next: FieldErrors = {};
-    if (fullName.trim().length < 2) next.full_name = "Συμπλήρωσε το ονοματεπώνυμό σου.";
-    if (!EMAIL_RE.test(email.trim())) next.email = "Δώσε ένα έγκυρο email.";
+    if (fullName.trim().length < 2) next.full_name = t("cf.eName");
+    if (!EMAIL_RE.test(email.trim())) next.email = t("cf.eEmail");
     if (kind === "appointment") {
-      if (phone.trim().length < 8) next.phone = "Για ραντεβού χρειαζόμαστε τηλέφωνο.";
-      if (!preferredAt) next.preferred_at = "Διάλεξε ημερομηνία και ώρα.";
+      if (phone.trim().length < 8) next.phone = t("cf.ePhone");
+      if (!preferredAt) next.preferred_at = t("cf.eWhen");
       else if (new Date(preferredAt).getTime() < Date.now())
-        next.preferred_at = "Η ημερομηνία πρέπει να είναι στο μέλλον.";
+        next.preferred_at = t("cf.ePast");
     }
-    if (message.trim().length < 10) next.message = "Γράψε τουλάχιστον 10 χαρακτήρες.";
-    if (!consent) next.consent = "Χρειαζόμαστε τη συγκατάθεσή σου για να σου απαντήσουμε.";
+    if (message.trim().length < 10) next.message = t("cf.eMsg");
+    if (!consent) next.consent = t("cf.eConsent");
     return next;
   }
 
@@ -94,19 +96,19 @@ export default function ContactForm() {
   if (status === "sent") {
     return (
       <div className="rounded-2xl border border-white/15 bg-[#0A0A0A] p-8 text-center">
-        <p className="text-xs uppercase tracking-[0.4em] text-neutral-500">ΕΛΗΦΘΗ</p>
+        <p className="text-xs uppercase tracking-[0.4em] text-neutral-500">{t("cf.received")}</p>
         <h3 className="mt-4 text-2xl font-semibold tracking-tight text-neutral-100">
-          {kind === "appointment" ? "Το αίτημα ραντεβού στάλθηκε." : "Το μήνυμά σου στάλθηκε."}
+          {kind === "appointment" ? t("cf.sentAppt") : t("cf.sentMsg")}
         </h3>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-neutral-400">
-          Η ομάδα της AURA απαντά συνήθως μέσα σε 1–2 εργάσιμες ημέρες στο email που έδωσες.
+          {t("cf.sentBody")}
         </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
           className="mt-6 rounded-full border border-white/20 px-6 py-2.5 text-xs uppercase tracking-[0.2em] text-neutral-200 transition-colors hover:border-white/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
         >
-          Νέο μήνυμα
+          {t("cf.new")}
         </button>
       </div>
     );
@@ -119,12 +121,12 @@ export default function ContactForm() {
       className="rounded-2xl border border-white/10 bg-[#0A0A0A] p-6 sm:p-8"
     >
       <fieldset className="mb-7">
-        <legend className={labelClass}>Τι θέλεις να κάνεις</legend>
+        <legend className={labelClass}>{t("cf.what")}</legend>
         <div className="inline-flex rounded-full border border-white/10 p-1">
           {(
             [
-              { value: "message", label: "ΜΗΝΥΜΑ" },
-              { value: "appointment", label: "ΡΑΝΤΕΒΟΥ" },
+              { value: "message", label: t("cf.optMsg") },
+              { value: "appointment", label: t("cf.optAppt") },
             ] as const
           ).map((option) => (
             <button
@@ -148,7 +150,7 @@ export default function ContactForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor="contact-name">
-            Ονοματεπώνυμο
+            {t("cf.name")}
           </label>
           <input
             id="contact-name"
@@ -159,7 +161,7 @@ export default function ContactForm() {
             onChange={(e) => setFullName(e.target.value)}
             aria-invalid={Boolean(errors.full_name)}
             aria-describedby={errors.full_name ? "err-name" : undefined}
-            placeholder="Γιάννης Παπαδόπουλος"
+            placeholder={t("cf.namePh")}
           />
           {errors.full_name && (
             <p id="err-name" className="mt-2 text-xs text-neutral-400">
@@ -193,7 +195,7 @@ export default function ContactForm() {
 
         <div>
           <label className={labelClass} htmlFor="contact-phone">
-            Τηλέφωνο {kind === "message" && <span className="text-neutral-700">(προαιρετικό)</span>}
+            {t("cf.phone")} {kind === "message" && <span className="text-neutral-700">{t("cf.optional")}</span>}
           </label>
           <input
             id="contact-phone"
@@ -217,7 +219,7 @@ export default function ContactForm() {
         {kind === "appointment" && (
           <div>
             <label className={labelClass} htmlFor="contact-when">
-              Προτιμώμενη ημερομηνία & ώρα
+              {t("cf.when")}
             </label>
             <input
               id="contact-when"
@@ -239,7 +241,7 @@ export default function ContactForm() {
 
         <div className="sm:col-span-2">
           <label className={labelClass} htmlFor="contact-message">
-            {kind === "appointment" ? "Τι θέλεις να δουλέψουμε" : "Μήνυμα"}
+            {kind === "appointment" ? t("cf.msgAppt") : t("cf.msg")}
           </label>
           <textarea
             id="contact-message"
@@ -250,7 +252,7 @@ export default function ContactForm() {
             onChange={(e) => setMessage(e.target.value)}
             aria-invalid={Boolean(errors.message)}
             aria-describedby={errors.message ? "err-message" : undefined}
-            placeholder="Πες μας λίγα λόγια για το επίπεδό σου και τον στόχο σου."
+            placeholder={t("cf.msgPh")}
           />
           {errors.message && (
             <p id="err-message" className="mt-2 text-xs text-neutral-400">
@@ -283,24 +285,24 @@ export default function ContactForm() {
           className="mt-1 h-4 w-4 shrink-0 rounded border-white/20 bg-[#111111] accent-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
         />
         <label htmlFor="contact-consent" className="text-xs leading-relaxed text-neutral-400">
-          Συμφωνώ να αποθηκεύσει η AURA τα στοιχεία μου για να απαντήσει στο αίτημά μου.
+          {t("cf.consent")}
         </label>
       </div>
       {errors.consent && <p className="mt-2 text-xs text-neutral-400">{errors.consent}</p>}
 
       {status === "error" && serverError && (
         <p role="alert" className="mt-5 rounded-lg border border-white/15 bg-[#111111] px-4 py-3 text-xs text-neutral-300">
-          Κάτι πήγε λάθος: {serverError}
+          {t("cf.err")} {serverError}
         </p>
       )}
 
       <div className="mt-8">
         <ChromeButton type="submit" disabled={status === "sending"} className="w-full sm:w-auto">
           {status === "sending"
-            ? "ΑΠΟΣΤΟΛΗ…"
+            ? t("cf.sending")
             : kind === "appointment"
-              ? "ΚΛΕΙΣΕ ΡΑΝΤΕΒΟΥ"
-              : "ΣΤΕΙΛΕ ΜΗΝΥΜΑ"}
+              ? t("cf.bookBtn")
+              : t("cf.sendBtn")}
         </ChromeButton>
       </div>
     </form>

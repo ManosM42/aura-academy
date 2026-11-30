@@ -14,6 +14,7 @@ import {
   type BillingProfile,
   type ProfileErrors,
 } from "@/lib/billingProfile";
+import { useI18n } from "@/lib/i18n";
 
 let stripePromise: Promise<Stripe | null> | null = null;
 
@@ -46,6 +47,7 @@ const ghostBtn =
   "rounded-full border border-white/20 px-5 py-2 text-xs uppercase tracking-[0.2em] text-neutral-200 transition-colors hover:border-white/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50";
 
 export default function CheckoutModal({ plan, open, onClose }: CheckoutModalProps) {
+  const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
   // null = still asking the server which provider applies to this visitor.
   const [provider, setProvider] = useState<CheckoutProvider | null>(null);
@@ -116,11 +118,11 @@ export default function CheckoutModal({ plan, open, onClose }: CheckoutModalProp
           if (parseErr instanceof Error && parseErr.message) throw parseErr;
         }
       }
-      throw new Error(fnError.message || "Η πληρωμή δεν μπόρεσε να ξεκινήσει.");
+      throw new Error(fnError.message || t("cml.1"));
     }
 
     if (!data?.clientSecret) {
-      throw new Error(data?.error ?? "Δεν δημιουργήθηκε συνεδρία πληρωμής.");
+      throw new Error(data?.error ?? t("cml.2"));
     }
 
     return data.clientSecret;
@@ -137,7 +139,7 @@ export default function CheckoutModal({ plan, open, onClose }: CheckoutModalProp
     >
       <button
         type="button"
-        aria-label="Κλείσιμο πληρωμής"
+        aria-label={t("cm.1")}
         onClick={onClose}
         className="absolute inset-0 h-full w-full cursor-default"
         tabIndex={-1}
@@ -146,7 +148,7 @@ export default function CheckoutModal({ plan, open, onClose }: CheckoutModalProp
       <div className="relative z-10 my-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#050505] shadow-[0_0_120px_-40px_rgba(255,255,255,0.4)]">
         <header className="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-4">
           <div className="min-w-0">
-            <p className="text-[10px] uppercase tracking-[0.4em] text-neutral-500">AURA CHECKOUT</p>
+            <p className="text-[10px] uppercase tracking-[0.4em] text-neutral-500">{t("cm.2")}</p>
             <h2 id="aura-checkout-title" className="truncate text-lg font-semibold tracking-wide text-neutral-100">
               {plan.name}
             </h2>
@@ -155,7 +157,7 @@ export default function CheckoutModal({ plan, open, onClose }: CheckoutModalProp
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="Κλείσιμο"
+            aria-label={t("cm.3")}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 text-neutral-300 transition-colors hover:border-white/40 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           >
             ✕
@@ -166,7 +168,7 @@ export default function CheckoutModal({ plan, open, onClose }: CheckoutModalProp
           <aside className="border-b border-white/10 bg-[#0A0A0A] px-6 py-6 lg:border-b-0 lg:border-r">
             <p className="flex items-baseline gap-2">
               <span className="text-3xl font-semibold tracking-tight text-white">{plan.priceLabel}</span>
-              <span className="text-xs uppercase tracking-[0.2em] text-neutral-500">/ ΜΗΝΑ</span>
+              <span className="text-xs uppercase tracking-[0.2em] text-neutral-500">{t("cm.4")}</span>
             </p>
             <p className="mt-3 text-sm text-neutral-500">{plan.tagline}</p>
             <ul className="mt-6 space-y-2.5 border-t border-white/5 pt-5">
@@ -178,18 +180,17 @@ export default function CheckoutModal({ plan, open, onClose }: CheckoutModalProp
               ))}
             </ul>
             <p className="mt-6 text-[11px] leading-relaxed text-neutral-600">
-              Ασφαλής πληρωμή μέσω {provider === "stripe" ? "Stripe" : "Viva.com"}. Η AURA δεν αποθηκεύει στοιχεία
-              κάρτας. Ακύρωση ανά πάσα στιγμή από το προφίλ σου.
+              {t("fx.secure", { provider: provider === "stripe" ? "Stripe" : "Viva.com" })}
             </p>
           </aside>
 
           <div className="flex min-h-[420px] flex-col justify-center px-4 py-5 sm:px-6">
             {error ? (
               <div className="flex h-full flex-col items-start justify-center gap-4">
-                <p className="text-sm text-neutral-300">Η πληρωμή δεν μπόρεσε να ξεκινήσει.</p>
+                <p className="text-sm text-neutral-300">{t("cm.5")}</p>
                 <p className="text-xs text-neutral-500">{error}</p>
                 <button type="button" onClick={() => { setError(null); setStep("details"); }} className={ghostBtn}>
-                  Δοκίμασε ξανά
+                  {t("cm.6")}
                 </button>
               </div>
             ) : provider === null || loadingProfile ? (
@@ -261,6 +262,7 @@ function DetailsForm({
   onChange: (next: BillingProfile) => void;
   onDone: () => void;
 }) {
+  const { t } = useI18n();
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -279,7 +281,7 @@ function DetailsForm({
       await saveMyBillingProfile(profile);
       onDone();
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Δεν ήταν δυνατή η αποθήκευση των στοιχείων.");
+      setMessage(err instanceof Error ? err.message : t("cml.3"));
     } finally {
       setBusy(false);
     }
@@ -295,34 +297,34 @@ function DetailsForm({
       className="space-y-4"
     >
       <div>
-        <p className="text-[10px] uppercase tracking-[0.4em] text-neutral-500">ΒΗΜΑ 1 ΑΠΟ 2</p>
-        <h3 className="mt-1 text-base font-semibold text-neutral-100">Τα στοιχεία σου</h3>
-        <p className="mt-1 text-xs text-neutral-500">Χρειαζόμαστε μερικά στοιχεία για να ολοκληρωθεί η συνδρομή σου.</p>
+        <p className="text-[10px] uppercase tracking-[0.4em] text-neutral-500">{t("cm.7")}</p>
+        <h3 className="mt-1 text-base font-semibold text-neutral-100">{t("cm.8")}</h3>
+        <p className="mt-1 text-xs text-neutral-500">{t("cm.9")}</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Ονοματεπώνυμο *" error={errors.full_name}>
+        <Field label={t("cm.10")} error={errors.full_name}>
           <input className={inputCls} autoComplete="name" value={profile.full_name} onChange={(e) => set("full_name", e.target.value)} />
         </Field>
         <Field label="Email">
           <input className={`${inputCls} cursor-not-allowed opacity-60`} value={email} readOnly tabIndex={-1} />
         </Field>
-        <Field label="Τηλέφωνο *" error={errors.phone}>
+        <Field label={t("cm.12")} error={errors.phone}>
           <input className={inputCls} type="tel" autoComplete="tel" value={profile.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+30 69..." />
         </Field>
-        <Field label="Διεύθυνση *" error={errors.address_line1}>
-          <input className={inputCls} autoComplete="address-line1" value={profile.address_line1} onChange={(e) => set("address_line1", e.target.value)} placeholder="Οδός και αριθμός" />
+        <Field label={t("cm.13")} error={errors.address_line1}>
+          <input className={inputCls} autoComplete="address-line1" value={profile.address_line1} onChange={(e) => set("address_line1", e.target.value)} placeholder={t("cm.14")} />
         </Field>
-        <Field label="Όροφος / συμπλήρωμα" error={errors.address_line2}>
-          <input className={inputCls} autoComplete="address-line2" value={profile.address_line2} onChange={(e) => set("address_line2", e.target.value)} placeholder="Προαιρετικό" />
+        <Field label={t("cm.15")} error={errors.address_line2}>
+          <input className={inputCls} autoComplete="address-line2" value={profile.address_line2} onChange={(e) => set("address_line2", e.target.value)} placeholder={t("cm.16")} />
         </Field>
-        <Field label="Πόλη *" error={errors.city}>
+        <Field label={t("cm.17")} error={errors.city}>
           <input className={inputCls} autoComplete="address-level2" value={profile.city} onChange={(e) => set("city", e.target.value)} />
         </Field>
-        <Field label="Τ.Κ. *" error={errors.postal_code}>
+        <Field label={t("cml.4")} error={errors.postal_code}>
           <input className={inputCls} autoComplete="postal-code" value={profile.postal_code} onChange={(e) => set("postal_code", e.target.value)} />
         </Field>
-        <Field label="Χώρα *" error={errors.country}>
+        <Field label={t("cm.18")} error={errors.country}>
           <input className={inputCls} autoComplete="country-name" value={profile.country} onChange={(e) => set("country", e.target.value)} />
         </Field>
       </div>
@@ -334,18 +336,18 @@ function DetailsForm({
           checked={profile.wants_invoice}
           onChange={(e) => set("wants_invoice", e.target.checked)}
         />
-        Θέλω τιμολόγιο (επιχείρηση)
+        {t("cm.19")}
       </label>
 
       {profile.wants_invoice && (
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Επωνυμία *" error={errors.company_name}>
+          <Field label={t("cm.20")} error={errors.company_name}>
             <input className={inputCls} autoComplete="organization" value={profile.company_name} onChange={(e) => set("company_name", e.target.value)} />
           </Field>
-          <Field label="ΑΦΜ *" error={errors.vat_number}>
+          <Field label={t("cm.21")} error={errors.vat_number}>
             <input className={inputCls} inputMode="numeric" value={profile.vat_number} onChange={(e) => set("vat_number", e.target.value)} />
           </Field>
-          <Field label="ΔΟΥ *" error={errors.tax_office}>
+          <Field label={t("cm.22")} error={errors.tax_office}>
             <input className={inputCls} value={profile.tax_office} onChange={(e) => set("tax_office", e.target.value)} />
           </Field>
         </div>
@@ -360,7 +362,7 @@ function DetailsForm({
       <div className="group relative inline-block pt-1">
         <div className={chromeBtnGlow} />
         <button type="submit" disabled={busy} className={chromeBtn}>
-          {busy ? "Αποθήκευση…" : "Συνέχεια στην πληρωμή"}
+          {busy ? t("cml.5") : t("cml.6")}
         </button>
       </div>
     </form>
@@ -368,13 +370,14 @@ function DetailsForm({
 }
 
 function DetailsSummary({ profile, onEdit }: { profile: BillingProfile; onEdit: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3">
       <p className="min-w-0 truncate text-xs text-neutral-400">
         <span className="font-semibold text-neutral-200">{profile.full_name}</span> · {profile.phone} · {profile.city}
       </p>
       <button type="button" onClick={onEdit} className="text-[11px] uppercase tracking-[0.2em] text-neutral-400 underline-offset-4 hover:text-white hover:underline">
-        Αλλαγή στοιχείων
+        {t("cm.23")}
       </button>
     </div>
   );
@@ -385,6 +388,7 @@ function DetailsSummary({ profile, onEdit }: { profile: BillingProfile; onEdit: 
 /* ------------------------------------------------------------------ */
 
 function VivaPane({ planId, summary, onNeedDetails }: { planId: AuraPlan["id"]; summary: ReactNode; onNeedDetails: () => void }) {
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -397,8 +401,8 @@ function VivaPane({ planId, summary, onNeedDetails }: { planId: AuraPlan["id"]; 
       window.location.assign(url);
       // Keep the button disabled: the browser is navigating away.
     } catch (err) {
-      const text = err instanceof Error ? err.message : "Η πληρωμή δεν μπόρεσε να ξεκινήσει.";
-      if (/billing_profile_required|στοιχεία σου/i.test(text)) onNeedDetails();
+      const text = err instanceof Error ? err.message : t("cml.1");
+      if (/billing_profile_required|στοιχεία σου|your details/i.test(text)) onNeedDetails();
       setMessage(text);
       setBusy(false);
     }
@@ -407,10 +411,9 @@ function VivaPane({ planId, summary, onNeedDetails }: { planId: AuraPlan["id"]; 
   return (
     <div className="flex h-full min-h-[400px] flex-col items-start justify-center gap-5">
       <div className="w-full">{summary}</div>
-      <p className="text-[10px] uppercase tracking-[0.4em] text-neutral-500">ΒΗΜΑ 2 ΑΠΟ 2 · ΑΣΦΑΛΗΣ ΠΛΗΡΩΜΗ</p>
+      <p className="text-[10px] uppercase tracking-[0.4em] text-neutral-500">{t("cm.24")}</p>
       <p className="max-w-md text-sm leading-relaxed text-neutral-300">
-        Θα μεταφερθείς στη σελίδα ασφαλούς πληρωμής της Viva.com για να ολοκληρώσεις τη συνδρομή σου. Μετά την πληρωμή θα
-        επιστρέψεις εδώ και η συνδρομή σου θα ενεργοποιηθεί μόλις επιβεβαιωθεί η πληρωμή.
+        {t("cm.25")}
       </p>
       {message && (
         <p role="alert" className="max-w-md text-xs text-red-300">
@@ -420,7 +423,7 @@ function VivaPane({ planId, summary, onNeedDetails }: { planId: AuraPlan["id"]; 
       <div className="group relative pt-1">
         <div className={chromeBtnGlow} />
         <button type="button" onClick={() => void start()} disabled={busy} className={chromeBtn}>
-          {busy ? "Μεταφορά…" : "Πληρωμή με κάρτα"}
+          {busy ? t("cml.7") : t("cml.8")}
         </button>
       </div>
     </div>
@@ -440,13 +443,14 @@ function StripePane({
   onError: (message: string) => void;
   summary: ReactNode;
 }) {
+  const { t } = useI18n();
   const [stripe, setStripe] = useState<Promise<Stripe | null> | null>(null);
 
   useEffect(() => {
     try {
       setStripe(getStripe());
     } catch (err) {
-      onError(err instanceof Error ? err.message : "Η πληρωμή δεν μπόρεσε να ξεκινήσει.");
+      onError(err instanceof Error ? err.message : t("cml.1"));
     }
   }, [onError]);
 

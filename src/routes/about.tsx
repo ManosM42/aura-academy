@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import Footer from "@/components/aura/Footer";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 import logoImg from "@/assets/logo.jpg";
 import founderImg from "@/assets/founder.jpg";
 import cofounderImg from "@/assets/cofounder.jpg";
@@ -10,8 +11,8 @@ import developerImg from "@/assets/developer.jpg";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "AURA — Η Ομάδα" },
-      { name: "description", content: "Η ομάδα πίσω από την AURA Academy." },
+      { title: "ΛURΛ — Our Team" },
+      { name: "description", content: "The team behind ΛURΛ Academy." },
     ],
   }),
   component: AboutPage,
@@ -20,10 +21,10 @@ export const Route = createFileRoute("/about")({
 interface Profile {
   id: string;
   name: string;
-  role: string;
+  role: TranslationKey;
   image: string;
-  paragraphs: string[];
-  mottos: string[];
+  paragraphs: TranslationKey[];
+  mottos: TranslationKey[];
   reverse: boolean;
 }
 
@@ -31,57 +32,28 @@ const teamProfiles: Profile[] = [
   {
     id: "01",
     name: "ΘΕΟΠΙΣΤΟΣ",
-    role: "FOUNDER • CREATOR • CREATIVE DIRECTOR • HEAD EDUCATOR",
+    role: "about.r1",
     image: founderImg,
-    paragraphs: [
-      "Ο Θεόπιστος είναι ο δημιουργός και η δημιουργική δύναμη πίσω από την AURA.",
-      "Με πολυετή εμπειρία στον χώρο της κομμωτικής, της επαγγελματικής εκπαίδευσης και της δημιουργίας, έχει αφιερώσει την πορεία του όχι μόνο στην εξέλιξη της τεχνικής, αλλά και στην κατανόηση του τι πραγματικά δημιουργεί έναν ολοκληρωμένο επαγγελματία.",
-      "Δεν πιστεύει στην εκπαίδευση που βασίζεται απλώς στην αντιγραφή. Πιστεύει στην κατανόηση. Στην παρατήρηση. Στη σκέψη πριν από την πράξη.",
-      "Με αυτό το όραμα δημιούργησε την AURA: ένα σύγχρονο εκπαιδευτικό σύστημα που δεν έχει στόχο απλώς να διδάξει τεχνικές, αλλά να βοηθήσει κάθε επαγγελματία να αναπτύξει τον δικό του τρόπο σκέψης, κρίσης και δημιουργίας.",
-      "Ως FOUNDER, CREATIVE DIRECTOR και HEAD EDUCATOR, καθοδηγεί τη δημιουργική και εκπαιδευτική κατεύθυνση της AURA.",
-      "Στόχος του είναι να δημιουργήσει μια νέα γενιά επαγγελματιών που δεν ακολουθούν απλώς τεχνικές και τάσεις. Τις κατανοούν. Τις εξελίσσουν. Και δημιουργούν τις δικές τους.",
-    ],
-    mottos: [
-      "OBSERVE. ANALYZE. DESIGN. EXECUTE. EVALUATE. EVOLVE.",
-      "WE DON’T FOLLOW TRENDS. WE SPAWN THEM.",
-    ],
+    paragraphs: ["about.p1.1", "about.p1.2", "about.p1.3", "about.p1.4", "about.p1.5", "about.p1.6"],
+    mottos: ["about.m1.1", "about.m1.2"],
     reverse: false,
   },
   {
     id: "02",
     name: "ΑΓΓΕΛΟΣ",
-    role: "PARTNER • STRATEGIC DEVELOPMENT • HEAD EDUCATOR",
+    role: "about.r2",
     image: cofounderImg,
-    paragraphs: [
-      "Ο Άγγελος αποτελεί σημαντικό μέλος της AURA και ενεργό κομμάτι της εξέλιξης και της κατεύθυνσής της.",
-      "Με κοινό όραμα, υψηλά standards και πάθος για την επαγγελματική εξέλιξη, συμμετέχει ενεργά τόσο στην ανάπτυξη της AURA όσο και στη δημιουργία μιας νέας εκπαιδευτικής κουλτούρας.",
-      "Ως HEAD EDUCATOR, στόχος του δεν είναι απλώς να μεταφέρει τεχνικές. Στόχος του είναι να μεταφέρει γνώση. Να αναπτύσσει επαγγελματική σκέψη. Να βοηθά κάθε εκπαιδευόμενο να κατανοήσει το γιατί πίσω από κάθε επιλογή.",
-      "Για τον Άγγελο, η εξέλιξη δεν σταματά ποτέ. Κάθε τεχνική μπορεί να βελτιωθεί. Κάθε επαγγελματίας μπορεί να εξελιχθεί. Και κάθε νέα γνώση μπορεί να γίνει το επόμενο βήμα.",
-      "Μέσα από την AURA, συμμετέχει στη δημιουργία μιας κοινότητας ανθρώπων που δεν θέλουν απλώς να είναι καλοί στη δουλειά τους. Θέλουν να γίνουν εξαιρετικοί.",
-    ],
-    mottos: [
-      "KNOWLEDGE CREATES CONFIDENCE.",
-      "CONFIDENCE CREATES EXCELLENCE.",
-    ],
+    paragraphs: ["about.p2.1", "about.p2.2", "about.p2.3", "about.p2.4", "about.p2.5"],
+    mottos: ["about.m2.1", "about.m2.2"],
     reverse: true,
   },
   {
     id: "03",
     name: "ΜΑΝΟΣ",
-    role: "PROGRAMMER • DIGITAL CREATOR • ONLINE ACADEMY",
+    role: "about.r3",
     image: developerImg,
-    paragraphs: [
-      "Ο Μάνος αποτελεί τη δύναμη πίσω από την ψηφιακή εξέλιξη της AURA.",
-      "Παρότι μόλις 17 ετών, ξεκίνησε να ασχολείται με τον προγραμματισμό από τα 15 του και έχει ήδη αναπτύξει σημαντικές γνώσεις και εμπειρία στον χώρο της τεχνολογίας και της ψηφιακής δημιουργίας.",
-      "Ως PROGRAMMER, βρίσκεται πίσω από τη δημιουργία και την ανάπτυξη της Online Academy της AURA.",
-      "Ο ρόλος του είναι να μετατρέπει το όραμα, τη γνώση και το εκπαιδευτικό σύστημα της AURA σε μια σύγχρονη ψηφιακή εμπειρία.",
-      "Για τον Μάνο, η τεχνολογία δεν είναι απλώς ένα εργαλείο. Είναι ένας τρόπος να δημιουργείς χωρίς όρια.",
-      "Η παρουσία του στην ομάδα αντιπροσωπεύει τη νέα γενιά δημιουργών. Ανθρώπους που ξεκινούν νωρίς. Μαθαίνουν γρήγορα. Και δεν περιμένουν το μέλλον. Το δημιουργούν.",
-    ],
-    mottos: [
-      "THE NEXT GENERATION IS ALREADY HERE.",
-      "WE ARE BUILDING THE DIGITAL FUTURE OF AURA.",
-    ],
+    paragraphs: ["about.p3.1", "about.p3.2", "about.p3.3", "about.p3.4", "about.p3.5", "about.p3.6"],
+    mottos: ["about.m3.1", "about.m3.2"],
     reverse: false,
   },
 ];
@@ -94,6 +66,7 @@ const fadeInUp = {
 };
 
 function ProfileBlock({ profile }: { profile: Profile }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -152,7 +125,7 @@ function ProfileBlock({ profile }: { profile: Profile }) {
         >
           {/* Subtitle / Role */}
           <span className="inline-block origin-left scale-x-105 text-[10px] font-extralight uppercase tracking-[0.4em] text-zinc-400">
-            // {profile.role}
+            // {t(profile.role)}
           </span>
 
           {/* Metallic Title */}
@@ -165,7 +138,7 @@ function ProfileBlock({ profile }: { profile: Profile }) {
           {/* Paragraphs */}
           <div className="mt-8 space-y-4 text-sm sm:text-base leading-relaxed font-extralight text-zinc-300">
             {profile.paragraphs.map((p, idx) => (
-              <p key={idx}>{p}</p>
+              <p key={idx}>{t(p)}</p>
             ))}
           </div>
 
@@ -178,7 +151,7 @@ function ProfileBlock({ profile }: { profile: Profile }) {
               >
                 <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-zinc-400/40 to-transparent" />
                 <p className="inline-block origin-left scale-x-105 text-xs sm:text-sm font-extralight uppercase tracking-[0.35em] text-zinc-100">
-                  {motto}
+                  {t(motto)}
                 </p>
               </div>
             ))}
@@ -190,6 +163,7 @@ function ProfileBlock({ profile }: { profile: Profile }) {
 }
 
 function AboutPage() {
+  const { t } = useI18n();
   const { scrollYProgress } = useScroll();
 
   return (
@@ -213,7 +187,7 @@ function AboutPage() {
               <div className="absolute inset-0 bg-white/5 rounded-full blur-3xl pointer-events-none" />
               <img
                 src={logoImg}
-                alt="AURA Logo"
+                alt={t("about.logoAlt")}
                 className="w-full h-full object-contain [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)] [-webkit-mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)]"
               />
             </div>
@@ -223,19 +197,19 @@ function AboutPage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-950 px-4 py-1 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
                 <span className="inline-block scale-x-110 origin-left text-[10px] font-extralight uppercase tracking-[0.4em] text-zinc-400">
-                  ABOUT AURA
+                  {t("about.kicker")}
                 </span>
               </div>
 
               <h1 className="mt-6 text-4xl font-extrabold uppercase tracking-tight sm:text-6xl lg:text-7xl leading-[1.05]">
-                ΕΜΕΙΣ ΧΤΙΖΟΥΜΕ{" "}
+                {t("about.h1a")}{" "}
                 <span className="bg-gradient-to-r from-white via-zinc-300 to-zinc-600 bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(255,255,255,0.15)]">
-                  ΕΠΑΓΓΕΛΜΑΤΙΕΣ.
+                  {t("about.h1b")}
                 </span>
               </h1>
 
               <p className="mt-6 max-w-2xl text-base sm:text-lg font-extralight leading-relaxed text-zinc-400">
-                Η <strong className="font-normal text-zinc-100">AURA</strong> δεν είναι μια απλή πλατφόρμα. Είναι το λειτουργικό σύστημα του σύγχρονου barber: μέθοδος, πρακτική, αξιολόγηση και πιστοποίηση που βασίζεται σε αποδείξεις.
+                {t("about.introPre")}<strong className="font-normal text-zinc-100">ΛURΛ</strong>{t("about.introPost")}
               </p>
             </div>
           </div>

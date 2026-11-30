@@ -6,6 +6,7 @@ import AuraMark from "@/components/aura/AuraMark";
 import ChromeButton from "@/components/aura/ChromeButton";
 import ChromeCursor from "@/components/aura/ChromeCursor";
 import { db, type VerifiedCertificate } from "@/lib/db";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/verify/$id")({
   component: VerifyPage,
@@ -17,6 +18,7 @@ const ID_PATTERN = /^AURA-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 type Status = "loading" | "valid" | "invalid";
 
 function VerifyPage() {
+  const { t, locale } = useI18n();
   const { id } = Route.useParams();
   const [status, setStatus] = useState<Status>("loading");
   const [cert, setCert] = useState<VerifiedCertificate | null>(null);
@@ -57,7 +59,7 @@ function VerifyPage() {
 
   const issued =
     cert?.issued_at &&
-    new Date(cert.issued_at).toLocaleDateString(undefined, {
+    new Date(cert.issued_at).toLocaleDateString(locale, {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -81,12 +83,12 @@ function VerifyPage() {
           <AuraMark />
         </div>
         <span className="chrome-text font-aura mt-6 inline-block text-xs font-semibold uppercase tracking-[0.5em]">
-          Aura Certification
+          {t("vf.1")}
         </span>
 
         {status === "loading" && (
           <p className="font-aura mt-8 text-sm text-aura-text-secondary">
-            Verifying credential…
+            {t("vf.2")}
           </p>
         )}
 
@@ -97,11 +99,10 @@ function VerifyPage() {
                 <span className="chrome-text font-aura text-2xl font-bold">✓</span>
               </div>
               <h1 className="chrome-text font-aura mt-6 text-3xl font-bold tracking-tight">
-                Verified Credential
+                {t("vf.3")}
               </h1>
               <p className="font-aura mt-3 max-w-sm text-sm text-aura-text-secondary">
-                This certificate is authentic and issued by AURA
-                {cert.holder_name ? ` to ${cert.holder_name}` : ""}.
+                {cert.holder_name ? t("vf.authTo", { name: cert.holder_name }) : t("vf.auth")}
               </p>
             </div>
 
@@ -112,7 +113,7 @@ function VerifyPage() {
             <div className="certificate-strip mt-8 justify-center">
               <div className="text-left">
                 <p className="font-aura text-[0.6rem] uppercase tracking-[0.24em] text-aura-text-muted">
-                  Verification ID
+                  {t("vf.4")}
                 </p>
                 <p className="font-aura mt-1 font-mono text-sm text-aura-text">
                   {cert.certificate_id}
@@ -121,7 +122,7 @@ function VerifyPage() {
               {issued && (
                 <div className="text-left">
                   <p className="font-aura text-[0.6rem] uppercase tracking-[0.24em] text-aura-text-muted">
-                    Issued
+                    {t("vf.5")}
                   </p>
                   <p className="font-aura mt-1 text-sm text-aura-text">{issued}</p>
                 </div>
@@ -133,18 +134,17 @@ function VerifyPage() {
         {status === "invalid" && (
           <>
             <h1 className="font-aura mt-8 text-3xl font-bold tracking-tight text-aura-text">
-              Credential not recognized
+              {t("vf.6")}
             </h1>
             <p className="font-aura mt-3 text-sm text-aura-text-secondary">
-              The ID <span className="font-mono text-aura-text">{id}</span> is
-              not a valid AURA verification code.
+              {t("vf.7")} <span className="font-mono text-aura-text">{id}</span> {t("vf.8")}
             </p>
           </>
         )}
 
         <div className="mt-10">
           <Link to="/">
-            <ChromeButton variant="secondary">Back to AURA</ChromeButton>
+            <ChromeButton variant="secondary">{t("vf.9")}</ChromeButton>
           </Link>
         </div>
 

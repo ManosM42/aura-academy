@@ -14,6 +14,7 @@ import {
   type VivaReturnParams,
   type VivaVerifyResult,
 } from "@/lib/viva-return";
+import { useI18n } from "@/lib/i18n";
 
 const MAX_ATTEMPTS = 12; // ~18 δευτ. με 1.5s βήμα στον άμεσο έλεγχο
 const VERIFY_DELAY_MS = 1500;
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/checkout/return")({
         ? search["session_id"]
         : undefined,
   }),
-  head: () => ({ meta: [{ title: "AURA — Επιβεβαίωση πληρωμής" }] }),
+  head: () => ({ meta: [{ title: "ΛURΛ — Payment confirmation" }] }),
   component: CheckoutReturnPage,
 });
 
@@ -46,6 +47,7 @@ export const Route = createFileRoute("/checkout/return")({
  * Anything else is the original Stripe flow.
  */
 function CheckoutReturnPage() {
+  const { t } = useI18n();
   // The URL is only readable in the browser. Render the same neutral page on the server and on
   // the first browser render (no hydration mismatch), then pick the right view.
   const [mode, setMode] = useState<{ viva: VivaReturnParams | null } | null>(null);
@@ -56,7 +58,7 @@ function CheckoutReturnPage() {
   if (mode === null) {
     return (
       <main className="mx-auto max-w-lg px-5 pb-24 pt-32 text-center sm:pt-40" aria-busy="true">
-        <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">ΕΠΙΒΕΒΑΙΩΣΗ</p>
+        <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">{t("cr.1")}</p>
       </main>
     );
   }
@@ -64,6 +66,7 @@ function CheckoutReturnPage() {
 }
 
 function StripeReturnView() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { session_id: sessionId } = Route.useSearch();
   const { session, loading: authLoading } = useAuth();
@@ -127,7 +130,7 @@ function StripeReturnView() {
           setVerifyError(
             err instanceof Error && err.message
               ? err.message
-              : "Η επιβεβαίωση της πληρωμής απέτυχε.",
+              : t("crl.5"),
           );
         }
 
@@ -187,25 +190,24 @@ function StripeReturnView() {
     <main className="mx-auto max-w-lg px-5 pb-24 pt-32 text-center sm:pt-40">
       {activated ? (
         <>
-          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-500">ΕΝΕΡΓΟΠΟΙΗΘΗΚΕ</p>
+          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-500">{t("cr.2")}</p>
           <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">
-            Καλώς όρισες στην AURA.
+            {t("cr.3")}
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-            Η συνδρομή σου είναι ενεργή
-            {planLabel ? ` (${planLabel})` : ""}. Σε μεταφέρουμε στο dashboard…
+            {t("rx.subActive", { plan: planLabel ? ` (${planLabel})` : "" })}
           </p>
         </>
       ) : timedOut ? (
         <>
-          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">ΣΕ ΕΚΚΡΕΜΟΤΗΤΑ</p>
+          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">{t("cr.5")}</p>
           <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">
-            {noSession ? "Χρειάζεται σύνδεση" : "Η επιβεβαίωση καθυστερεί"}
+            {noSession ? t("crl.1") : t("crl.2")}
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-neutral-400">
             {noSession
-              ? "Για να ενεργοποιηθεί η συνδρομή πρέπει να είσαι συνδεδεμένος με τον λογαριασμό που έκανε την πληρωμή."
-              : "Η πληρωμή μπορεί να ολοκληρώθηκε αλλά η ενεργοποίηση δεν έχει καταγραφεί ακόμη. Δοκίμασε ανανέωση σε λίγο — αν συνεχίσει, στείλε μας μήνυμα και το ελέγχουμε άμεσα."}
+              ? t("crl.3")
+              : t("crl.4")}
           </p>
           {verifyError ? (
             <p className="mt-4 text-sm leading-relaxed text-red-400" role="alert">
@@ -215,30 +217,30 @@ function StripeReturnView() {
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             {noSession ? (
               <Link to="/login">
-                <ChromeButton type="button">ΣΥΝΔΕΣΗ</ChromeButton>
+                <ChromeButton type="button">{t("cr.6")}</ChromeButton>
               </Link>
             ) : (
               <ChromeButton type="button" onClick={handleRetry}>
-                ΕΛΕΓΞΕ ΞΑΝΑ
+                {t("cr.7")}
               </ChromeButton>
             )}
             <Link to="/contact">
               <ChromeButton type="button" variant="secondary">
-                ΕΠΙΚΟΙΝΩΝΙΑ
+                {t("cr.8")}
               </ChromeButton>
             </Link>
           </div>
         </>
       ) : (
         <>
-          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">ΕΠΙΒΕΒΑΙΩΣΗ</p>
+          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">{t("cr.9")}</p>
           <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">
-            Ενεργοποιούμε την πρόσβασή σου… Κάνε refresh για είσοδο στην ακαδημία.
+            {t("cr.10")}
           </h1>
           <div
             className="mx-auto mt-10 h-px w-56 overflow-hidden bg-white/10"
             role="progressbar"
-            aria-label="Επιβεβαίωση πληρωμής"
+            aria-label={t("cr.11")}
             aria-valuemin={0}
             aria-valuemax={MAX_ATTEMPTS}
             aria-valuenow={attempts}
@@ -276,6 +278,7 @@ function kindLabel(kind: string): "subscription" | "upgrade" | "seminar" | "book
 }
 
 function VivaReturnView({ params }: { params: VivaReturnParams }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { session } = useAuth();
   const { refresh } = useSubscription(session?.user.id);
@@ -319,7 +322,7 @@ function VivaReturnView({ params }: { params: VivaReturnParams }) {
           // "pending": the payment is not final yet. Not an error: ask again.
         } catch (err) {
           if (cancelled) return;
-          lastError = err instanceof Error && err.message ? err.message : "Η επιβεβαίωση της πληρωμής απέτυχε.";
+          lastError = err instanceof Error && err.message ? err.message : t("crl.5");
         }
         await wait(VIVA_POLL_MS);
       }
@@ -350,77 +353,77 @@ function VivaReturnView({ params }: { params: VivaReturnParams }) {
       {paid && done ? (
         <>
           <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-500">
-            {kind === "subscription" ? "ΕΝΕΡΓΟΠΟΙΗΘΗΚΕ" : kind === "upgrade" ? "ΑΝΑΒΑΘΜΙΣΗ" : "ΟΛΟΚΛΗΡΩΘΗΚΕ"}
+            {kind === "subscription" ? t("crl.6") : kind === "upgrade" ? t("crl.7") : t("crl.8")}
           </p>
           <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">
             {kind === "subscription"
-              ? "Καλώς όρισες στην AURA."
+              ? t("crl.9")
               : kind === "upgrade"
-                ? "Η αναβάθμιση ολοκληρώθηκε."
+                ? t("crl.10")
                 : kind === "seminar"
-                  ? "Η κράτησή σου ολοκληρώθηκε."
+                  ? t("crl.11")
                   : kind === "book"
-                    ? "Η παραγγελία σου ολοκληρώθηκε."
-                    : "Η πληρωμή ολοκληρώθηκε."}
+                    ? t("crl.12")
+                    : t("crl.13")}
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-neutral-400">
             {kind === "subscription" || kind === "upgrade"
-              ? `Η συνδρομή σου είναι ενεργή${planName ? ` (${planName})` : ""}. ${session?.user.id ? "Σε μεταφέρουμε στο dashboard…" : "Συνδέσου για να μπεις στην ακαδημία."}`
+              ? `${t("co.subActive")}${planName ? ` (${planName})` : ""}. ${session?.user.id ? t("co.toDash") : t("co.signInAcademy")}`
               : kind === "seminar"
-                ? `Η πληρωμή σου για «${done.label ?? "το σεμινάριο"}» επιβεβαιώθηκε. Ο διαχειριστής θα επικοινωνήσει σύντομα μαζί σου με όλες τις πληροφορίες.`
+                ? t("co.semPaid", { label: done.label ?? t("co.theSeminar") })
                 : kind === "book"
-                  ? "Η πληρωμή σου επιβεβαιώθηκε. Θα επικοινωνήσουμε μαζί σου για την αποστολή του βιβλίου."
-                  : "Η πληρωμή σου επιβεβαιώθηκε."}
+                  ? t("crl.14")
+                  : t("crl.15")}
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             {kind === "subscription" || kind === "upgrade" ? (
               <Link to={session?.user.id ? "/dashboard" : "/login"}>
-                <ChromeButton type="button">{session?.user.id ? "ΣΤΟ DASHBOARD" : "ΣΥΝΔΕΣΗ"}</ChromeButton>
+                <ChromeButton type="button">{session?.user.id ? t("crl.16") : t("crl.17")}</ChromeButton>
               </Link>
             ) : (
               <Link to={kind === "book" ? "/book" : "/online-seminars"}>
-                <ChromeButton type="button">ΠΙΣΩ</ChromeButton>
+                <ChromeButton type="button">{t("cr.12")}</ChromeButton>
               </Link>
             )}
           </div>
         </>
       ) : done ? (
         <>
-          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">ΔΕΝ ΟΛΟΚΛΗΡΩΘΗΚΕ</p>
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">Η πληρωμή δεν πέρασε</h1>
+          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">{t("cr.14")}</p>
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">{t("cr.15")}</h1>
           <p className="mt-4 text-sm leading-relaxed text-neutral-400" role="alert">
             {failureMessage(done.eventId)}
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link to={kind === "book" ? "/book" : kind === "seminar" ? "/online-seminars" : "/pricing"}>
-              <ChromeButton type="button">ΔΟΚΙΜΑΣΕ ΞΑΝΑ</ChromeButton>
+              <ChromeButton type="button">{t("cr.16")}</ChromeButton>
             </Link>
             <Link to="/contact">
               <ChromeButton type="button" variant="secondary">
-                ΕΠΙΚΟΙΝΩΝΙΑ
+                {t("cr.17")}
               </ChromeButton>
             </Link>
           </div>
         </>
       ) : view.phase === "unknown" ? (
         <>
-          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">ΜΗ ΕΓΚΥΡΗ ΠΛΗΡΩΜΗ</p>
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">Δεν βρήκαμε αυτή την πληρωμή</h1>
+          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">{t("cr.18")}</p>
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">{t("cr.19")}</h1>
           <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-            Ο σύνδεσμος δεν αντιστοιχεί σε παραγγελία μας. Αν πλήρωσες, στείλε μας μήνυμα και θα το ελέγξουμε άμεσα.
+            {t("cr.20")}
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link to="/contact">
-              <ChromeButton type="button">ΕΠΙΚΟΙΝΩΝΙΑ</ChromeButton>
+              <ChromeButton type="button">{t("cr.21")}</ChromeButton>
             </Link>
           </div>
         </>
       ) : view.phase === "timeout" ? (
         <>
-          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">ΣΕ ΕΚΚΡΕΜΟΤΗΤΑ</p>
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">Η επιβεβαίωση καθυστερεί</h1>
+          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">{t("cr.22")}</p>
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">{t("cr.23")}</h1>
           <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-            Η πληρωμή σου δεν έχει επιβεβαιωθεί ακόμη. Αν χρεώθηκες, θα ολοκληρωθεί αυτόματα σε λίγα λεπτά. Δοκίμασε ξανά ή στείλε μας μήνυμα.
+            {t("cr.24")}
           </p>
           {view.error ? (
             <p className="mt-4 text-sm leading-relaxed text-red-400" role="alert">
@@ -429,23 +432,23 @@ function VivaReturnView({ params }: { params: VivaReturnParams }) {
           ) : null}
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <ChromeButton type="button" onClick={() => setRetryToken((n) => n + 1)}>
-              ΕΛΕΓΞΕ ΞΑΝΑ
+              {t("cr.25")}
             </ChromeButton>
             <Link to="/contact">
               <ChromeButton type="button" variant="secondary">
-                ΕΠΙΚΟΙΝΩΝΙΑ
+                {t("cr.26")}
               </ChromeButton>
             </Link>
           </div>
         </>
       ) : (
         <>
-          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">ΕΠΙΒΕΒΑΙΩΣΗ</p>
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">Επιβεβαιώνουμε την πληρωμή σου…</h1>
+          <p className="text-[11px] uppercase tracking-[0.5em] text-neutral-600">{t("cr.27")}</p>
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-neutral-100">{t("cr.28")}</h1>
           <div
             className="mx-auto mt-10 h-px w-56 overflow-hidden bg-white/10"
             role="progressbar"
-            aria-label="Επιβεβαίωση πληρωμής"
+            aria-label={t("cr.29")}
             aria-valuemin={0}
             aria-valuemax={VIVA_MAX_ATTEMPTS}
             aria-valuenow={attempt}

@@ -1,75 +1,71 @@
 // src/routes/cookie-policy.tsx
 import { createFileRoute } from "@tanstack/react-router";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/cookie-policy")({
   component: CookiePolicyPage,
   head: () => ({
     meta: [
-      { title: "Πολιτική Cookies — AURA" },
-      { name: "description", content: "Πολιτική cookies της AURA." },
+      { title: "Cookie Policy — ΛURΛ" },
+      { name: "description", content: "Cookie policy of ΛURΛ." },
     ],
   }),
 });
 
 function CookiePolicyPage() {
+  const { t } = useI18n();
   return (
     <main className="mx-auto max-w-3xl px-5 pb-24 pt-32 sm:px-8">
       <p className="text-[10px] font-extralight uppercase tracking-[0.4em] text-neutral-500">
-        Νομικά
+        {t("ck.1")}
       </p>
       <h1 className="mt-3 text-2xl font-extralight tracking-wide text-neutral-100 sm:text-3xl">
-        Πολιτική Cookies
+        {t("ck.2")}
       </h1>
 
       <div className="mt-8 space-y-8 text-sm font-extralight leading-relaxed text-neutral-300">
         <section>
           <h2 className="text-xs font-normal uppercase tracking-[0.3em] text-neutral-100">
-            Τι είναι τα cookies
+            {t("ck.3")}
           </h2>
           <p className="mt-3">
-            Τα cookies είναι μικρά αρχεία κειμένου που αποθηκεύονται στη συσκευή σας όταν
-            επισκέπτεστε έναν ιστότοπο, ώστε να θυμάται τις προτιμήσεις σας και να λειτουργεί σωστά.
+            {t("ck.4")}
           </p>
         </section>
 
         <section>
           <h2 className="text-xs font-normal uppercase tracking-[0.3em] text-neutral-100">
-            Απολύτως απαραίτητα cookies
+            {t("ck.5")}
           </h2>
           <p className="mt-3">
-            Είναι απαραίτητα για τη λειτουργία της πλατφόρμας AURA και δεν μπορούν να
-            απενεργοποιηθούν — π.χ. cookies σύνδεσης/ταυτοποίησης χρήστη και το cookie που θυμάται
-            την επιλογή σας για αποδοχή ή απόρριψη cookies.
+            {t("ck.6")}
           </p>
         </section>
 
         <section>
           <h2 className="text-xs font-normal uppercase tracking-[0.3em] text-neutral-100">
-            Λειτουργικά cookies
+            {t("ck.7")}
           </h2>
           <p className="mt-3">
-            Χρησιμοποιούνται π.χ. για την απομνημόνευση της γλώσσας που έχετε επιλέξει μέσω του
-            εργαλείου μετάφρασης σελίδας.
+            {t("ck.8")}
           </p>
         </section>
 
         <section>
           <h2 className="text-xs font-normal uppercase tracking-[0.3em] text-neutral-100">
-            Cookies στατιστικών
+            {t("ck.9")}
           </h2>
           <p className="mt-3">
-            Εφόσον τα αποδεχτείτε, ενδέχεται να χρησιμοποιηθούν για την κατανόηση του τρόπου χρήσης
-            της πλατφόρμας. Με «Απόρριψη», αυτά δεν ενεργοποιούνται.
+            {t("ck.10")}
           </p>
         </section>
 
         <section>
           <h2 className="text-xs font-normal uppercase tracking-[0.3em] text-neutral-100">
-            Αλλαγή της επιλογής σας
+            {t("ck.11")}
           </h2>
           <p className="mt-3">
-            Διαγράφοντας τα cookies του browser για αυτόν τον ιστότοπο, η καρτέλα επιλογής θα
-            εμφανιστεί ξανά.
+            {t("ck.12")}
           </p>
         </section>
       </div>

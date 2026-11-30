@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Trash2, Volume2, VolumeX, X } from "lucide-react";
 import { markStoryViewed, deleteStory, type StoryGroup } from "@/lib/queries";
+import { useI18n } from "@/lib/i18n";
 
 const STORY_DURATION_MS = 5000;
 
@@ -18,6 +19,7 @@ export default function StoryViewer({
   onClose: () => void;
   onDeleted: () => void;
 }) {
+  const { t } = useI18n();
   const [groupIndex, setGroupIndex] = useState(startGroupIndex);
   const [storyIndex, setStoryIndex] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -180,7 +182,7 @@ export default function StoryViewer({
                 </div>
               )}
               <span className="text-sm font-semibold text-white drop-shadow">
-                {group.author.full_name ?? "Χρήστης"}
+                {group.author.full_name ?? t("sv.1")}
               </span>
             </div>
             <div className="flex items-center gap-1">
@@ -241,7 +243,7 @@ export default function StoryViewer({
 
           {/* tap zones */}
           <button
-            aria-label="Previous"
+            aria-label={t("sv2.1")}
             onClick={goPrevStory}
             onMouseDown={() => setPaused(true)}
             onMouseUp={() => setPaused(false)}
@@ -250,7 +252,7 @@ export default function StoryViewer({
             className="absolute inset-y-0 left-0 z-[5] w-1/3"
           />
           <button
-            aria-label="Next"
+            aria-label={t("sv2.2")}
             onClick={goNextStory}
             onMouseDown={() => setPaused(true)}
             onMouseUp={() => setPaused(false)}

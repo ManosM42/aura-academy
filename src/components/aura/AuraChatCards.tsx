@@ -6,6 +6,7 @@ import { getCourseForPlay, getStepVideoUrl } from "@/lib/courses";
 import { COURSE_CATEGORIES } from "@/lib/courses.types";
 import { formatPrice } from "@/lib/onlineSeminars";
 import { formatEuro } from "@/lib/plans";
+import { useI18n } from "@/lib/i18n";
 
 /** Ίδιο σχήμα με αυτό που γυρίζει το edge function. */
 export type AuraCard =
@@ -94,6 +95,7 @@ export default function AuraChatCards({ cards, onNavigate }: { cards: AuraCard[]
 /* ---------------- video ---------------- */
 
 function VideoCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "video" }>; onNavigate?: () => void }) {
+  const { t, tc } = useI18n();
   const [state, setState] = useState<{ status: "idle" | "loading" | "ready" | "error"; url?: string; msg?: string }>({
     status: "idle",
   });
@@ -104,12 +106,12 @@ function VideoCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "video" }>;
     try {
       // Ο έλεγχος πρόσβασης γίνεται ξανά από τις ίδιες συναρτήσεις που χρησιμοποιεί η σελίδα του βίντεο
       const { course, locked } = await getCourseForPlay(c.slug);
-      if (locked) throw new Error("Χρειάζεσαι ανώτερο πλάνο για αυτό το βίντεο.");
-      if (!course.video_path) throw new Error("Το βίντεο δεν έχει ανέβει ακόμη.");
+      if (locked) throw new Error(t("accl.1"));
+      if (!course.video_path) throw new Error(t("accl.2"));
       const url = await getStepVideoUrl(course.video_path, course.id);
       setState({ status: "ready", url });
     } catch (e) {
-      setState({ status: "error", msg: e instanceof Error ? e.message : "Δεν φορτώθηκε το βίντεο." });
+      setState({ status: "error", msg: e instanceof Error ? e.message : t("accl.3") });
     }
   }
 
@@ -133,7 +135,7 @@ function VideoCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "video" }>;
 
       {c.locked ? (
         <p className="mt-3 flex items-center gap-2 text-xs text-white/70">
-          <Lock className="size-3.5" /> Χρειάζεται πλάνο {c.requiredPlanName} ή ανώτερο.
+          <Lock className="size-3.5" /> {t("fx.needPlan", { plan: tc(c.requiredPlanName) })}
         </p>
       ) : state.status === "ready" && state.url ? (
         <video src={state.url} controls autoPlay playsInline className="mt-3 aspect-video w-full rounded-xl bg-black" />
@@ -141,10 +143,10 @@ function VideoCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "video" }>;
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" onClick={play} disabled={state.status === "loading" || !c.hasVideo} className={`${btn} disabled:opacity-40`}>
             {state.status === "loading" ? <Loader2 className="size-3.5 animate-spin" /> : <Play className="size-3.5" />}
-            {c.hasVideo ? "Παρακολούθηση εδώ" : "Σύντομα"}
+            {c.hasVideo ? t("accl.4") : t("accl.5")}
           </button>
           <Link to="/courses/$slug" params={{ slug: c.slug }} onClick={onNavigate} className={ghost}>
-            Άνοιγμα σελίδας
+            {t("acc.1")}
           </Link>
         </div>
       )}
@@ -156,12 +158,13 @@ function VideoCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "video" }>;
 /* ---------------- pricing ---------------- */
 
 function PricingCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "pricing" }>; onNavigate?: () => void }) {
+  const { t, tc } = useI18n();
   const title =
     c.reason === "no_plan"
-      ? "Χρειάζεσαι ενεργό πλάνο"
+      ? t("accl.6")
       : c.reason === "upgrade"
-        ? `Αναβάθμιση σε ${c.requiredPlanName ?? "ανώτερο πλάνο"}`
-        : "Πλάνα AURA";
+        ? t("acc.up", { plan: c.requiredPlanName ? tc(c.requiredPlanName) : t("acc.higher") })
+        : t("accl.7");
   return (
     <div className={shell}>
       <p className="flex items-center gap-2 text-sm font-semibold">
@@ -174,12 +177,12 @@ function PricingCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "pricing"
               <span className="font-semibold">{p.name}</span>
               {p.badge ? <span className="ml-2 text-[10px] text-white/50">{p.badge}</span> : null}
             </span>
-            <span className="shrink-0 text-white/80">{formatEuro(p.priceCents)}/μήνα</span>
+            <span className="shrink-0 text-white/80">{formatEuro(p.priceCents)}{t("fx.perMonth")}</span>
           </li>
         ))}
       </ul>
       <Link to="/pricing" onClick={onNavigate} className={`${btn} mt-4`}>
-        Δες τα πλάνα <ArrowRight className="size-3.5" />
+        {t("acc.2")} <ArrowRight className="size-3.5" />
       </Link>
     </div>
   );
@@ -188,6 +191,7 @@ function PricingCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "pricing"
 /* ---------------- online seminar ---------------- */
 
 function OnlineSeminarCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "online_seminar" }>; onNavigate?: () => void }) {
+  const { t, locale } = useI18n();
   const d = new Date(c.startsAt);
   return (
     <div className={shell}>
@@ -195,16 +199,16 @@ function OnlineSeminarCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "on
       <ul className="mt-2 space-y-1 text-xs text-white/65">
         <li className="flex items-center gap-2">
           <CalendarDays className="size-3.5" />
-          {d.toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" })}
+          {d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}
         </li>
         <li className="flex items-center gap-2">
           <Clock className="size-3.5" />
-          {d.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })} · {c.durationMinutes} λεπτά
+          {d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })} · {c.durationMinutes} {t("os.minutes")}
         </li>
         {c.spotsLeft !== null ? (
           <li className="flex items-center gap-2">
             <Users className="size-3.5" />
-            {c.soldOut ? "Εξαντλήθηκε" : `${c.spotsLeft} θέσεις`}
+            {c.soldOut ? t("accl.8") : t("acc.spots", { n: c.spotsLeft })}
           </li>
         ) : null}
       </ul>
@@ -214,7 +218,7 @@ function OnlineSeminarCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "on
             <>
               <span className="mr-2 text-xs text-white/40 line-through">{formatPrice(c.priceCents, c.currency)}</span>
               <span className="font-semibold">{formatPrice(c.finalPriceCents, c.currency)}</span>
-              <span className="ml-2 text-[10px] text-white/50">-{c.discountPercent}% μέλους</span>
+              <span className="ml-2 text-[10px] text-white/50">{t("fx.memberOff", { pct: c.discountPercent })}</span>
             </>
           ) : (
             <span className="font-semibold">{formatPrice(c.priceCents, c.currency)}</span>
@@ -222,7 +226,7 @@ function OnlineSeminarCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "on
         </span>
         {c.soldOut ? null : (
           <Link to="/online-seminars" search={{ book: c.id }} onClick={onNavigate} className={btn}>
-            Κλείσε θέση <ArrowRight className="size-3.5" />
+            {t("acc.3")} <ArrowRight className="size-3.5" />
           </Link>
         )}
       </div>
@@ -233,28 +237,29 @@ function OnlineSeminarCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "on
 /* ---------------- on-site seminar ---------------- */
 
 function OnsiteCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "seminar_onsite" }>; onNavigate?: () => void }) {
+  const { t, locale } = useI18n();
   return (
     <div className={shell}>
-      <p className="text-sm font-semibold">Σεμινάρια επί τόπου</p>
-      <p className="mt-1 text-xs text-white/60">Ομαδικό (2 έως 8 άτομα) ή ιδιωτικό. Ώρες 10:00, 14:00, 18:00.</p>
+      <p className="text-sm font-semibold">{t("acc.4")}</p>
+      <p className="mt-1 text-xs text-white/60">{t("acc.5")}</p>
       {c.nextDates.length ? (
         <ul className="mt-3 space-y-1.5 text-xs">
           {c.nextDates.map((n) => (
             <li key={n.date} className="flex items-baseline justify-between gap-3">
               <span className="text-white/80">
-                {new Date(`${n.date}T12:00:00`).toLocaleDateString("el-GR", { weekday: "short", day: "numeric", month: "short" })}
+                {new Date(`${n.date}T12:00:00`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" })}
               </span>
               <span className="text-right text-white/50">
-                {n.groupSlots.length ? `ομαδικό ${n.groupSlots.join(" ")}` : ""}
+                {n.groupSlots.length ? t("acc.group", { slots: n.groupSlots.join(" ") }) : ""}
                 {n.groupSlots.length && n.privateSlots.length ? " · " : ""}
-                {n.privateSlots.length ? `ιδιωτικό ${n.privateSlots.join(" ")}` : ""}
+                {n.privateSlots.length ? t("acc.private", { slots: n.privateSlots.join(" ") }) : ""}
               </span>
             </li>
           ))}
         </ul>
       ) : null}
       <Link to="/seminars" onClick={onNavigate} className={`${btn} mt-4`}>
-        Κράτηση σεμιναρίου <ArrowRight className="size-3.5" />
+        {t("acc.6")} <ArrowRight className="size-3.5" />
       </Link>
     </div>
   );
@@ -263,26 +268,28 @@ function OnsiteCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "seminar_o
 /* ---------------- links / login ---------------- */
 
 function LinkCard({ c, onNavigate }: { c: Extract<AuraCard, { type: "link" }>; onNavigate?: () => void }) {
+  const { t } = useI18n();
   return (
     <div className={shell}>
       <p className="text-sm font-semibold">{c.label}</p>
       <p className="mt-1 text-xs text-white/60">{c.description}</p>
       <Link to={c.to} onClick={onNavigate} className={`${btn} mt-3`}>
-        Άνοιγμα <ArrowRight className="size-3.5" />
+        {t("acc.7")} <ArrowRight className="size-3.5" />
       </Link>
     </div>
   );
 }
 
 function LoginCard({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useI18n();
   return (
     <div className={shell}>
       <p className="flex items-center gap-2 text-sm font-semibold">
-        <LogIn className="size-4 text-white/70" /> Σύνδεση
+        <LogIn className="size-4 text-white/70" /> {t("acc.8")}
       </p>
-      <p className="mt-1 text-xs text-white/60">Συνδέσου για να δεις τα βίντεο του πλάνου σου.</p>
+      <p className="mt-1 text-xs text-white/60">{t("acc.9")}</p>
       <Link to="/login" onClick={onNavigate} className={`${btn} mt-3`}>
-        Σύνδεση <ArrowRight className="size-3.5" />
+        {t("acc.10")} <ArrowRight className="size-3.5" />
       </Link>
     </div>
   );

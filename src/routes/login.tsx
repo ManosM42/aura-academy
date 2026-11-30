@@ -18,6 +18,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 import { consumeCheckoutIntent, peekCheckoutIntent } from "@/lib/checkout-intent";
 import { isPlanId, type PlanId } from "@/lib/plans";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 /* ------------------------------------------------------------------ */
 /* Route                                                               */
@@ -173,13 +174,13 @@ function useUsernameCheck(value: string, enabled: boolean): UsernameStatus {
   return status;
 }
 
-const usernameHint: Record<UsernameStatus, { text: string; tone: string }> = {
-  idle: { text: "3–20 characters: letters, numbers, underscore.", tone: "text-aura-text-muted" },
-  invalid: { text: "Use 3–20 lowercase letters, numbers or underscores.", tone: "text-red-400/90" },
-  checking: { text: "Checking availability…", tone: "text-aura-text-muted" },
-  available: { text: "Username is available ✓", tone: "text-emerald-300/90" },
-  taken: { text: "That username is already taken.", tone: "text-red-400/90" },
-  error: { text: "Couldn't verify availability. You can still try.", tone: "text-amber-300/90" },
+const usernameHint: Record<UsernameStatus, { text: TranslationKey; tone: string }> = {
+  idle: { text: "lgh.1", tone: "text-aura-text-muted" },
+  invalid: { text: "lgh.2", tone: "text-red-400/90" },
+  checking: { text: "lgh.3", tone: "text-aura-text-muted" },
+  available: { text: "lgh.4", tone: "text-emerald-300/90" },
+  taken: { text: "lgh.5", tone: "text-red-400/90" },
+  error: { text: "lgh.6", tone: "text-amber-300/90" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -240,11 +241,12 @@ function Message({ kind, children }: { kind: "error" | "notice"; children: React
 }
 
 function EyeButton({ shown, onClick }: { shown: boolean; onClick: () => void }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={shown ? "Hide password" : "Show password"}
+      aria-label={shown ? t("lgm.2") : t("lgm.3")}
       className="rounded-md p-2 text-aura-text-muted transition-colors hover:text-white"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -266,7 +268,8 @@ function EyeButton({ shown, onClick }: { shown: boolean; onClick: () => void }) 
 }
 
 function StrengthBar({ value }: { value: number }) {
-  const labels = ["Too weak", "Weak", "Okay", "Strong", "Excellent"];
+  const { t } = useI18n();
+  const labels = [t("lgm.4"), t("lgm.5"), t("lgm.6"), t("lgm.7"), t("lgm.8")];
   return (
     <div className="mt-1" aria-live="polite">
       <div className="flex gap-1.5">
@@ -309,6 +312,7 @@ const AppleIcon = () => (
 /* ------------------------------------------------------------------ */
 
 function LoginPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { plan: searchPlan, mode: searchMode } = Route.useSearch();
   const { user, loading } = useAuth();
@@ -417,7 +421,7 @@ function LoginPage() {
 
   function guardCaptcha(): boolean {
     if (captchaRequired && !captchaToken) {
-      setError("Please complete the security check first.");
+      setError(t("lgm.9"));
       return false;
     }
     return true;
@@ -425,7 +429,7 @@ function LoginPage() {
 
   function guardTerms(): boolean {
     if (!agreed) {
-      setError("You must agree to the Terms of Service & Privacy Policy to proceed.");
+      setError(t("lgm.10"));
       return false;
     }
     return true;
@@ -450,7 +454,7 @@ function LoginPage() {
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !password) {
-      setError("Enter your email and password.");
+      setError(t("lgm.11"));
       return;
     }
 
@@ -464,7 +468,7 @@ function LoginPage() {
       if (err) {
         if (/confirm/i.test(err.message)) {
           setNeedsResend(true);
-          setError("Your email isn't verified yet. Check your inbox or resend the link.");
+          setError(t("lgm.12"));
         } else {
           setError(err.message);
         }
@@ -472,7 +476,7 @@ function LoginPage() {
       }
       if (data.user) await continueAfterAuth(data.user.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : t("lgm.13"));
     } finally {
       burnCaptcha();
       setSubmitting(false);
@@ -489,19 +493,19 @@ function LoginPage() {
     const cleanName = fullName.trim();
 
     if (!USERNAME_RE.test(username)) {
-      setError("Choose a valid username (3–20 lowercase letters, numbers or underscores).");
+      setError(t("lgm.14"));
       return;
     }
     if (usernameStatus === "taken") {
-      setError("That username is already taken.");
+      setError(t("lgm.1"));
       return;
     }
     if (!cleanEmail) {
-      setError("Enter your email.");
+      setError(t("lgm.15"));
       return;
     }
     if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError(t("lgm.16"));
       return;
     }
 
@@ -522,7 +526,7 @@ function LoginPage() {
       }
       // With email confirmation on, an already-registered email returns a user with no identities.
       if (data.user && data.user.identities && data.user.identities.length === 0) {
-        setError("An account with this email already exists. Try signing in instead.");
+        setError(t("lgm.17"));
         return;
       }
       if (data.session && data.user) {
@@ -532,7 +536,7 @@ function LoginPage() {
         changeMode("sent");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : t("lgm.13"));
     } finally {
       burnCaptcha();
       setSubmitting(false);
@@ -545,7 +549,7 @@ function LoginPage() {
     if (!guardCaptcha()) return;
     const cleanEmail = email.trim();
     if (!cleanEmail) {
-      setError("Enter your email.");
+      setError(t("lgm.15"));
       return;
     }
     setSubmitting(true);
@@ -561,7 +565,7 @@ function LoginPage() {
       setSent({ kind: "reset", email: cleanEmail });
       changeMode("sent");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : t("lgm.13"));
     } finally {
       burnCaptcha();
       setSubmitting(false);
@@ -572,7 +576,7 @@ function LoginPage() {
     e.preventDefault();
     setError(null);
     if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError(t("lgm.16"));
       return;
     }
     setSubmitting(true);
@@ -584,7 +588,7 @@ function LoginPage() {
       }
       setRecovery(false); // effect takes over and routes the user onward
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : t("lgm.13"));
     } finally {
       setSubmitting(false);
     }
@@ -594,15 +598,15 @@ function LoginPage() {
     e.preventDefault();
     setError(null);
     if (!user) {
-      setError("Your session expired. Please sign in again.");
+      setError(t("lgm.18"));
       return;
     }
     if (!USERNAME_RE.test(username)) {
-      setError("Choose a valid username (3–20 lowercase letters, numbers or underscores).");
+      setError(t("lgm.14"));
       return;
     }
     if (usernameStatus === "taken") {
-      setError("That username is already taken.");
+      setError(t("lgm.1"));
       return;
     }
     setSubmitting(true);
@@ -611,13 +615,13 @@ function LoginPage() {
         .from("profiles")
         .upsert({ id: user.id, username, updated_at: new Date().toISOString() }, { onConflict: "id" });
       if (err) {
-        setError(err.code === "23505" ? "That username is already taken." : err.message);
+        setError(err.code === "23505" ? t("lgm.1") : err.message);
         return;
       }
       void supabase.auth.updateUser({ data: { username } }); // best-effort metadata sync
       goAfterAuth();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : t("lgm.13"));
     } finally {
       setSubmitting(false);
     }
@@ -641,7 +645,7 @@ function LoginPage() {
   async function handleResend() {
     const target = sent?.email ?? email.trim();
     if (!target) {
-      setError("Enter your email first.");
+      setError(t("lgm.19"));
       return;
     }
     if (!guardCaptcha() && mode !== "sent") return;
@@ -654,7 +658,7 @@ function LoginPage() {
         options: { emailRedirectTo: redirectBase(), captchaToken: captchaToken ?? undefined },
       });
       if (err) setError(err.message);
-      else setNotice("Verification email sent again.");
+      else setNotice(t("lgm.20"));
     } finally {
       burnCaptcha();
       setSubmitting(false);
@@ -685,11 +689,11 @@ function LoginPage() {
       >
         I agree to the{" "}
         <Link to="/terms" className="text-white underline underline-offset-4 transition-colors hover:text-neutral-300">
-          Terms of Service
+          {t("lg.1")}
         </Link>{" "}
         and{" "}
         <Link to="/terms" className="text-white underline underline-offset-4 transition-colors hover:text-neutral-300">
-          Privacy Policy
+          {t("lg.2")}
         </Link>
         .
       </label>
@@ -722,7 +726,7 @@ function LoginPage() {
   const divider = (
     <motion.div variants={item} className="flex items-center gap-4">
       <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/15" aria-hidden />
-      <span className="font-aura text-[0.65rem] uppercase tracking-[0.28em] text-aura-text-muted">or</span>
+      <span className="font-aura text-[0.65rem] uppercase tracking-[0.28em] text-aura-text-muted">{t("lg.3")}</span>
       <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/15" aria-hidden />
     </motion.div>
   );
@@ -738,7 +742,7 @@ function LoginPage() {
           disabled={busy}
           className="font-aura text-left text-sm text-white underline underline-offset-4 hover:text-neutral-300 disabled:opacity-60"
         >
-          Resend verification email
+          {t("lg.4")}
         </button>
       )}
     </>
@@ -749,15 +753,15 @@ function LoginPage() {
   /* ---------- titles ---------- */
 
   const titles: Record<Mode, { title: string; sub: string }> = {
-    signin: { title: "Enter the Academy", sub: "Sign in to continue mastering the craft." },
-    signup: { title: "Create Your Account", sub: "Begin your path. Learn. Practice. Prove." },
-    forgot: { title: "Reset Password", sub: "We'll email you a secure link." },
-    update: { title: "New Password", sub: "Choose a strong password to secure your account." },
-    username: { title: "Claim Your Name", sub: "Pick a username to finish setting up your profile." },
+    signin: { title: t("lgm.21"), sub: t("lgm.22") },
+    signup: { title: t("lgm.23"), sub: t("lgm.24") },
+    forgot: { title: t("lgm.25"), sub: t("lgm.26") },
+    update: { title: t("lgm.27"), sub: t("lgm.28") },
+    username: { title: t("lgm.29"), sub: t("lgm.30") },
     sent:
       sent?.kind === "reset"
-        ? { title: "Link Sent", sub: `If ${sent.email} has an account, a reset link is on its way.` }
-        : { title: "Check Your Inbox", sub: `We sent a verification link to ${sent?.email ?? "your email"}.` },
+        ? { title: t("lgm.31"), sub: t("lgt.reset", { email: sent.email }) }
+        : { title: t("lgm.32"), sub: t("lgt.confirm", { email: sent?.email ?? t("lgt.yourEmail") }) },
   };
 
   const redirecting = !loading && !!user && mode !== "username" && mode !== "update" && !recovery;
@@ -769,7 +773,7 @@ function LoginPage() {
       return (
         <div className="flex flex-col items-center gap-4 py-10">
           <span className="lg-spinner" aria-hidden />
-          <p className="font-aura text-sm text-aura-text-secondary">Preparing your account…</p>
+          <p className="font-aura text-sm text-aura-text-secondary">{t("lg.5")}</p>
         </div>
       );
     }
@@ -781,7 +785,7 @@ function LoginPage() {
           {divider}
           <Field
             id="login-email"
-            label="Email"
+            label={t("lg.6")}
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
@@ -791,7 +795,7 @@ function LoginPage() {
           />
           <Field
             id="login-password"
-            label="Password"
+            label={t("lg.8")}
             type={showPw ? "text" : "password"}
             autoComplete="current-password"
             placeholder="••••••••"
@@ -806,14 +810,14 @@ function LoginPage() {
               onClick={() => changeMode("forgot")}
               className="font-aura text-xs text-aura-text-secondary underline-offset-4 transition-colors hover:text-white hover:underline"
             >
-              Forgot password?
+              {t("lg.9")}
             </button>
           </motion.div>
           {termsBox}
           {messages}
           <motion.div variants={item}>
             <ChromeButton type="submit" disabled={submitDisabled || !agreed} className="w-full disabled:opacity-50">
-              {submitting ? "Please wait…" : "SIGN IN"}
+              {submitting ? t("lgm.33") : t("lgm.34")}
             </ChromeButton>
           </motion.div>
         </motion.form>
@@ -828,17 +832,17 @@ function LoginPage() {
           {divider}
           <Field
             id="signup-name"
-            label="Full name (optional)"
+            label={t("lg.10")}
             type="text"
             autoComplete="name"
-            placeholder="Ada Lovelace"
+            placeholder={t("lg.11")}
             value={fullName}
             onChange={(e) => setFullName(e.target.value.slice(0, 60))}
             disabled={busy}
           />
           <Field
             id="signup-username"
-            label="Username"
+            label={t("lg.12")}
             type="text"
             autoComplete="username"
             autoCapitalize="none"
@@ -847,12 +851,12 @@ function LoginPage() {
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20))}
             disabled={busy}
-            hint={hint.text}
+            hint={t(hint.text)}
             hintTone={hint.tone}
           />
           <Field
             id="signup-email"
-            label="Email"
+            label={t("lg.14")}
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
@@ -863,10 +867,10 @@ function LoginPage() {
           <div>
             <Field
               id="signup-password"
-              label="Password"
+              label={t("lg.16")}
               type={showPw ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="At least 8 characters"
+              placeholder={t("lg.17")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={busy}
@@ -878,7 +882,7 @@ function LoginPage() {
           {messages}
           <motion.div variants={item}>
             <ChromeButton type="submit" disabled={submitDisabled || !agreed} className="w-full disabled:opacity-50">
-              {submitting ? "Please wait…" : "CREATE ACCOUNT"}
+              {submitting ? t("lgm.33") : t("lgm.35")}
             </ChromeButton>
           </motion.div>
         </motion.form>
@@ -890,7 +894,7 @@ function LoginPage() {
         <motion.form variants={container} initial="hidden" animate="show" onSubmit={handleForgot} noValidate className="flex flex-col gap-4">
           <Field
             id="forgot-email"
-            label="Email"
+            label={t("lg.18")}
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
@@ -901,7 +905,7 @@ function LoginPage() {
           {messages}
           <motion.div variants={item}>
             <ChromeButton type="submit" disabled={submitDisabled} className="w-full disabled:opacity-50">
-              {submitting ? "Please wait…" : "SEND RESET LINK"}
+              {submitting ? t("lgm.33") : t("lgm.36")}
             </ChromeButton>
           </motion.div>
         </motion.form>
@@ -914,10 +918,10 @@ function LoginPage() {
           <div>
             <Field
               id="new-password"
-              label="New password"
+              label={t("lg.20")}
               type={showPw ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="At least 8 characters"
+              placeholder={t("lg.21")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={busy}
@@ -928,7 +932,7 @@ function LoginPage() {
           {messages}
           <motion.div variants={item}>
             <ChromeButton type="submit" disabled={busy} className="w-full disabled:opacity-50">
-              {submitting ? "Please wait…" : "UPDATE PASSWORD"}
+              {submitting ? t("lgm.33") : t("lgm.37")}
             </ChromeButton>
           </motion.div>
         </motion.form>
@@ -941,7 +945,7 @@ function LoginPage() {
         <motion.form variants={container} initial="hidden" animate="show" onSubmit={handleSaveUsername} noValidate className="flex flex-col gap-4">
           <Field
             id="claim-username"
-            label="Username"
+            label={t("lg.22")}
             type="text"
             autoCapitalize="none"
             spellCheck={false}
@@ -949,7 +953,7 @@ function LoginPage() {
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20))}
             disabled={busy}
-            hint={hint.text}
+            hint={t(hint.text)}
             hintTone={hint.tone}
           />
           {messages}
@@ -973,15 +977,15 @@ function LoginPage() {
         </motion.div>
         <motion.p variants={item} className="font-aura text-sm leading-relaxed text-aura-text-secondary">
           {sent?.kind === "reset"
-            ? "Open the link in the email to choose a new password."
-            : "Click the link in the email to verify your account. You'll land right back here."}
+            ? t("lgm.38")
+            : t("lgm.39")}
         </motion.p>
         {messages}
         {sent?.kind === "confirm" && (
           <motion.div variants={item} className="flex w-full flex-col gap-3">
-            {captchaRequired && <p className="font-aura text-xs text-aura-text-muted">Complete the check below to resend.</p>}
+            {captchaRequired && <p className="font-aura text-xs text-aura-text-muted">{t("lg.24")}</p>}
             <button type="button" onClick={handleResend} disabled={busy || (captchaRequired && !captchaToken)} className="lg-social font-aura w-full justify-center disabled:opacity-50">
-              {submitting ? "Sending…" : "Resend email"}
+              {submitting ? t("lgm.41") : t("lgm.40")}
             </button>
           </motion.div>
         )}
@@ -1021,12 +1025,12 @@ function LoginPage() {
             <div className="lg-spot" aria-hidden />
 
             <div className="relative flex flex-col items-center text-center">
-              <Link to="/" aria-label="AURA home">
+              <Link to="/" aria-label={t("lg.25")}>
                 <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}>
                   <AuraMark />
                 </motion.div>
               </Link>
-              <span className="chrome-text font-aura mt-6 text-xs font-semibold uppercase tracking-[0.5em]">Aura</span>
+              <span className="chrome-text font-aura mt-6 text-xs font-semibold uppercase tracking-[0.5em]">{t("lg.26")}</span>
 
               <AnimatePresence mode="wait">
                 <motion.div
@@ -1070,7 +1074,7 @@ function LoginPage() {
                     <>
                       New to AURA?{" "}
                       <button type="button" disabled={busy} onClick={() => changeMode("signup")} className="lg-link">
-                        Create an account
+                        {t("lg.27")}
                       </button>
                     </>
                   )}
@@ -1078,7 +1082,7 @@ function LoginPage() {
                     <>
                       Already have an account?{" "}
                       <button type="button" disabled={busy} onClick={() => changeMode("signin")} className="lg-link">
-                        Sign in
+                        {t("lg.28")}
                       </button>
                     </>
                   )}
@@ -1092,7 +1096,7 @@ function LoginPage() {
                       }}
                       className="lg-link"
                     >
-                      ← Back to sign in
+                      {t("lg.29")}
                     </button>
                   )}
                   {mode === "username" && (
@@ -1106,7 +1110,7 @@ function LoginPage() {
                       }}
                       className="lg-link"
                     >
-                      Use a different account
+                      {t("lg.30")}
                     </button>
                   )}
                 </p>

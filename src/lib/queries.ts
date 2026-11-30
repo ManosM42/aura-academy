@@ -9,7 +9,7 @@ import type {
 
 export async function getCurrentUserId(): Promise<string> {
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) throw new Error("Δεν υπάρχει ενεργή συνεδρία.");
+  if (error || !data.user) throw new Error(tNow("lm9.1"));
   return data.user.id;
 }
 
@@ -480,10 +480,10 @@ export async function uploadAvatar(file: File): Promise<string> {
   const uid = await getCurrentUserId();
 
   if (!file.type.startsWith("image/")) {
-    throw new Error("Επίτρεψε μόνο εικόνες για το avatar.");
+    throw new Error(tNow("lm9.2"));
   }
   if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Η εικόνα ξεπερνά τα 5MB.");
+    throw new Error(tNow("lm9.3"));
   }
 
   const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -748,12 +748,12 @@ export async function createStory(
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
   if (!isImage && !isVideo) {
-    throw new Error("Επίτρεψε μόνο εικόνες ή βίντεο για το story.");
+    throw new Error(tNow("lm9.4"));
   }
   const maxBytes = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
   if (file.size > maxBytes) {
     throw new Error(
-      isVideo ? "Το βίντεο ξεπερνά τα 50MB." : "Η εικόνα ξεπερνά τα 10MB.",
+      isVideo ? tNow("lm9.5") : tNow("lm9.6"),
     );
   }
 
@@ -769,7 +769,7 @@ export async function createStory(
   let audioUrl: string | null = null;
   if (audio) {
     if (audio.file.size > 10 * 1024 * 1024) {
-      throw new Error("Το αρχείο ήχου ξεπερνά τα 10MB.");
+      throw new Error(tNow("lm9.7"));
     }
     const audioExt = audio.file.name.split(".").pop()?.toLowerCase() || "mp3";
     const audioPath = `${uid}/audio-${Date.now()}.${audioExt}`;
@@ -808,6 +808,7 @@ export async function deleteStory(storyId: string): Promise<void> {
 // HAIRCUT REVIEW (2nd points path)
 // ============================================================
 import type { HaircutReview } from "@/lib/database.types";
+import { tNow } from "@/lib/i18n";
 
 export async function uploadHaircutMedia(
   haircutReviewId: string,

@@ -23,6 +23,7 @@ import PopupShell from "@/components/aura/promo/PopupShell";
 import { useMyPerk } from "@/lib/perks";
 import { getPlan } from "@/lib/plans";
 import { usePlans } from "@/lib/usePlans";
+import { useI18n } from "@/lib/i18n";
 
 const silverText = {
   backgroundImage: CHROME_FILL,
@@ -34,6 +35,7 @@ const silverText = {
 type Dialog = "code" | "upgrade" | "error" | null;
 
 export default function ForzaBravaPerk({ userId }: { userId: string | undefined }) {
+  const { t, tc } = useI18n();
   const reduce = useReducedMotion();
   const perk = useMyPerk("forza_brava", userId);
   usePlans(); // live plan names / prices for the pop-ups
@@ -107,7 +109,7 @@ export default function ForzaBravaPerk({ userId }: { userId: string | undefined 
 
             <span className="relative min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/45">
-                Member perk
+                {t("fb.1")}
                 <span
                   className={`rounded-full border px-2 py-px text-[9px] font-bold tracking-[0.2em] ${
                     perk.eligible
@@ -115,12 +117,12 @@ export default function ForzaBravaPerk({ userId }: { userId: string | undefined 
                       : "border-white/15 text-white/45"
                   }`}
                 >
-                  {perk.loading ? "…" : perk.eligible ? "Unlocked" : "PRO · ELITE"}
+                  {perk.loading ? "…" : perk.eligible ? t("fb.unlocked") : "PRO · ELITE"}
                 </span>
               </span>
               <span className="mt-1.5 block text-[15px] font-extrabold uppercase leading-snug tracking-wide sm:text-lg">
                 <ChromeText>
-                  Get your Forza Brava {percent}% discount
+                  {t("fb.get", { percent })}
                 </ChromeText>
               </span>
             </span>
@@ -144,7 +146,7 @@ export default function ForzaBravaPerk({ userId }: { userId: string | undefined 
         onClose={() => setDialog(null)}
         code={perk.code}
         percent={percent}
-        planName={getPlan(perk.plan)?.name ?? "AURA MEMBER"}
+        planName={tc(getPlan(perk.plan)?.name ?? "ΛURΛ MEMBER")}
         isElite={perk.plan === "high"}
       />
       <UpgradeDialog open={dialog === "upgrade"} onClose={() => setDialog(null)} percent={percent} />
@@ -207,6 +209,7 @@ function CodeDialog({
   planName: string;
   isElite: boolean;
 }) {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const [burst, setBurst] = useState(0);
@@ -264,7 +267,7 @@ function CodeDialog({
         </div>
 
         <p className="relative mt-5 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.4em] text-white/50">
-          <TierIcon className="size-3.5" /> {planName} perk
+          <TierIcon className="size-3.5" /> {t("fb.perk", { plan: planName })}
         </p>
         <h2 id="fb-code-title" className="relative mt-3 text-[11px] font-extrabold uppercase tracking-[0.5em] text-white/70">
           Forza Brava
@@ -274,10 +277,10 @@ function CodeDialog({
           style={silverText}
         >
           {percent}%
-          <span className="ml-2 align-top text-xl font-extrabold tracking-[0.3em]">OFF</span>
+          <span className="ml-2 align-top text-xl font-extrabold tracking-[0.3em]">{t("fb.3")}</span>
         </p>
         <p id="fb-code-desc" className="relative mx-auto mt-4 max-w-xs text-sm leading-relaxed text-zinc-400">
-          Your member code. Tap it to copy, then use it on your next FORZA BRAVA order.
+          {t("fb.4")}
         </p>
 
         {/* the code */}
@@ -308,7 +311,7 @@ function CodeDialog({
               type="button"
               onClick={copy}
               disabled={!code}
-              aria-label={code ? `Copy code ${code}` : "Code unavailable"}
+              aria-label={code ? t("fb.copyCode", { code }) : t("fb.unavail")}
               className="group relative flex w-full items-center justify-between gap-3 rounded-[14.5px] bg-[#0b0b0e] px-5 py-4 outline-none transition-colors hover:bg-[#101014] focus-visible:ring-2 focus-visible:ring-white/70"
             >
               <span
@@ -330,15 +333,15 @@ function CodeDialog({
           </div>
 
           <p role="status" aria-live="polite" className="mt-3 h-5 text-xs font-semibold tracking-wide">
-            {status === "copied" && <span style={silverText}>Copied to clipboard</span>}
-            {status === "failed" && <span className="text-white/60">Couldn’t copy automatically. Select the code and copy it.</span>}
-            {status === "idle" && <span className="text-white/35">Tap the code to copy</span>}
+            {status === "copied" && <span style={silverText}>{t("fb.5")}</span>}
+            {status === "failed" && <span className="text-white/60">{t("fb.6")}</span>}
+            {status === "idle" && <span className="text-white/35">{t("fb.7")}</span>}
           </p>
         </div>
 
         <div className="relative mt-5">
           <ChromeCTA type="button" onClick={onClose} className="w-full">
-            Done
+            {t("fb.8")}
           </ChromeCTA>
         </div>
       </div>
@@ -351,6 +354,7 @@ function CodeDialog({
 /* ------------------------------------------------------------------ */
 
 function UpgradeDialog({ open, onClose, percent }: { open: boolean; onClose: () => void; percent: number }) {
+  const { t, tc } = useI18n();
   const reduce = useReducedMotion();
   const pro = getPlan("mid");
   const elite = getPlan("high");
@@ -396,12 +400,12 @@ function UpgradeDialog({ open, onClose, percent }: { open: boolean; onClose: () 
           </span>
         </div>
 
-        <p className="relative mt-5 text-[10px] font-semibold uppercase tracking-[0.4em] text-white/50">Members only</p>
+        <p className="relative mt-5 text-[10px] font-semibold uppercase tracking-[0.4em] text-white/50">{t("fb.9")}</p>
         <h2 id="fb-up-title" className="relative mt-3 text-[1.65rem] font-extrabold uppercase leading-tight tracking-tight sm:text-3xl">
-          <ChromeText>Upgrade to PRO or ELITE</ChromeText>
+          <ChromeText>{t("fb.10")}</ChromeText>
         </h2>
         <p id="fb-up-desc" className="relative mx-auto mt-3 max-w-xs text-sm leading-relaxed text-zinc-400">
-          Upgrade to PRO or ELITE to unlock your <span className="font-semibold text-white/85">FORZA BRAVA {percent}% discount</span> code.
+          {t("fb.11")} <span className="font-semibold text-white/85">{t("fb.discount", { percent })}</span> {t("fb.12")}
         </p>
 
         <ul className="relative mt-6 space-y-2.5 text-left">
@@ -426,18 +430,18 @@ function UpgradeDialog({ open, onClose, percent }: { open: boolean; onClose: () 
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 text-sm font-bold text-white">
-                    {plan.name}
+                    {tc(plan.name)}
                     {featured && (
                       <span className="rounded-full border border-white/40 px-2 py-px text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/80">
-                        Everything
+                        {t("fb.13")}
                       </span>
                     )}
                   </span>
-                  <span className="mt-0.5 block text-xs text-zinc-400">{percent}% off FORZA BRAVA products</span>
+                  <span className="mt-0.5 block text-xs text-zinc-400">{t("fb.offProducts", { percent })}</span>
                 </span>
                 <span className="text-sm font-bold text-white/80">
                   {plan.priceLabel}
-                  <span className="text-[10px] font-medium text-white/40"> /mo</span>
+                  <span className="text-[10px] font-medium text-white/40"> {t("fb.14")}</span>
                 </span>
               </motion.li>
             ) : null,
@@ -446,10 +450,10 @@ function UpgradeDialog({ open, onClose, percent }: { open: boolean; onClose: () 
 
         <div className="relative mt-6 flex flex-col gap-3">
           <ChromeCTALink to="/pricing" className="w-full">
-            Upgrade now
+            {t("fb.15")}
           </ChromeCTALink>
           <ChromeCTA type="button" solid={false} onClick={onClose}>
-            Not now
+            {t("fb.16")}
           </ChromeCTA>
         </div>
       </div>
@@ -463,22 +467,23 @@ function UpgradeDialog({ open, onClose, percent }: { open: boolean; onClose: () 
 /* ------------------------------------------------------------------ */
 
 function ErrorDialog({ open, onClose, onRetry }: { open: boolean; onClose: () => void; onRetry: () => void }) {
+  const { t } = useI18n();
   return (
     <PopupShell open={open} onClose={onClose} titleId="fb-err-title" descId="fb-err-desc" className="max-w-sm">
       <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-[#060608] px-6 pb-6 pt-9 text-center shadow-[0_0_80px_rgba(210,218,230,0.12),0_30px_80px_rgba(0,0,0,0.85)]">
         <div aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
         <h2 id="fb-err-title" className="text-xl font-extrabold tracking-tight">
-          <ChromeText>We couldn’t load your code</ChromeText>
+          <ChromeText>{t("fb.17")}</ChromeText>
         </h2>
         <p id="fb-err-desc" className="mt-3 text-sm leading-relaxed text-zinc-400">
-          This is a connection problem, not a problem with your plan. Please try again in a moment.
+          {t("fb.18")}
         </p>
         <div className="mt-6 flex flex-col gap-3">
           <ChromeCTA type="button" onClick={onRetry}>
-            <RefreshCw className="size-4" /> Try again
+            <RefreshCw className="size-4" /> {t("fb.19")}
           </ChromeCTA>
           <ChromeCTA type="button" solid={false} onClick={onClose}>
-            Close
+            {t("fb.20")}
           </ChromeCTA>
         </div>
       </div>

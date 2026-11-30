@@ -30,6 +30,7 @@ import {
   startOnlineCheckout,
   type PublicOnlineSeminar,
 } from "@/lib/onlineSeminars";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/online-seminars")({ component: OnlineSeminarsRoute });
 
@@ -39,6 +40,7 @@ const shimmerBtn =
   "group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-b from-zinc-100 via-zinc-300 to-zinc-400 px-7 py-3.5 text-sm font-semibold text-black shadow-[0_0_30px_rgba(255,255,255,0.25)] outline-none transition-shadow duration-300 before:absolute before:inset-y-0 before:-left-1/2 before:w-1/2 before:-skew-x-12 before:bg-white/70 before:blur-md before:transition-transform before:duration-700 enabled:hover:shadow-[0_0_60px_rgba(255,255,255,0.5)] enabled:hover:before:translate-x-[300%] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-40";
 
 function OnlineSeminarsRoute() {
+  const { t, locale } = useI18n();
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -72,18 +74,17 @@ function OnlineSeminarsRoute() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 md:px-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
           <Link to="/seminars" className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition hover:text-white">
-            <ArrowLeft className="size-3.5" /> Σεμινάρια επί τόπου
+            <ArrowLeft className="size-3.5" /> {t("os.1")}
           </Link>
           <div className="mb-4 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/50">
             <span className="h-px w-10 bg-gradient-to-r from-white/60 to-transparent" />
-            Online σεμινάρια
+            {t("os.2")}
           </div>
           <h1 className={`text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl ${chromeText}`}>
-            Μάθε από οπουδήποτε.
+            {t("os.3")}
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-            Live online σεμινάρια με τον Theopistos. Κλείσε τη θέση σου, πλήρωσε με ασφάλεια και θα
-            επικοινωνήσουμε μαζί σου με όλες τις λεπτομέρειες.
+            {t("os.4")}
           </p>
         </motion.div>
 
@@ -94,8 +95,8 @@ function OnlineSeminarsRoute() {
           {data && data.length === 0 && (
             <div className="rounded-3xl border border-white/10 bg-zinc-950/70 p-12 text-center">
               <Globe className="mx-auto size-8 text-zinc-500" />
-              <p className="mt-4 text-zinc-400">Δεν υπάρχουν προγραμματισμένα online σεμινάρια αυτή τη στιγμή.</p>
-              <p className="mt-1 text-sm text-zinc-600">Ξανάλεγξε σύντομα.</p>
+              <p className="mt-4 text-zinc-400">{t("os.5")}</p>
+              <p className="mt-1 text-sm text-zinc-600">{t("os.6")}</p>
             </div>
           )}
 
@@ -151,6 +152,7 @@ function SeminarCard({
   planId: PlanId | null;
   onBook: () => void;
 }) {
+  const { t, locale } = useI18n();
   const memberPrice = applyPercent(s.price_cents, percent);
   const discounted = percent > 0 && memberPrice < s.price_cents;
   const left = s.capacity ? s.capacity - s.taken : null;
@@ -195,22 +197,22 @@ function SeminarCard({
 
       <ul className="relative mt-5 space-y-2 text-sm text-zinc-300">
         <li className="flex items-center gap-2"><CalendarIcon className="size-4 text-zinc-500" />
-          {date.toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" })}
+          {date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}
         </li>
         <li className="flex items-center gap-2"><Clock className="size-4 text-zinc-500" />
-          {date.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })} · {s.duration_minutes} λεπτά
+          {date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })} · {s.duration_minutes} {t("os.minutes")}
         </li>
         {left !== null && (
           <li className={`flex items-center gap-2 ${left <= 3 && !soldOut ? "text-amber-400" : ""}`}>
             <Users className="size-4 text-zinc-500" />
-            {soldOut ? "Sold out" : `${left} θέσεις διαθέσιμες`}
+            {soldOut ? t("os.soldOut") : t("os.spotsLeft", { n: left })}
           </li>
         )}
       </ul>
 
       <div className="relative mt-7">
         <button type="button" disabled={soldOut} onClick={onBook} className={shimmerBtn}>
-          <span className="relative">{soldOut ? "Γεμάτο" : "Κλείσε θέση"}</span>
+          <span className="relative">{soldOut ? t("os.full") : t("os.book")}</span>
           <ArrowRight className="relative size-4 transition-transform duration-300 group-enabled:group-hover:translate-x-1" />
         </button>
       </div>
@@ -233,6 +235,7 @@ function BookingModal({
   planId: PlanId | null;
   onClose: () => void;
 }) {
+  const { t, locale } = useI18n();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -266,8 +269,8 @@ function BookingModal({
     } catch (e) {
       setError(
         e instanceof Error && e.message === "sold_out"
-          ? "Δυστυχώς οι θέσεις εξαντλήθηκαν."
-          : "Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο.",
+          ? t("os.errSold")
+          : t("os.errGeneric"),
       );
     } finally {
       // Keep the button disabled while the browser is leaving for Viva.
@@ -296,7 +299,7 @@ function BookingModal({
       >
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-white/[0.07] blur-[80px]" />
         {!busy && (
-          <button type="button" onClick={onClose} aria-label="Κλείσιμο" className="absolute right-4 top-4 z-10 text-zinc-500 transition hover:text-white">
+          <button type="button" onClick={onClose} aria-label={t("os.7")} className="absolute right-4 top-4 z-10 text-zinc-500 transition hover:text-white">
             <X className="size-5" />
           </button>
         )}
@@ -305,10 +308,10 @@ function BookingModal({
           <AnimatePresence mode="wait">
             {(
               <motion.div key="d" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                <p className="text-xs uppercase tracking-[0.25em] text-zinc-500">Κράτηση θέσης</p>
+                <p className="text-xs uppercase tracking-[0.25em] text-zinc-500">{t("os.8")}</p>
                 <h3 className={`mt-2 text-2xl font-bold ${chromeText}`}>{seminar.title}</h3>
                 <p className="mt-1 text-sm text-zinc-400">
-                  {new Date(seminar.starts_at).toLocaleString("el-GR", { dateStyle: "long", timeStyle: "short" })}
+                  {new Date(seminar.starts_at).toLocaleString(locale, { dateStyle: "long", timeStyle: "short" })}
                   {!hasDiscount && ` · ${fmt(seminar.price_cents)}`}
                 </p>
 
@@ -318,15 +321,15 @@ function BookingModal({
                       <MemberBadge planId={planId} percent={shownPercent} />
                       <DiscountedPrice listCents={shownList} finalCents={shownFinal} format={fmt} layout="inline" size="md" />
                     </div>
-                    <SavingsLine className="mt-3" label="Κερδίζεις" amount={fmt(shownList - shownFinal)} />
+                    <SavingsLine className="mt-3" label={t("os.9")} amount={fmt(shownList - shownFinal)} />
                   </div>
                 )}
 
                 <div className="mt-6 space-y-4">
                   {[
-                    { icon: User, label: "Ονοματεπώνυμο", v: fullName, set: setFullName, type: "text", ac: "name" },
-                    { icon: Mail, label: "Email", v: email, set: setEmail, type: "email", ac: "email" },
-                    { icon: Phone, label: "Τηλέφωνο", v: phone, set: setPhone, type: "tel", ac: "tel" },
+                    { icon: User, label: t("os.fName"), v: fullName, set: setFullName, type: "text", ac: "name" },
+                    { icon: Mail, label: t("os.fEmail"), v: email, set: setEmail, type: "email", ac: "email" },
+                    { icon: Phone, label: t("os.fPhone"), v: phone, set: setPhone, type: "tel", ac: "tel" },
                   ].map((f) => (
                     <label key={f.label} className="block">
                       <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">{f.label}</span>
@@ -349,13 +352,13 @@ function BookingModal({
                 <button type="button" disabled={!valid || busy} onClick={toPayment} className={`${shimmerBtn} mt-6 w-full`}>
                   {busy ? <Loader2 className="relative size-5 animate-spin" /> : (
                     <>
-                      <span className="relative">Συνέχεια στην πληρωμή</span>
+                      <span className="relative">{t("os.10")}</span>
                       <ArrowRight className="relative size-4" />
                     </>
                   )}
                 </button>
                 <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-zinc-600">
-                  <ShieldCheck className="size-3.5" /> Ασφαλής πληρωμή μέσω Viva.com
+                  <ShieldCheck className="size-3.5" /> {t("os.11")}
                 </p>
               </motion.div>
             )}

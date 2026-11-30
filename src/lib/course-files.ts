@@ -11,6 +11,7 @@
 // internally so the rest of the app doesn't need to know how B2 works.
 
 import { supabase } from "@/lib/supabase";
+import { tNow } from "@/lib/i18n";
 
 export type CourseFileKind = "video" | "thumbnail" | "document" | "image" | "resource";
 
@@ -50,12 +51,12 @@ async function invoke<T>(name: string, body: Record<string, unknown>): Promise<T
         if (parseErr instanceof Error && parseErr.message) throw parseErr;
       }
     }
-    throw new Error(error.message || "Το αίτημα απέτυχε.");
+    throw new Error(error.message || tNow("lm3.1"));
   }
   if (data && typeof data === "object" && "error" in data && data.error) {
     throw new Error(String(data.error));
   }
-  if (!data) throw new Error("Άδεια απάντηση από τον server.");
+  if (!data) throw new Error(tNow("lm3.2"));
   return data;
 }
 
@@ -126,10 +127,10 @@ function putToPresignedUrl(
         resolve({ etag: xhr.getResponseHeader("ETag") });
         return;
       }
-      reject(new Error(`Το upload απέτυχε (HTTP ${xhr.status}).`));
+      reject(new Error(tNow("cf.http", { status: xhr.status })));
     };
-    xhr.onerror = () => reject(new Error("Το upload απέτυχε λόγω δικτύου."));
-    xhr.onabort = () => reject(new Error("Το upload ακυρώθηκε."));
+    xhr.onerror = () => reject(new Error(tNow("lm3.3")));
+    xhr.onabort = () => reject(new Error(tNow("lm3.4")));
     xhr.send(blob);
   });
 }
@@ -146,7 +147,7 @@ async function withRetries<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
       }
     }
   }
-  throw lastErr instanceof Error ? lastErr : new Error("Το upload απέτυχε.");
+  throw lastErr instanceof Error ? lastErr : new Error(tNow("lm3.5"));
 }
 
 /**

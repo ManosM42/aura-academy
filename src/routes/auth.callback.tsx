@@ -21,7 +21,7 @@ export const Route = createFileRoute("/auth/callback")({
     ...search,
     plan: isPlanId(search["plan"]) ? search["plan"] : undefined,
   }),
-  head: () => ({ meta: [{ title: "AURA — Sign in" }] }),
+  head: () => ({ meta: [{ title: "ΛURΛ — Sign in" }] }),
   component: AuthCallbackPage,
 });
 

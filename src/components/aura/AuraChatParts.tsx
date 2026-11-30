@@ -1,15 +1,16 @@
 import type { RefObject } from "react";
 import AuraChatCards from "@/components/aura/AuraChatCards";
 import type { AuraChat } from "./useAuraChat";
+import { useI18n } from "@/lib/i18n";
 
 const MAX_PIPS = 12; // πάνω από αυτό δείχνουμε αριθμό αντί για κουκκίδες
 
 export const SUGGESTIONS = [
-  "Δείξε μου βίντεο Graduation",
-  "Τι online σεμινάρια υπάρχουν;",
-  "Θέλω να κλείσω σεμινάριο",
-  "Τι πλάνα έχετε;",
-];
+  "ai.s1",
+  "ai.s2",
+  "ai.s3",
+  "ai.s4",
+] as const;
 
 /* ---------------- εικονίδια ---------------- */
 
@@ -42,13 +43,14 @@ export const CloseIcon = () => (
 /* ---------------- μηνύματα ---------------- */
 
 export function ChatMessages({ chat, onNavigate }: { chat: AuraChat; onNavigate?: () => void }) {
+  const { t } = useI18n();
   const { messages, loading, limitReached, voiceIssue, voiceOn, send, replay } = chat;
   const lastIndex = messages.length - 1;
 
   return (
     <>
       <div className="aai-bubble-ai aai-rise max-w-[88%] px-4 py-3 text-sm">
-        Γεια σου, είμαι η AURA. Ρώτησέ με για barbering και τεχνικές, ζήτα μου βίντεο από τα μαθήματα, ή δες μαζί μου σεμινάρια και πλάνα.
+        {t("acp.1")}
       </div>
 
       {messages.map((m, i) =>
@@ -61,7 +63,7 @@ export function ChatMessages({ chat, onNavigate }: { chat: AuraChat; onNavigate?
             <div className="flex items-end gap-2">
               <div className="aai-bubble-ai max-w-[88%] whitespace-pre-line px-4 py-3 text-sm">{m.content}</div>
               {i === lastIndex && (
-                <button className="aai-icon-btn shrink-0" onClick={() => replay(m.content)} title="Άκουσέ το ξανά">
+                <button className="aai-icon-btn shrink-0" onClick={() => replay(m.content)} title={t("acp.2")}>
                   <SpeakerIcon />
                 </button>
               )}
@@ -84,7 +86,7 @@ export function ChatMessages({ chat, onNavigate }: { chat: AuraChat; onNavigate?
       {messages.length === 0 && !limitReached && (
         <div className="flex flex-wrap gap-2 pt-1">
           {SUGGESTIONS.map((s) => (
-            <button key={s} className="aai-chip" onClick={() => void send(s)}>{s}</button>
+            <button key={s} className="aai-chip" onClick={() => void send(t(s))}>{t(s)}</button>
           ))}
         </div>
       )}
@@ -92,8 +94,8 @@ export function ChatMessages({ chat, onNavigate }: { chat: AuraChat; onNavigate?
       {voiceIssue && voiceOn && (
         <p className="rounded-lg border border-amber-200/30 bg-amber-200/10 p-2 text-[11px] leading-snug text-amber-100">
           {voiceIssue === "no-greek-voice"
-            ? "Δεν βρέθηκε ελληνική φωνή στη συσκευή σου, οπότε η AURA μιλάει χωρίς ήχο."
-            : "Ο browser δεν έπαιξε ήχο (σίγαση ή μπλοκάρισμα). Δοκίμασε το κουμπί με το ηχείο δίπλα στην απάντηση."}
+            ? t("viarts.1")
+            : t("viarts.2")}
         </p>
       )}
     </>
@@ -103,10 +105,11 @@ export function ChatMessages({ chat, onNavigate }: { chat: AuraChat; onNavigate?
 /* ---------------- μετρητής ---------------- */
 
 export function ChatMeter({ chat }: { chat: AuraChat }) {
+  const { t } = useI18n();
   const { limit, left } = chat;
   return (
     <div className="flex items-center justify-between text-[11px] text-slate-400">
-      <span className="uppercase tracking-widest">Διαθέσιμα μηνύματα</span>
+      <span className="uppercase tracking-widest">{t("acp.3")}</span>
       {limit <= MAX_PIPS ? (
         <span className="flex gap-1.5">
           {Array.from({ length: limit }).map((_, i) => (
@@ -123,12 +126,13 @@ export function ChatMeter({ chat }: { chat: AuraChat }) {
 /* ---------------- πεδίο μηνύματος ---------------- */
 
 export function ChatComposer({ chat, inputRef }: { chat: AuraChat; inputRef?: RefObject<HTMLInputElement> }) {
+  const { t } = useI18n();
   const { limitReached, input, setInput, send, loading } = chat;
 
   if (limitReached) {
     return (
       <a href="/pricing" className="aai-btn block px-4 py-3 text-center">
-        Τέλος διαθέσιμων μηνυμάτων — Δες τα πλάνα
+        {t("acp.4")}
       </a>
     );
   }
@@ -140,7 +144,7 @@ export function ChatComposer({ chat, inputRef }: { chat: AuraChat; inputRef?: Re
         onChange={(e) => setInput(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && void send()}
         maxLength={500}
-        placeholder="Γράψε το μήνυμά σου…"
+        placeholder={t("acp.5")}
         enterKeyHint="send"
         autoComplete="off"
         className="aai-input flex-1 px-4 py-3"
@@ -151,7 +155,7 @@ export function ChatComposer({ chat, inputRef }: { chat: AuraChat; inputRef?: Re
         onClick={() => void send()}
         disabled={loading}
         className="aai-btn flex items-center px-4"
-        aria-label="Αποστολή"
+        aria-label={t("acp.6")}
       >
         <SendIcon />
       </button>

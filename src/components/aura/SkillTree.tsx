@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 interface Step {
   n: string;
-  label: string;
-  desc: string;
+  label: TranslationKey;
+  desc: TranslationKey;
   x: number;
   y: number;
 }
@@ -13,13 +14,13 @@ const CX = 320;
 const CY = 280;
 const R = 185;
 
-const RAW = [
-  { n: "01", label: "Observe", desc: "I gather visual and technical information." },
-  { n: "02", label: "Analyze", desc: "I understand the face, head, hair and goal." },
-  { n: "03", label: "Design", desc: "I choose shapes, lengths and transitions." },
-  { n: "04", label: "Execute", desc: "I apply the technique with control." },
-  { n: "05", label: "Evaluate", desc: "I compare the result with the goal." },
-  { n: "06", label: "Evolve", desc: "I spot mistakes and refine the process." },
+const RAW: { n: string; label: TranslationKey; desc: TranslationKey }[] = [
+  { n: "01", label: "st.s1.label", desc: "st.s1.desc" },
+  { n: "02", label: "st.s2.label", desc: "st.s2.desc" },
+  { n: "03", label: "st.s3.label", desc: "st.s3.desc" },
+  { n: "04", label: "st.s4.label", desc: "st.s4.desc" },
+  { n: "05", label: "st.s5.label", desc: "st.s5.desc" },
+  { n: "06", label: "st.s6.label", desc: "st.s6.desc" },
 ];
 
 const STEPS: Step[] = RAW.map((s, i) => {
@@ -33,7 +34,7 @@ const CHROME_TEXT =
   "linear-gradient(90deg, #595959 0%, #b3b3b3 25%, #ffffff 50%, #b3b3b3 75%, #595959 100%)";
 
 /** where the label sits relative to each node (hexagon: top, right x2, bottom, left x2) */
-function labelProps(i: number, s: Step) {
+function labelProps(i: number, s: { x: number; y: number }) {
   if (i === 0) return { x: s.x, y: s.y - 40, anchor: "middle" as const };
   if (i === 3) return { x: s.x, y: s.y + 54, anchor: "middle" as const };
   if (i === 1 || i === 2) return { x: s.x + 40, y: s.y + 7, anchor: "start" as const };
@@ -41,17 +42,19 @@ function labelProps(i: number, s: Step) {
 }
 
 export default function SkillTree() {
+  const { t } = useI18n();
+  const steps = STEPS.map((s) => ({ ...s, label: t(s.label), desc: t(s.desc) }));
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     if (paused || reduce) return;
-    const t = setInterval(() => setActive((a) => (a + 1) % STEPS.length), 3200);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setActive((a) => (a + 1) % steps.length), 3200);
+    return () => clearInterval(timer);
   }, [paused, reduce]);
 
-  const sel = STEPS[active];
+  const sel = steps[active];
 
   return (
     <section id="skilltree" className="relative mx-auto max-w-5xl overflow-hidden px-4 py-20 sm:px-6 sm:py-32">
@@ -73,7 +76,7 @@ export default function SkillTree() {
         className="relative mb-10 text-center sm:mb-14"
       >
         <span className="font-aura text-xs uppercase tracking-[0.4em] text-white/50 sm:tracking-[0.5em]">
-          Aura Cycle
+          {t("st.kicker")}
         </span>
         <h2 className="font-aura mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl md:text-6xl">
           <motion.span
@@ -88,11 +91,11 @@ export default function SkillTree() {
             }}
             className="inline-block drop-shadow-[0_2px_4px_rgba(255,255,255,0.9)] drop-shadow-[0_10px_30px_rgba(0,0,0,0.95)] drop-shadow-[0_0_60px_rgba(255,255,255,0.7)]"
           >
-            THE AURA METHOD
+            {t("st.title")}
           </motion.span>
         </h2>
         <p className="font-aura mx-auto mt-5 max-w-xs text-sm leading-relaxed text-white/55 sm:max-w-md">
-          The core thinking cycle of the professional.
+          {t("st.sub")}
         </p>
       </motion.div>
 
@@ -126,7 +129,7 @@ export default function SkillTree() {
           />
 
           <div className="relative w-full">
-            <svg viewBox="0 0 640 560" className="block h-auto w-full select-none" role="group" aria-label="AURA Cycle">
+            <svg viewBox="0 0 640 560" className="block h-auto w-full select-none" role="group" aria-label={t("st.cycleAria")}>
               <defs>
                 <linearGradient id="edgeChrome" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="640" y2="560">
                   <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
@@ -156,8 +159,8 @@ export default function SkillTree() {
               <circle cx={CX} cy={CY} r={R - 52} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
 
               {/* edges (closed loop) */}
-              {STEPS.map((from, i) => {
-                const to = STEPS[(i + 1) % STEPS.length];
+              {steps.map((from, i) => {
+                const to = steps[(i + 1) % steps.length];
                 return (
                   <g key={`edge-${i}`}>
                     <motion.line
@@ -187,7 +190,7 @@ export default function SkillTree() {
               })}
 
               {/* nodes */}
-              {STEPS.map((s, i) => {
+              {steps.map((s, i) => {
                 const on = i === active;
                 const lp = labelProps(i, s);
                 return (
@@ -283,7 +286,7 @@ export default function SkillTree() {
                     {sel.n}
                   </span>
                   <span className="font-aura mt-2 block text-[10px] tracking-[0.3em] text-white/50 sm:text-xs">
-                    AURA CYCLE
+                    {t("st.cycleLabel")}
                   </span>
                 </motion.div>
               </AnimatePresence>
@@ -337,10 +340,10 @@ export default function SkillTree() {
             filter: "drop-shadow(0 0 18px rgba(255,255,255,0.35))",
           }}
         >
-          REPEAT → IMPROVE
+          {t("st.repeat")}
         </p>
         <p className="font-aura mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/55 sm:max-w-lg">
-          Evaluation returns to observation, and the cycle continues.
+          {t("st.loop")}
         </p>
       </motion.div>
     </section>

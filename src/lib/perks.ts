@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { isPlanId, type PlanId } from "@/lib/plans";
+import { tNow } from "@/lib/i18n";
 
 export interface PerkState {
   loading: boolean;
@@ -45,7 +46,7 @@ export function useMyPerk(perk: string, userId?: string): PerkState {
       if (error || !data) {
         setState({
           loading: false,
-          error: error?.message ?? "No answer from the server.",
+          error: error?.message ?? tNow("pk.1"),
           available: false,
           eligible: false,
           plan: null,

@@ -2,8 +2,10 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { useCookieConsent } from "@/lib/cookieConsent";
+import { useI18n } from "@/lib/i18n";
 
 export function CookieConsentBanner() {
+  const { t } = useI18n();
   const { status, accept, reject } = useCookieConsent();
   const visible = status === null;
 
@@ -17,22 +19,21 @@ export function CookieConsentBanner() {
           transition={{ type: "tween", duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           role="dialog"
           aria-live="polite"
-          aria-label="Πολιτική Cookies"
+          aria-label={t("cc.aria")}
           className="fixed inset-x-0 bottom-0 z-[60] px-4 pb-4 sm:px-6 sm:pb-6"
         >
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 rounded-2xl border border-white/15 bg-[#050505]/95 p-5 shadow-[0_0_40px_-10px_rgba(255,255,255,0.12)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="max-w-xl">
               <p className="text-[10px] font-extralight uppercase tracking-[0.35em] text-neutral-400">
-                Cookies
+                {t("cc.kicker")}
               </p>
               <p className="mt-2 text-sm font-extralight leading-relaxed text-neutral-200">
-                Χρησιμοποιούμε cookies για τη σωστή λειτουργία της πλατφόρμας (σύνδεση χρήστη,
-                προτίμηση γλώσσας) και, εφόσον το επιτρέψετε, για στατιστικά χρήσης. Δείτε την{" "}
+                {t("cc.bodyBefore")}{" "}
                 <Link
                   to="/cookie-policy"
                   className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-white"
                 >
-                  πολιτική cookies
+                  {t("cc.link")}
                 </Link>
                 .
               </p>
@@ -44,14 +45,14 @@ export function CookieConsentBanner() {
                 onClick={reject}
                 className="rounded-full border border-white/20 px-5 py-2.5 text-[10px] font-extralight uppercase tracking-[0.3em] text-neutral-300 transition-all duration-300 hover:border-white/45 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               >
-                Απόρριψη
+                {t("cc.reject")}
               </button>
               <button
                 type="button"
                 onClick={accept}
                 className="rounded-full border border-white/20 bg-neutral-100 px-5 py-2.5 text-[10px] font-medium uppercase tracking-[0.3em] text-black transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_24px_-8px_rgba(255,255,255,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               >
-                Αποδοχή
+                {t("cc.accept")}
               </button>
             </div>
           </div>

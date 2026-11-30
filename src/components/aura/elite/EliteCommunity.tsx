@@ -49,6 +49,7 @@ import {
   useVoiceRecorder,
   type VoiceClip,
 } from "@/lib/useVoiceRecorder";
+import { useI18n } from "@/lib/i18n";
 
 /* ------------------------------------------------------------------ */
 /* Constants + helpers                                                 */
@@ -118,6 +119,7 @@ function Avatar({
   badge?: boolean;
   online?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <span className="ec-avatar" style={{ width: size, height: size }}>
       <span className="ec-avatar-in">
@@ -132,7 +134,7 @@ function Avatar({
           <Gem className="size-2.5" />
         </span>
       )}
-      {online && <span className="ec-online" aria-label="Online" />}
+      {online && <span className="ec-online" aria-label={t("ec.1")} />}
     </span>
   );
 }
@@ -204,6 +206,7 @@ function resampleBars(src: number[] | null, n: number): number[] {
 }
 
 const VoiceBubble = memo(function VoiceBubble({ msg, url }: { msg: EliteMessage; url?: string }) {
+  const { t } = useI18n();
   const src = msg.localUrl ?? url;
   const total = Math.max(1000, msg.voice_duration_ms ?? 1000);
   const bars = useMemo(() => resampleBars(msg.voice_waveform, PLAYER_BARS), [msg.voice_waveform]);
@@ -329,7 +332,7 @@ const VoiceBubble = memo(function VoiceBubble({ msg, url }: { msg: EliteMessage;
   };
 
   const started = playing || progress > 0;
-  const label = failed ? "Can’t play" : fmtClock(started ? total * (1 - progress) : total);
+  const label = failed ? t("ecl.1") : fmtClock(started ? total * (1 - progress) : total);
 
   return (
     <div className={`ec-voice ${failed ? "ec-voice-fail" : ""}`}>
@@ -338,7 +341,7 @@ const VoiceBubble = memo(function VoiceBubble({ msg, url }: { msg: EliteMessage;
         className="ec-voice-play"
         onClick={() => void toggle()}
         disabled={!src}
-        aria-label={playing ? "Pause voice message" : "Play voice message"}
+        aria-label={playing ? t("ecl.2") : t("ecl.3")}
       >
         {playing ? <Pause className="size-4" fill="currentColor" /> : <Play className="size-4" fill="currentColor" />}
       </button>
@@ -347,7 +350,7 @@ const VoiceBubble = memo(function VoiceBubble({ msg, url }: { msg: EliteMessage;
         className="ec-voice-wave"
         role="slider"
         tabIndex={0}
-        aria-label="Voice message position"
+        aria-label={t("ec.3")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}
@@ -382,7 +385,7 @@ const VoiceBubble = memo(function VoiceBubble({ msg, url }: { msg: EliteMessage;
       <span className="ec-voice-time">{label}</span>
 
       {started && !failed && (
-        <button type="button" className="ec-voice-speed" onClick={cycleSpeed} aria-label="Playback speed">
+        <button type="button" className="ec-voice-speed" onClick={cycleSpeed} aria-label={t("ec.4")}>
           {speed}x
         </button>
       )}
@@ -429,6 +432,7 @@ const Row = memo(function Row({
   onJump,
   onMedia,
 }: RowProps) {
+  const { t } = useI18n();
   const bubbleRef = useRef<HTMLDivElement>(null);
   const pressTimer = useRef<number | undefined>(undefined);
 
@@ -467,7 +471,7 @@ const Row = memo(function Row({
       <div id={`msg-${msg.id}`} className={`ec-row ${mine ? "ec-mine" : ""}`}>
         {!mine && <div className="ec-av-col" />}
         <div className="ec-col">
-          <div className="ec-tomb">{mine ? "You deleted a message" : `${name} deleted a message`}</div>
+          <div className="ec-tomb">{mine ? t("ecl.4") : `${name} deleted a message`}</div>
         </div>
       </div>
     );
@@ -515,7 +519,7 @@ const Row = memo(function Row({
             {isVoice && <VoiceBubble msg={msg} url={url} />}
 
             {msg.attachment_name && isImage && (
-              <a href={url} target="_blank" rel="noreferrer" className="ec-img-link" aria-label="Open image">
+              <a href={url} target="_blank" rel="noreferrer" className="ec-img-link" aria-label={t("ec.5")}>
                 {url ? (
                   <img src={url} alt={msg.attachment_name} loading="lazy" onLoad={onMedia} />
                 ) : (
@@ -536,14 +540,14 @@ const Row = memo(function Row({
 
             {msg.body && <p className="ec-text">{renderBody(msg.body, usernames)}</p>}
 
-            {msg.edited_at && <span className="ec-edited">Edited</span>}
+            {msg.edited_at && <span className="ec-edited">{t("ec.6")}</span>}
           </div>
 
           {!msg.pending && (
             <button
               type="button"
               className="ec-more"
-              aria-label="Message options"
+              aria-label={t("ec.7")}
               onClick={(e) => {
                 const el = bubbleRef.current ?? e.currentTarget;
                 onMenu(msg.id, el, mine);
@@ -622,6 +626,7 @@ function MessageMenu({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useI18n();
   const [more, setMore] = useState(false);
   const [confirm, setConfirm] = useState(false);
 
@@ -639,7 +644,7 @@ function MessageMenu({
         style={{ left, top, width }}
         onPointerDown={(e) => e.stopPropagation()}
         role="menu"
-        aria-label="Message actions"
+        aria-label={t("ec.8")}
       >
         <div className="ec-emoji-bar">
           {QUICK.map((e) => (
@@ -648,12 +653,12 @@ function MessageMenu({
               type="button"
               className={`ec-emoji-btn ${myReaction === e ? "ec-emoji-on" : ""}`}
               onClick={() => onReact(e)}
-              aria-label={`React ${e}`}
+              aria-label={t("ec.react", { e })}
             >
               {e}
             </button>
           ))}
-          <button type="button" className="ec-emoji-btn" onClick={() => setMore((m) => !m)} aria-label="More emojis">
+          <button type="button" className="ec-emoji-btn" onClick={() => setMore((m) => !m)} aria-label={t("ec.9")}>
             <Plus className="size-5" />
           </button>
         </div>
@@ -671,34 +676,34 @@ function MessageMenu({
         <div className="ec-actions">
           {confirm ? (
             <div className="ec-confirm">
-              <p>Delete this message for everyone?</p>
+              <p>{t("ec.10")}</p>
               <div>
                 <button type="button" onClick={() => setConfirm(false)}>
-                  Cancel
+                  {t("ec.11")}
                 </button>
                 <button type="button" className="ec-danger" onClick={onDelete}>
-                  Delete
+                  {t("ec.12")}
                 </button>
               </div>
             </div>
           ) : (
             <>
               <button type="button" role="menuitem" onClick={onReply}>
-                <Reply className="size-4" /> Reply
+                <Reply className="size-4" /> {t("ec.13")}
               </button>
               {msg.body && (
                 <button type="button" role="menuitem" onClick={onCopy}>
-                  <Copy className="size-4" /> Copy
+                  <Copy className="size-4" /> {t("ec.14")}
                 </button>
               )}
               {state.mine && !msg.attachment_type?.startsWith("audio/") && (
                 <button type="button" role="menuitem" onClick={onEdit}>
-                  <Pencil className="size-4" /> Edit
+                  <Pencil className="size-4" /> {t("ec.15")}
                 </button>
               )}
               {state.mine && (
                 <button type="button" role="menuitem" className="ec-danger" onClick={() => setConfirm(true)}>
-                  <Trash2 className="size-4" /> Delete
+                  <Trash2 className="size-4" /> {t("ec.16")}
                 </button>
               )}
             </>
@@ -714,6 +719,7 @@ function MessageMenu({
 /* ------------------------------------------------------------------ */
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useI18n();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -731,7 +737,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
       >
         <div className="ec-sheet-head">
           <h2>{title}</h2>
-          <button type="button" className="ec-iconbtn ec-iconbtn-sm" onClick={onClose} aria-label="Close">
+          <button type="button" className="ec-iconbtn ec-iconbtn-sm" onClick={onClose} aria-label={t("ec.17")}>
             <X className="size-4" />
           </button>
         </div>
@@ -742,13 +748,14 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
 }
 
 function MemberRow({ m, online, you }: { m: Member; online: boolean; you: boolean }) {
+  const { t } = useI18n();
   return (
     <li className="ec-member">
       <Avatar member={m} size={40} badge online={online} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm">
           {displayName(m)}
-          {you ? <span className="ec-you"> (you)</span> : null}
+          {you ? <span className="ec-you"> {t("ec.18")}</span> : null}
         </p>
         {m.username ? <p className="truncate text-[11px] text-white/40">@{m.username}</p> : null}
       </div>
@@ -786,6 +793,7 @@ function Composer({
   onSendVoice: (clip: VoiceClip) => Promise<boolean>;
   onTyping: () => void;
 }) {
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -903,7 +911,7 @@ function Composer({
     setFileError(null);
     if (!f) return;
     if (f.size > MAX_FILE_BYTES) {
-      setFileError("Files can be up to 10 MB.");
+      setFileError(t("ecl.5"));
       return;
     }
     setFile(f);
@@ -926,7 +934,7 @@ function Composer({
       const clip = await rec.stop();
       if (!clip) return;
       if (clip.durationMs < MIN_VOICE_MS) {
-        setFileError("Hold the mic to record a voice message.");
+        setFileError(t("ecl.6"));
         return;
       }
       await onSendVoice(clip);
@@ -1047,13 +1055,13 @@ function Composer({
       {(replyTo || editing) && !recActive && (
         <div className="ec-ctx">
           <div className="min-w-0">
-            <span className="ec-ctx-title">{editing ? "Editing message" : `Replying to ${replyName}`}</span>
+            <span className="ec-ctx-title">{editing ? t("ecl.7") : `Replying to ${replyName}`}</span>
             <span className="ec-ctx-text">{(editing ?? replyTo)?.body || (replyTo ? replyTo.attachment_name : "") || "Attachment"}</span>
           </div>
           <button
             type="button"
             className="ec-iconbtn ec-iconbtn-sm"
-            aria-label="Cancel"
+            aria-label={t("ec.19")}
             onClick={() => {
               if (editing) {
                 setText("");
@@ -1070,7 +1078,7 @@ function Composer({
         <div className="ec-attach-preview">
           {preview ? <img src={preview} alt="" /> : <FileText className="size-5" aria-hidden />}
           <span className="truncate">{file.name}</span>
-          <button type="button" className="ec-iconbtn ec-iconbtn-sm" onClick={() => setFile(null)} aria-label="Remove attachment">
+          <button type="button" className="ec-iconbtn ec-iconbtn-sm" onClick={() => setFile(null)} aria-label={t("ec.20")}>
             <X className="size-4" />
           </button>
         </div>
@@ -1083,7 +1091,7 @@ function Composer({
       )}
 
       {mention && !recActive && (
-        <ul className="ec-mentions" role="listbox" aria-label="Mention a member">
+        <ul className="ec-mentions" role="listbox" aria-label={t("ec.21")}>
           {mention.list.map((m) => (
             <li key={m.id}>
               <button type="button" onClick={() => insertMention(m.username as string)}>
@@ -1141,7 +1149,7 @@ function Composer({
             <button
               type="button"
               className="ec-compbtn"
-              aria-label="Attach a file"
+              aria-label={t("ec.22")}
               onClick={() => fileRef.current?.click()}
               disabled={Boolean(editing)}
             >
@@ -1152,8 +1160,8 @@ function Composer({
               ref={ref}
               value={text}
               rows={1}
-              placeholder={editing ? "Edit your message…" : "Type a message…"}
-              aria-label="Message"
+              placeholder={editing ? t("ecl.8") : t("ecl.9")}
+              aria-label={t("ec.23")}
               enterKeyHint="send"
               maxLength={4000}
               onChange={(e) => {
@@ -1179,11 +1187,11 @@ function Composer({
         )}
 
         {recActive && (
-          <div className="ec-rec" role="status" aria-label="Recording voice message">
+          <div className="ec-rec" role="status" aria-label={t("ec.25")}>
             <button
               type="button"
               className={`ec-rec-trash ${cancelArmed ? "ec-rec-trash-armed" : ""}`}
-              aria-label="Discard recording"
+              aria-label={t("ec.26")}
               onClick={cancelVoice}
             >
               <Trash2 className="size-4" />
@@ -1200,13 +1208,13 @@ function Composer({
                 type="button"
                 className="ec-compbtn"
                 onClick={rec.togglePause}
-                aria-label={rec.state === "paused" ? "Resume recording" : "Pause recording"}
+                aria-label={rec.state === "paused" ? t("ecl.10") : t("ecl.11")}
               >
                 {rec.state === "paused" ? <Mic className="size-5" /> : <Pause className="size-5" />}
               </button>
             ) : (
               <span className="ec-rec-slide" style={{ opacity: Math.max(0.15, 1 + slide.dx / 110) }}>
-                <ChevronLeft className="size-4" /> Slide to cancel
+                <ChevronLeft className="size-4" /> {t("ec.27")}
               </span>
             )}
           </div>
@@ -1216,7 +1224,7 @@ function Composer({
           <button
             type="button"
             className={`ec-send ec-mic ${holding ? "ec-mic-hot" : ""}`}
-            aria-label={recActive ? "Send voice message" : "Hold to record a voice message"}
+            aria-label={recActive ? t("ecl.12") : t("ecl.13")}
             disabled={sending && !recActive}
             style={
               holding
@@ -1242,7 +1250,7 @@ function Composer({
           <button
             type="button"
             className="ec-send"
-            aria-label={editing ? "Save edit" : "Send message"}
+            aria-label={editing ? t("ecl.14") : t("ecl.15")}
             disabled={!canSend}
             onClick={() => void submit()}
           >
@@ -1259,6 +1267,7 @@ function Composer({
 /* ------------------------------------------------------------------ */
 
 export default function EliteCommunity({ meId, meName }: { meId: string; meName: string }) {
+  const { t } = useI18n();
   const chat = useEliteChat(meId);
   const { messages, members, memberIds, reads, online, urls, markRead, setActionError } = chat;
 
@@ -1506,10 +1515,10 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
   const typingText = useMemo(() => {
     const names = chat.typingNames;
     if (names.length === 0) return "";
-    if (names.length === 1) return `${names[0]} is typing`;
-    if (names.length === 2) return `${names[0]} and ${names[1]} are typing`;
-    return "Several people are typing";
-  }, [chat.typingNames]);
+    if (names.length === 1) return t("ec.typing1", { a: names[0] ?? "" });
+    if (names.length === 2) return t("ec.typing2", { a: names[0] ?? "", b: names[1] ?? "" });
+    return t("ecl.16");
+  }, [chat.typingNames, t]);
 
   const onlineMembers = memberList.filter((m) => online.includes(m.id));
   const shownAvatars = memberList.slice(0, 3);
@@ -1529,7 +1538,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
           <header className="ec-top">
             <span className="ec-online-chip" aria-label={`${onlineMembers.length} members online`}>
               <i aria-hidden />
-              {onlineMembers.length} online
+              {t("ec.nOnline", { n: onlineMembers.length })}
             </span>
 
             <span className="ec-elite-pill">
@@ -1537,7 +1546,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
               ELITE
             </span>
 
-            <button type="button" className="ec-iconbtn" aria-label="Group members" onClick={() => setMembersOpen(true)}>
+            <button type="button" className="ec-iconbtn" aria-label={t("ec.29")} onClick={() => setMembersOpen(true)}>
               <Users className="size-5" />
             </button>
           </header>
@@ -1548,7 +1557,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
             onScroll={onScroll}
             role="log"
             aria-live="polite"
-            aria-label="Elite group conversation"
+            aria-label={t("ec.30")}
           >
             {/* ---- banner ---- */}
             <div className="ec-banner">
@@ -1566,10 +1575,10 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
               )}
               <div className="ec-banner-copy">
                 <Gem className="ec-banner-gem" aria-hidden />
-                <h1 className="ec-chrome-text ec-banner-title">AURA ELITE</h1>
-                <span className="ec-banner-group">GROUP</span>
+                <h1 className="ec-chrome-text ec-banner-title">{t("ec.31")}</h1>
+                <span className="ec-banner-group">{t("ec.32")}</span>
                 <span className="ec-banner-rule" aria-hidden />
-                <p className="ec-banner-tag">LEARN. DISCUSS. EVOLVE.</p>
+                <p className="ec-banner-tag">{t("ec.33")}</p>
 
                 <button type="button" className="ec-members-pill" onClick={() => setMembersOpen(true)}>
                   <span className="ec-pill-avs">
@@ -1589,7 +1598,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
               {chat.error ? (
                 <div className="ec-state">
                   <AlertCircle className="size-8 opacity-70" />
-                  <p>We couldn’t open the conversation.</p>
+                  <p>{t("ec.34")}</p>
                   <p className="text-xs opacity-60">{chat.error}</p>
                 </div>
               ) : chat.loading ? (
@@ -1608,14 +1617,14 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
                 <>
                   {chat.hasMore && (
                     <div className="ec-older">
-                      {chat.loadingMore ? <Loader2 className="size-4 animate-spin" /> : "Scroll up for earlier messages"}
+                      {chat.loadingMore ? <Loader2 className="size-4 animate-spin" /> : t("ecl.17")}
                     </div>
                   )}
 
                   {messages.length === 0 && (
                     <div className="ec-state">
                       <Gem className="size-8 opacity-60" />
-                      <p>Be the first to say something.</p>
+                      <p>{t("ec.36")}</p>
                     </div>
                   )}
 
@@ -1627,9 +1636,9 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
                           name: replyMsg ? displayName(members[replyMsg.user_id]) : "Message",
                           text: replyMsg
                             ? replyMsg.deleted_at
-                              ? "Deleted message"
+                              ? t("ecl.18")
                               : replyMsg.body || replyMsg.attachment_name || "Attachment"
-                            : "Original message",
+                            : t("ecl.19"),
                         }
                       : null;
 
@@ -1642,7 +1651,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
                         )}
                         {unread && (
                           <div className="ec-unread" role="separator">
-                            <span>New messages</span>
+                            <span>{t("ec.37")}</span>
                           </div>
                         )}
                         <Row
@@ -1681,7 +1690,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
               }}
             >
               <ArrowDown className="size-4" />
-              {newCount} new {newCount === 1 ? "message" : "messages"}
+              {t(newCount === 1 ? "ec.newOne" : "ec.newMany", { n: newCount })}
             </button>
           )}
 
@@ -1702,7 +1711,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
             <div className="ec-toast" role="alert">
               <AlertCircle className="size-4 shrink-0" />
               <span>{chat.actionError}</span>
-              <button type="button" onClick={() => setActionError(null)} aria-label="Dismiss">
+              <button type="button" onClick={() => setActionError(null)} aria-label={t("ec.38")}>
                 <X className="size-4" />
               </button>
             </div>
@@ -1724,13 +1733,13 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
         </section>
 
         {/* ============ RIGHT SIDEBAR (desktop) ============ */}
-        <aside className="ec-right" aria-label="Group information">
+        <aside className="ec-right" aria-label={t("ec.39")}>
           <section>
             <h2 className="ec-side-title">
-              Online <span>{onlineMembers.length}</span>
+              {t("ec.40")} <span>{onlineMembers.length}</span>
             </h2>
             <ul className="ec-list">
-              {onlineMembers.length === 0 && <li className="text-xs text-white/35">Nobody is online right now.</li>}
+              {onlineMembers.length === 0 && <li className="text-xs text-white/35">{t("ec.41")}</li>}
               {onlineMembers.map((m) => (
                 <MemberRow key={m.id} m={m} online you={m.id === meId} />
               ))}
@@ -1738,21 +1747,21 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
           </section>
 
           <section>
-            <h2 className="ec-side-title">About</h2>
+            <h2 className="ec-side-title">{t("ec.42")}</h2>
             <p className="text-xs leading-relaxed text-white/50">
-              {memberList.length} Elite members. A private space to learn, discuss and evolve together.
+              {t("ec.intro", { n: memberList.length })}
             </p>
             <ul className="ec-rules">
-              <li>Respect every member.</li>
-              <li>Share knowledge, not noise.</li>
-              <li>No spam, no ads, no leaks of Elite content.</li>
+              <li>{t("ec.43")}</li>
+              <li>{t("ec.44")}</li>
+              <li>{t("ec.45")}</li>
             </ul>
           </section>
 
           <section>
-            <h2 className="ec-side-title">Shared media</h2>
+            <h2 className="ec-side-title">{t("ec.46")}</h2>
             {sharedMedia.length === 0 ? (
-              <p className="text-xs text-white/35">Images and files shared in the group appear here.</p>
+              <p className="text-xs text-white/35">{t("ec.47")}</p>
             ) : (
               <div className="ec-media-grid">
                 {sharedMedia.map((m) => {
@@ -1803,7 +1812,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
       )}
 
       {membersOpen && (
-        <Sheet title={`Members (${memberList.length})`} onClose={() => setMembersOpen(false)}>
+        <Sheet title={t("ec.members", { n: memberList.length })} onClose={() => setMembersOpen(false)}>
           <ul className="ec-list">
             {[...memberList]
               .sort((a, b) => Number(online.includes(b.id)) - Number(online.includes(a.id)))
@@ -1815,7 +1824,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
       )}
 
       {seenMsg && (
-        <Sheet title={`Seen by ${seersOf(seenMsg).length}`} onClose={() => setSeenFor(null)}>
+        <Sheet title={t("ec.seenBy", { n: seersOf(seenMsg).length })} onClose={() => setSeenFor(null)}>
           <ul className="ec-list">
             {seersOf(seenMsg).map((m) => (
               <MemberRow key={m.id} m={m} online={online.includes(m.id)} you={false} />
@@ -1973,7 +1982,7 @@ const css = `
   position:relative; z-index:1; width:56%; padding:18px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
 }
 .ec-banner-gem{ width:26px; height:26px; color:#e8ecf2; filter:drop-shadow(0 0 10px rgba(232,236,242,.8)); margin-bottom:6px; }
-.ec-banner-title{ font-family:"Cormorant Garamond",Georgia,serif; font-size:clamp(1.55rem,6.2vw,2.6rem); line-height:1; letter-spacing:.04em; font-weight:500; }
+.ec-banner-title{ font-family:"Cormorant Garamond","EB Garamond",Georgia,serif; font-size:clamp(1.55rem,6.2vw,2.6rem); line-height:1; letter-spacing:.04em; font-weight:500; }
 .ec-banner-group{ margin-top:6px; font-size:clamp(.8rem,3vw,1.1rem); letter-spacing:.55em; padding-left:.55em; color:#d6dae1; text-shadow:0 1px 0 rgba(255,255,255,.2), 0 4px 10px rgba(0,0,0,.6); }
 .ec-banner-rule{ position:relative; width:70%; height:1px; margin:12px 0 10px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent); }
 .ec-banner-rule::after{ content:""; position:absolute; left:50%; top:50%; width:7px; height:7px; transform:translate(-50%,-50%) rotate(45deg); background:linear-gradient(135deg,#fff,#7d8593); box-shadow:0 0 10px rgba(255,255,255,.8); }

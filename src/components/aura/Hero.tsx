@@ -3,10 +3,12 @@ import { useCallback, useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion, type Variants } from "motion/react";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 import emblem from "@/assets/aura-emblem.webp"; // optimized copy of the real aura.jpg artwork
 import plate from "@/assets/aura-hero-bg.webp"; // smoke, rocks and floor from the reference
 
 export default function Hero() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
@@ -37,9 +39,9 @@ export default function Hero() {
   }, [reduced]);
 
   return (
-    <section id="top" ref={ref} className="ah-hero" aria-label="AURA Academy">
+    <section id="top" ref={ref} className="ah-hero" aria-label={t("hero.ariaLabel")}>
       <style>{css}</style>
-      <h1 className="ah-sr">AURA Hair Method – The Ultimate Barber Education Academy</h1>
+      <h1 className="ah-sr">{t("hero.srTitle")}</h1>
 
       {/* ---------- cinematic environment ---------- */}
       <motion.div aria-hidden className="ah-bg" style={{ opacity: fade }}>
@@ -65,7 +67,7 @@ export default function Hero() {
           <img
             className="ah-emblem-img"
             src={emblem}
-            alt="AURA Hair Method emblem"
+            alt={t("hero.emblemAlt")}
             width={1500}
             height={2179}
             draggable={false}
@@ -88,14 +90,14 @@ export default function Hero() {
 
           <motion.div className="ah-sub-row" variants={rise}>
             <span className="ah-rule ah-rule-l" aria-hidden />
-            <p className="ah-sub">The Ultimate Barber Education Academy</p>
+            <p className="ah-sub">{t("hero.sub")}</p>
             <span className="ah-rule ah-rule-r" aria-hidden />
           </motion.div>
 
           <motion.div className="ah-cta-wrap" variants={rise}>
             <button type="button" className="ah-cta" onClick={() => navigate({ to: "/pricing" })}>
               <span className="ah-cta-sheen" aria-hidden />
-              <span className="ah-cta-label">START LEARNING</span>
+              <span className="ah-cta-label">{t("hero.cta")}</span>
               <ChevronRight className="ah-cta-arrow" strokeWidth={1.4} aria-hidden />
             </button>
           </motion.div>
@@ -103,7 +105,7 @@ export default function Hero() {
       </div>
 
       {/* ---------- scroll indicator ---------- */}
-      <button type="button" className="ah-scroll" onClick={scrollDown} aria-label="Scroll down">
+      <button type="button" className="ah-scroll" onClick={scrollDown} aria-label={t("hero.scrollDown")}>
         <span className="ah-mouse" aria-hidden>
           <i />
         </span>
@@ -119,10 +121,11 @@ export default function Hero() {
 
 const css = `
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap");
 
 .ah-hero{
   --ah-eh: clamp(300px, min(66.5svh, 122vw), 840px);   /* emblem height */
-  --ah-serif: "Cormorant Garamond", "Cormorant", "Times New Roman", Georgia, serif;
+  --ah-serif: "Cormorant Garamond", "EB Garamond", "Cormorant", "Times New Roman", Georgia, serif;
   position:relative; display:flex; flex-direction:column; align-items:center;
   width:100%; min-height:100vh; min-height:100svh; overflow:hidden;
   background:#000; color:#fff;

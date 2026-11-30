@@ -13,16 +13,9 @@ import {
 } from "motion/react";
 import { BookOpen, Scissors } from "lucide-react";
 import bookCover from "@/assets/book.png";
+import { useI18n } from "@/lib/i18n";
 
-export const CHAPTERS = [
-  "Foundations of the craft",
-  "Cutting geometry and shapes",
-  "Scissors, razor and clippers",
-  "Fades and blending",
-  "Face shapes and consultation",
-  "Styling and finishing",
-  "Clients, image and mindset",
-];
+export const CHAPTERS = ["pb.ch1", "pb.ch2", "pb.ch3", "pb.ch4", "pb.ch5", "pb.ch6", "pb.ch7"] as const;
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
 /* Book geometry (local CSS 3D coordinates, y points down) */
@@ -52,6 +45,7 @@ const boardEdgeTop = "linear-gradient(180deg, #34343a 0%, #16161a 45%, #050506 1
 const boardEdgeSide = "linear-gradient(90deg, #34343a 0%, #16161a 45%, #050506 100%)";
 
 export default function Book3D({ className = "" }: { className?: string }) {
+  const { t } = useI18n();
   const stageRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
 
@@ -105,7 +99,7 @@ export default function Book3D({ className = "" }: { className?: string }) {
       role="button"
       tabIndex={0}
       aria-pressed={open}
-      aria-label="Open or close the AURA book"
+      aria-label={t("pb.toggleAria")}
       onPointerEnter={(e) => {
         if (e.pointerType === "mouse") setHovered(true);
       }}
@@ -231,13 +225,13 @@ export default function Book3D({ className = "" }: { className?: string }) {
               className="overflow-hidden rounded-r-sm bg-[linear-gradient(90deg,#0c0c0e,#1a1a1d_10%,#111113)] p-7 pl-9"
               style={{ ...face, top: PAGE_INSET_Y, width: PAGE_W, height: PAGE_H, transform: `translateZ(${T / 2 - B - 0.5}px)` }}
             >
-              <p className="font-serif text-lg text-zinc-100">Inside</p>
+              <p className="font-serif text-lg text-zinc-100">{t("pb.inside")}</p>
               <div className="mt-2 h-px bg-gradient-to-r from-zinc-400/60 to-transparent" />
               <ol className="mt-5 space-y-3">
                 {CHAPTERS.map((c, i) => (
                   <li key={c} className="flex items-baseline gap-3 font-serif text-[11px] leading-snug text-zinc-300">
                     <span className="w-6 shrink-0 text-zinc-500">{ROMAN[i]}</span>
-                    <span>{c}</span>
+                    <span>{t(c)}</span>
                   </li>
                 ))}
               </ol>
@@ -264,7 +258,7 @@ export default function Book3D({ className = "" }: { className?: string }) {
               >
                 <img
                   src={bookCover}
-                  alt="AURA The Barbering Book cover"
+                  alt={t("pb.coverAlt")}
                   draggable={false}
                   className="absolute inset-0 h-full w-full select-none object-cover"
                 />
@@ -301,10 +295,10 @@ export default function Book3D({ className = "" }: { className?: string }) {
               >
                 <Scissors className="size-6 text-zinc-300" />
                 <p className="font-serif text-sm italic leading-relaxed text-zinc-300">
-                  For the barber who never stops learning.
+                  {t("pb.dedication")}
                 </p>
                 <div className="h-px w-16 bg-gradient-to-r from-transparent via-zinc-400 to-transparent" />
-                <p className="text-[9px] uppercase tracking-[0.35em] text-zinc-500">AURA</p>
+                <p className="text-[9px] uppercase tracking-[0.35em] text-zinc-500">{t("pb.backBrand")}</p>
               </div>
 
               <div style={{ ...face, width: W, height: B, top: -B / 2, background: boardEdgeTop, transform: `translateZ(${-B / 2}px) rotateX(90deg)` }} />
@@ -317,7 +311,7 @@ export default function Book3D({ className = "" }: { className?: string }) {
 
       <p className="absolute bottom-1 flex items-center gap-2 text-xs text-zinc-500">
         <BookOpen className="size-3.5" />
-        Hover to open the book. On touch screens, tap it.
+        {t("pb.hint")}
       </p>
     </div>
   );

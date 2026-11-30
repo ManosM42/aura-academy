@@ -15,6 +15,7 @@ import {
   FileText,
   ShieldCheck,
 } from "lucide-react";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 export const Route = createFileRoute("/review/$submissionId")({
   component: ReviewDetailPage,
@@ -28,10 +29,10 @@ const CHROME_FILL =
 const FRAME_BORDER =
   "linear-gradient(135deg, rgba(255,255,255,0.45), rgba(255,255,255,0.06) 35%, rgba(255,255,255,0.06) 65%, rgba(255,255,255,0.4))";
 
-const DECISIONS: { value: ReviewDecision; label: string }[] = [
-  { value: "passed", label: "Verified" },
-  { value: "needs_revision", label: "Needs revision" },
-  { value: "failed", label: "Not passed" },
+const DECISIONS: { value: ReviewDecision; label: TranslationKey }[] = [
+  { value: "passed", label: "db.verified" },
+  { value: "needs_revision", label: "db.needsRev" },
+  { value: "failed", label: "db.notPassed" },
 ];
 
 function Frame({ children, className = "", inner = "p-6 sm:p-8" }: { children: React.ReactNode; className?: string; inner?: string }) {
@@ -55,6 +56,7 @@ function CardTitle({ icon, children }: { icon: React.ReactNode; children: React.
 }
 
 function ReviewDetailPage() {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const { submissionId } = Route.useParams();
   const navigate = useNavigate();
@@ -121,7 +123,7 @@ function ReviewDetailPage() {
             className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-white/80 outline-none backdrop-blur-md transition-all hover:border-white/60 hover:bg-white/[0.09] hover:text-white hover:shadow-[0_0_26px_rgba(255,255,255,0.15)] focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
-            Επιστροφή στην Ουρά
+            {t("rv.1")}
           </Link>
         </motion.div>
       </motion.div>
@@ -143,7 +145,7 @@ function ReviewDetailPage() {
                 <div>
                   <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.05] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.3em] text-white/80">
                     <Sparkles className="size-3.5" />
-                    Submission Evaluation
+                    {t("rv.2")}
                   </div>
                   <h1 className="text-2xl font-extrabold sm:text-4xl">
                     <motion.span
@@ -159,24 +161,24 @@ function ReviewDetailPage() {
                       }}
                       className="inline-block drop-shadow-[0_0_26px_rgba(255,255,255,0.45)]"
                     >
-                      {data.submission.assignment?.title ?? "Υποβολή"}
+                      {data.submission.assignment?.title ?? t("rvl.1")}
                     </motion.span>
                   </h1>
                   {(data.submission.assignment as any)?.skill?.name && (
                     <p className="mt-2 text-xs font-semibold uppercase tracking-[0.25em] text-white/55">
-                      Skill: {(data.submission.assignment as any).skill.name}
+                      {t("rv.skill")} {(data.submission.assignment as any).skill.name}
                     </p>
                   )}
                   <p className="mt-3 flex items-center gap-2 text-sm text-white/50">
-                    <span className="font-medium text-white">{data.submission.student?.full_name ?? "Μαθητής"}</span>
+                    <span className="font-medium text-white">{data.submission.student?.full_name ?? t("rvl.2")}</span>
                     <span>·</span>
-                    <span>Attempt {data.submission.attempt}</span>
+                    <span>{t("rv.attempt", { n: data.submission.attempt })}</span>
                   </p>
                 </div>
 
                 {/* live result preview */}
                 <div className="min-w-[170px] rounded-2xl border border-white/10 bg-black/50 p-5 text-center">
-                  <span className="mb-3 block text-[10px] uppercase tracking-[0.3em] text-white/45">Αποτέλεσμα</span>
+                  <span className="mb-3 block text-[10px] uppercase tracking-[0.3em] text-white/45">{t("rv.3")}</span>
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={decision}
@@ -191,7 +193,7 @@ function ReviewDetailPage() {
                       }`}
                     >
                       {verified && <ShieldCheck className="size-4" />}
-                      {DECISIONS.find((d) => d.value === decision)?.label}
+                      {t(DECISIONS.find((d) => d.value === decision)?.label ?? "db.verified")}
                     </motion.span>
                   </AnimatePresence>
                 </div>
@@ -202,11 +204,11 @@ function ReviewDetailPage() {
           {/* media */}
           <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }}>
             <Frame>
-              <CardTitle icon={<FileText className="size-4" />}>Υλικό Υποβολής (Media Files)</CardTitle>
+              <CardTitle icon={<FileText className="size-4" />}>{t("rv.4")}</CardTitle>
               <div className="grid gap-5 md:grid-cols-3">
-                <MediaColumn title="Before" paths={data.submission.before_media} />
-                <MediaColumn title="Process" paths={data.submission.process_media} />
-                <MediaColumn title="After" paths={data.submission.after_media} />
+                <MediaColumn title={t("rv.5")} paths={data.submission.before_media} />
+                <MediaColumn title={t("rv.6")} paths={data.submission.process_media} />
+                <MediaColumn title={t("rv.7")} paths={data.submission.after_media} />
               </div>
             </Frame>
           </motion.div>
@@ -214,12 +216,12 @@ function ReviewDetailPage() {
           {/* context */}
           <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }}>
             <Frame>
-              <CardTitle icon={<Award className="size-4" />}>Αναφορά Μαθητή & Πλαισίου</CardTitle>
+              <CardTitle icon={<Award className="size-4" />}>{t("rv.8")}</CardTitle>
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <Reasoning label="Client context" value={data.submission.client_context} />
-                <Reasoning label="Παρατηρήσεις" value={data.submission.observations} />
-                <Reasoning label="Τεχνική" value={data.submission.technique} />
-                <Reasoning label="Αυτο-αξιολόγηση" value={data.submission.self_evaluation} />
+                <Reasoning label={t("rv.9")} value={data.submission.client_context} />
+                <Reasoning label={t("rv.10")} value={data.submission.observations} />
+                <Reasoning label={t("rv.11")} value={data.submission.technique} />
+                <Reasoning label={t("rv.12")} value={data.submission.self_evaluation} />
               </div>
             </Frame>
           </motion.div>
@@ -227,27 +229,27 @@ function ReviewDetailPage() {
           {/* feedback + decision */}
           <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }}>
             <Frame>
-              <CardTitle icon={<CheckCircle2 className="size-4" />}>Φόρμα Ανατροφοδότησης & Απόφασης</CardTitle>
+              <CardTitle icon={<CheckCircle2 className="size-4" />}>{t("rv.13")}</CardTitle>
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <Labeled label="Δυνατά σημεία">
-                  <textarea rows={3} className={field} placeholder="Γράψτε τα θετικά στοιχεία της εργασίας..." value={text.strengths} onChange={(e) => setText({ ...text, strengths: e.target.value })} />
+                <Labeled label={t("rv.14")}>
+                  <textarea rows={3} className={field} placeholder={t("rv.15")} value={text.strengths} onChange={(e) => setText({ ...text, strengths: e.target.value })} />
                 </Labeled>
-                <Labeled label="Τεχνικά κενά">
-                  <textarea rows={3} className={field} placeholder="Επισημάνετε τεχνικές αδυναμίες..." value={text.technical_gaps} onChange={(e) => setText({ ...text, technical_gaps: e.target.value })} />
+                <Labeled label={t("rv.16")}>
+                  <textarea rows={3} className={field} placeholder={t("rv.17")} value={text.technical_gaps} onChange={(e) => setText({ ...text, technical_gaps: e.target.value })} />
                 </Labeled>
-                <Labeled label="Κενά μεθόδου">
-                  <textarea rows={3} className={field} placeholder="Σημεία βελτίωσης στη μεθοδολογία..." value={text.method_gaps} onChange={(e) => setText({ ...text, method_gaps: e.target.value })} />
+                <Labeled label={t("rv.18")}>
+                  <textarea rows={3} className={field} placeholder={t("rv.19")} value={text.method_gaps} onChange={(e) => setText({ ...text, method_gaps: e.target.value })} />
                 </Labeled>
-                <Labeled label="Επόμενες ενέργειες">
-                  <textarea rows={3} className={field} placeholder="Τι πρέπει να προσέξει στην επόμενη προσπάθεια..." value={text.next_actions} onChange={(e) => setText({ ...text, next_actions: e.target.value })} />
+                <Labeled label={t("rv.20")}>
+                  <textarea rows={3} className={field} placeholder={t("rv.21")} value={text.next_actions} onChange={(e) => setText({ ...text, next_actions: e.target.value })} />
                 </Labeled>
               </div>
 
               {/* decision picker */}
               <div className="mt-8">
-                <span className="mb-3 block text-xs font-semibold uppercase tracking-[0.25em] text-white/45">Τελική Απόφαση</span>
-                <div role="radiogroup" aria-label="Τελική Απόφαση" className="grid gap-2 rounded-2xl border border-white/10 bg-black/50 p-1.5 sm:grid-cols-3">
+                <span className="mb-3 block text-xs font-semibold uppercase tracking-[0.25em] text-white/45">{t("rv.22")}</span>
+                <div role="radiogroup" aria-label={t("rv.23")} className="grid gap-2 rounded-2xl border border-white/10 bg-black/50 p-1.5 sm:grid-cols-3">
                   {DECISIONS.map((d) => {
                     const on = decision === d.value;
                     return (
@@ -268,7 +270,7 @@ function ReviewDetailPage() {
                             transition={{ type: "spring", stiffness: 380, damping: 32 }}
                           />
                         )}
-                        <span className="relative">{d.label}</span>
+                        <span className="relative">{t(d.label)}</span>
                       </button>
                     );
                   })}
@@ -305,7 +307,7 @@ function ReviewDetailPage() {
                 />
               )}
               <CheckCircle2 className="relative size-5" />
-              <span className="relative">{busy ? "Καταχώρηση..." : "Καταχώρηση Αξιολόγησης"}</span>
+              <span className="relative">{busy ? t("rvl.3") : t("rvl.4")}</span>
             </motion.button>
           </motion.div>
         </motion.div>

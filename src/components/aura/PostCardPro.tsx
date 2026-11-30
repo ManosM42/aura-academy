@@ -7,6 +7,7 @@ import {
   isStaffRole,
   type AcademyPost,
 } from "@/lib/queries";
+import { useI18n, tNow, getLocale } from "@/lib/i18n";
 
 const ROLE_LABEL: Record<string, string> = {
   student: "Student",
@@ -26,13 +27,13 @@ function initials(name: string | null) {
 function timeAgo(iso: string) {
   const diffMs = Date.now() - new Date(iso).getTime();
   const mins = Math.floor(diffMs / 60000);
-  if (mins < 1) return "τώρα";
-  if (mins < 60) return `${mins}λ`;
+  if (mins < 1) return tNow("tm.now");
+  if (mins < 60) return tNow("tm.m", { n: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}ω`;
+  if (hours < 24) return tNow("tm.h", { n: hours });
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}μ`;
-  return new Date(iso).toLocaleDateString("el-GR");
+  if (days < 7) return tNow("tm.d", { n: days });
+  return new Date(iso).toLocaleDateString(getLocale());
 }
 
 function Avatar({
@@ -77,6 +78,7 @@ export default function PostCardPro({
   currentUserRole: string;
   onChanged: () => void;
 }) {
+  const { t } = useI18n();
   const [showComments, setShowComments] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -109,7 +111,7 @@ export default function PostCardPro({
   }
 
   async function handleDelete() {
-    if (!confirm("Διαγραφή αυτής της ανάρτησης;")) return;
+    if (!confirm(t("pcpl.1"))) return;
     setBusy(true);
     try {
       await deleteAcademyPost(post.id);
@@ -143,7 +145,7 @@ export default function PostCardPro({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[15px] font-semibold tracking-tight text-white">
-              {post.author?.full_name ?? "Άγνωστος"}
+              {post.author?.full_name ?? t("pcpl.2")}
             </span>
             {authorIsStaff && (
               <span
@@ -163,7 +165,7 @@ export default function PostCardPro({
           <button
             onClick={handleDelete}
             disabled={busy}
-            title="Διαγραφή"
+            title={t("pcp.1")}
             className="rounded-lg p-1.5 text-neutral-500 opacity-0 transition hover:bg-white/10 hover:text-rose-300 disabled:opacity-30 group-hover:opacity-100"
           >
             <Trash2 size={15} />
@@ -203,7 +205,7 @@ export default function PostCardPro({
           className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.02] px-3.5 py-1.5 text-xs font-medium text-neutral-400 transition hover:border-white/20 hover:text-white"
         >
           <MessageCircle size={14} />
-          {post.comments.length > 0 ? post.comments.length : "Σχόλιο"}
+          {post.comments.length > 0 ? post.comments.length : t("pcpl.3")}
         </button>
       </div>
 
@@ -231,7 +233,7 @@ export default function PostCardPro({
                 <div className="min-w-0 flex-1 rounded-2xl bg-white/[0.04] px-3.5 py-2.5">
                   <div className="flex items-center gap-1.5">
                     <p className="text-xs font-semibold text-neutral-200">
-                      {c.author?.full_name ?? "Άγνωστος"}
+                      {c.author?.full_name ?? t("pcpl.2")}
                     </p>
                     {c.author && isStaffRole(c.author.role) && (
                       <Crown size={10} className="fill-amber-300 text-amber-300" />
@@ -249,7 +251,7 @@ export default function PostCardPro({
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleComment()}
-              placeholder="Γράψε ένα σχόλιο…"
+              placeholder={t("pcp.2")}
               className="w-full rounded-full border border-white/10 bg-black/40 px-4 py-2.5 text-sm text-white outline-none transition focus:border-white/30"
             />
             <button

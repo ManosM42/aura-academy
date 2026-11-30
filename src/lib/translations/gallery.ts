@@ -1,0 +1,38 @@
+// Auto-organised translations: gallery
+export const galleryEl = {
+  "gl.1": "Portfolio",
+  "gl.2": "Η Γκαλερί των Barbers",
+  "gl.3": "Η ΛURΛ είναι το σπίτι των barbers που ζουν για την τέχνη τους. Αυτοί είναι οι άνθρωποι, η δουλειά και οι στιγμές πίσω από την ακαδημία μας. Άνοιξε οποιοδήποτε έργο για να το δεις σε πλήρη οθόνη.",
+  "gl.4": "Πρόσθεσε τα p1.jpg έως p31.jpg και p.mp4, p2.mp4 έως p8.mp4 στο src/assets για να γεμίσει η γκαλερί.",
+  "gl.5": "Η καρέκλα σου σε περιμένει.",
+  "gl.6": "Εκπαιδεύσου στην πράξη με τον Θεόπιστο και γίνε μέρος της ιστορίας ΛURΛ, δια ζώσης ή online.",
+  "gl.7": "Κλείσε σεμινάριο",
+  "gl.8": "Online σεμινάρια",
+  "gl.9": "Βίντεο",
+  "gl.10": "Ο τρόπος ΛURΛ",
+  "gl.11": "Το barbering είναι κάτι παραπάνω από ένα κούρεμα. Είναι αυτοπεποίθηση, εμπιστοσύνη και τέχνη, πελάτη με πελάτη.",
+  "gl.12": "Προβολή γκαλερί",
+  "gl.13": "ΛURΛ Barber Academy",
+  "gl.14": "Κλείσιμο",
+  "gl.15": "Προηγούμενο",
+  "gl.16": "Επόμενο",
+} as const;
+
+export const galleryEn: Record<keyof typeof galleryEl, string> = {
+  "gl.1": "Portfolio",
+  "gl.2": "Barbers' Gallery",
+  "gl.3": "ΛURΛ is a home for barbers who live for the craft. These are the people, the work and the moments behind our academy. Open any piece to view it full screen.",
+  "gl.4": "Add p1.jpg to p31.jpg and p.mp4, p2.mp4 to p8.mp4 in src/assets to fill the gallery.",
+  "gl.5": "Your chair is waiting.",
+  "gl.6": "Train hands-on with Theopistos and become part of the ΛURΛ story, in person or online.",
+  "gl.7": "Book a seminar",
+  "gl.8": "Online seminars",
+  "gl.9": "Film",
+  "gl.10": "The ΛURΛ way",
+  "gl.11": "Barbering is more than a haircut. It is confidence, trust and craft, delivered one client at a time.",
+  "gl.12": "Gallery viewer",
+  "gl.13": "ΛURΛ Barber Academy",
+  "gl.14": "Close",
+  "gl.15": "Previous",
+  "gl.16": "Next",
+};

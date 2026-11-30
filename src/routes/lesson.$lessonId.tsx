@@ -7,12 +7,14 @@ import {
 } from "@/lib/queries";
 import { useAsync } from "@/lib/useAsync";
 import { ErrorState, LoadingSkeleton } from "@/components/aura/States";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/lesson/$lessonId")({
   component: LessonPage,
 });
 
 function LessonPage() {
+  const { t, locale } = useI18n();
   const { lessonId } = Route.useParams();
   const lesson = useAsync(() => getLesson(lessonId), [lessonId]);
   const progress = useAsync(() => getLessonProgress(lessonId), [lessonId]);
@@ -37,9 +39,9 @@ function LessonPage() {
         completed: markComplete || completed,
       });
       if (markComplete) setCompleted(true);
-      setSavedAt(new Date().toLocaleTimeString("el-GR"));
+      setSavedAt(new Date().toLocaleTimeString(locale));
     } catch (e) {
-      alert("Αποτυχία αποθήκευσης: " + (e as Error).message);
+      alert(t("lsl.1") + (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -74,14 +76,14 @@ function LessonPage() {
             </div>
           ) : (
             <div className="rounded-xl border border-white/10 bg-white/[0.02] p-8 text-center text-sm text-white/50">
-              Δεν υπάρχει βίντεο για αυτό το μάθημα.
+              {t("ls.1")}
             </div>
           )}
 
           {lesson.data.resources.length > 0 && (
             <section className="mt-6">
               <h2 className="mb-2 text-sm font-medium text-white/70">
-                Resources
+                {t("ls.2")}
               </h2>
               <ul className="space-y-1">
                 {lesson.data.resources.map((r, i) => (
@@ -103,7 +105,7 @@ function LessonPage() {
           {lesson.data.transcript && (
             <details className="mt-6 rounded-xl border border-white/10 bg-white/[0.02] p-5">
               <summary className="cursor-pointer text-sm font-medium text-white/70">
-                Transcript
+                {t("ls.3")}
               </summary>
               <p className="mt-3 whitespace-pre-wrap text-sm text-white/60">
                 {lesson.data.transcript}
@@ -113,13 +115,13 @@ function LessonPage() {
 
           <section className="mt-6">
             <h2 className="mb-2 text-sm font-medium text-white/70">
-              Οι σημειώσεις μου
+              {t("ls.4")}
             </h2>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={4}
-              placeholder="Κράτα σημειώσεις για αυτό το μάθημα…"
+              placeholder={t("ls.5")}
               className="w-full rounded-xl border border-white/10 bg-black/40 p-4 text-sm text-white/90 outline-none focus:border-white/30"
             />
           </section>
@@ -130,18 +132,18 @@ function LessonPage() {
               disabled={saving}
               className="rounded-lg border border-white/15 px-4 py-2 text-sm text-white/80 transition hover:bg-white/10 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
-              {saving ? "Αποθήκευση…" : "Αποθήκευση σημειώσεων"}
+              {saving ? t("lsl.2") : t("lsl.3")}
             </button>
             <button
               onClick={() => handleSave(true)}
               disabled={saving || completed}
               className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-white/90 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
-              {completed ? "✓ Ολοκληρωμένο" : "Σήμανση ως ολοκληρωμένο"}
+              {completed ? t("lsl.4") : t("lsl.5")}
             </button>
             {savedAt && (
               <span className="text-xs text-white/40">
-                Αποθηκεύτηκε {savedAt}
+                {t("rx.saved", { time: savedAt })}
               </span>
             )}
           </div>
@@ -151,7 +153,7 @@ function LessonPage() {
               to="/dashboard"
               className="text-xs text-white/50 transition hover:text-white/80"
             >
-              ← Πίσω στο Dashboard
+              {t("ls.6")}
             </Link>
           </div>
         </>

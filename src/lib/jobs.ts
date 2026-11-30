@@ -97,7 +97,7 @@ export function applyMailto(job: JobListing, applicant: { name: string; email: s
   const body = [
     "Καλησπέρα σας,",
     "",
-    `Ονομάζομαι ${applicant.name} και ενδιαφέρομαι για τη θέση «${job.title}» στο ${job.shop_name} (${job.city}), την οποία είδα μέσω του AURA Academy.`,
+    `Ονομάζομαι ${applicant.name} και ενδιαφέρομαι για τη θέση «${job.title}» στο ${job.shop_name} (${job.city}), την οποία είδα μέσω της ΛURΛ Academy.`,
     "",
     "Θα χαρώ να σας γνωρίσω και να σας στείλω βιογραφικό / portfolio με δουλειές μου.",
     "",

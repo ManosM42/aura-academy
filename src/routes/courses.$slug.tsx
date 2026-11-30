@@ -9,9 +9,10 @@ import { getCourseForPlay, getStepVideoUrl } from "@/lib/courses";
 import { COURSE_CATEGORIES } from "@/lib/courses.types";
 import { getPlan } from "@/lib/plans";
 import { useAsync } from "@/lib/useAsync";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/courses/$slug")({
-  head: () => ({ meta: [{ title: "AURA — Video" }] }),
+  head: () => ({ meta: [{ title: "ΛURΛ — Video" }] }),
   component: CourseVideoPage,
 });
 
@@ -59,6 +60,7 @@ function Backdrop() {
 /* ------------------------------------------------------------------ */
 
 function CourseVideoPage() {
+  const { t } = useI18n();
   const { slug } = Route.useParams();
   const { data, error, loading } = useAsync(() => getCourseForPlay(slug), [slug]);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
@@ -82,7 +84,7 @@ function CourseVideoPage() {
       .catch((err) => {
         if (!cancelled) {
           setVideoUrl(null);
-          setVideoError(err instanceof Error ? err.message : "Το preview απέτυχε.");
+          setVideoError(err instanceof Error ? err.message : t("csl.1"));
         }
       });
     return () => {
@@ -130,15 +132,15 @@ function CourseVideoPage() {
           className="relative z-10 flex flex-col items-center gap-4"
         >
           <motion.h1 variants={rise} className="cv-title text-3xl font-bold tracking-tight">
-            Δεν βρέθηκε
+            {t("cs.1")}
           </motion.h1>
           <motion.p variants={rise} className="text-sm text-white/50">
-            {error instanceof Error ? error.message : "Άγνωστο σφάλμα."}
+            {error instanceof Error ? error.message : t("csl.2")}
           </motion.p>
           <motion.div variants={rise}>
             <Link to="/courses" className="cv-back mt-4">
               <ArrowLeft className="size-4" />
-              ΟΛΑ ΤΑ VIDEOS
+              {t("cs.2")}
             </Link>
           </motion.div>
         </motion.div>
@@ -165,7 +167,7 @@ function CourseVideoPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <Link to="/courses" className="cv-back">
             <ArrowLeft className="size-4" />
-            ΟΛΑ ΤΑ VIDEOS
+            {t("cs.3")}
           </Link>
           <div className="flex items-center gap-2">
             {plan ? <span className="cv-chip cv-chip-plan">{plan.name}</span> : null}
@@ -193,13 +195,13 @@ function CourseVideoPage() {
           </motion.h1>
 
           <motion.p variants={rise} className="max-w-sm text-sm leading-relaxed text-white/55">
-            Αυτό το video χρειάζεται πλάνο{" "}
-            <span className="text-white">{plan?.name ?? course.required_plan}</span> ή ανώτερο.
+            {t("cs.needs")}{" "}
+            <span className="text-white">{plan?.name ?? course.required_plan}</span> {t("cs.4")}
           </motion.p>
 
           <motion.div variants={rise}>
             <Link to="/pricing">
-              <ChromeButton type="button">ΔΕΣ ΤΑ ΠΛΑΝΑ</ChromeButton>
+              <ChromeButton type="button">{t("cs.5")}</ChromeButton>
             </Link>
           </motion.div>
         </motion.div>
@@ -234,7 +236,7 @@ function CourseVideoPage() {
                       <>
                         <span className="cv-spinner" aria-hidden />
                         <span className="text-xs uppercase tracking-[0.3em] text-white/40">
-                          Φόρτωση βίντεο
+                          {t("cs.8")}
                         </span>
                       </>
                     ) : (
@@ -242,7 +244,7 @@ function CourseVideoPage() {
                         <div className="cv-play" aria-hidden>
                           <Play className="size-6 text-white/60" />
                         </div>
-                        <span className="text-sm text-white/35">Δεν έχει ανέβει ακόμη βίντεο.</span>
+                        <span className="text-sm text-white/35">{t("cs.9")}</span>
                       </>
                     )}
                   </div>
@@ -260,7 +262,7 @@ function CourseVideoPage() {
                 <div className="mb-5 flex items-center gap-3">
                   <Sparkles className="size-4 text-white/60" />
                   <span className="chrome-text text-[11px] font-semibold uppercase tracking-[0.45em]">
-                    Aura
+                    {t("cs.10")}
                   </span>
                   <span className="h-px flex-1 bg-gradient-to-r from-white/25 to-transparent" aria-hidden />
                 </div>

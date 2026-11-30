@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { useAuraChat } from "./useAuraChat";
 import { useMediaQuery } from "./useLockedViewport";
+import { useI18n } from "@/lib/i18n";
 
 // Το βαρύ κομμάτι (χαρακτήρας, lip-sync, chat) κατεβαίνει μόνο όταν ο χρήστης ανοίξει το widget
 const AuraWidgetPanel = lazy(() => import("./AuraWidgetPanel"));
@@ -27,6 +28,7 @@ export default function AuraWidget() {
 }
 
 function WidgetInner({ pathname }: { pathname: string }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(false);
   const [hint, setHint] = useState(false);
@@ -103,14 +105,14 @@ function WidgetInner({ pathname }: { pathname: string }) {
         <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 z-[80] md:right-5">
           {hint && !open && (
             <span className="aura-hint pointer-events-none absolute right-[72px] top-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-xs font-medium text-black shadow-lg">
-              Ρώτα την AURA
+              {t("widget.ask")}
             </span>
           )}
 
           <button
             type="button"
             onClick={open ? closeWidget : openWidget}
-            aria-label={open ? "Κλείσιμο AURA AI" : "Άνοιγμα AURA AI"}
+            aria-label={open ? t("widget.close") : t("widget.open")}
             aria-expanded={open}
             className="group relative block size-[60px] rounded-full bg-gradient-to-b from-zinc-100 via-zinc-400 to-zinc-700 p-[2px] shadow-[0_10px_30px_rgba(0,0,0,0.6),0_0_30px_rgba(170,190,235,0.25)] outline-none transition duration-300 hover:scale-105 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-95"
           >

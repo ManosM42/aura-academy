@@ -4,6 +4,7 @@ import {
   Camera, Images, Loader2, X, Type, Pencil, Music2, Sparkles, Check, Trash2,
 } from "lucide-react";
 import { createStory } from "@/lib/queries";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 function makeId(): string {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -32,13 +33,13 @@ interface StrokePoint { x: number; y: number }
 interface Stroke { color: string; width: number; points: StrokePoint[] }
 
 const FILTERS: { name: string; css: string }[] = [
-  { name: "Κανονικό", css: "none" },
+  { name: "csf.0", css: "none" },
   { name: "Clarendon", css: "contrast(1.2) saturate(1.35) brightness(1.05)" },
-  { name: "Ζωηρό", css: "saturate(1.6) contrast(1.1)" },
-  { name: "Θερμό", css: "sepia(0.25) saturate(1.3) brightness(1.05)" },
-  { name: "Ψυχρό", css: "hue-rotate(-10deg) saturate(1.15) brightness(1.02)" },
+  { name: "csf.2", css: "saturate(1.6) contrast(1.1)" },
+  { name: "csf.3", css: "sepia(0.25) saturate(1.3) brightness(1.05)" },
+  { name: "csf.4", css: "hue-rotate(-10deg) saturate(1.15) brightness(1.02)" },
   { name: "Noir", css: "grayscale(1) contrast(1.15)" },
-  { name: "Ξεθωριασμένο", css: "contrast(0.9) brightness(1.1) saturate(0.75)" },
+  { name: "csf.6", css: "contrast(0.9) brightness(1.1) saturate(0.75)" },
 ];
 
 
@@ -54,6 +55,7 @@ export default function CreateStoryModal({
   onClose: () => void;
   onCreated: () => void;
 }) {
+  const { t } = useI18n();
   const [file, setFile] = useState<File | null>(null);
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -306,7 +308,7 @@ export default function CreateStoryModal({
 
     return new Promise((resolve, reject) => {
       canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error("Αποτυχία εξαγωγής εικόνας."))),
+        (blob) => (blob ? resolve(blob) : reject(new Error(t("csml.1")))),
         "image/jpeg",
         0.92,
       );
@@ -364,7 +366,7 @@ export default function CreateStoryModal({
                 <X size={16} />
               </button>
               <h2 className="mb-5 text-sm font-bold uppercase tracking-[0.2em] text-white">
-                Νέο Story
+                {t("csm.1")}
               </h2>
               <div className="grid grid-cols-2 gap-3">
                 <button
@@ -372,14 +374,14 @@ export default function CreateStoryModal({
                   className="flex flex-col items-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] py-8 text-white/80 transition hover:border-white/40 hover:bg-white/[0.08] hover:text-white"
                 >
                   <Camera size={22} />
-                  <span className="text-xs font-medium">Κάμερα</span>
+                  <span className="text-xs font-medium">{t("csm.2")}</span>
                 </button>
                 <button
                   onClick={() => libraryInputRef.current?.click()}
                   className="flex flex-col items-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] py-8 text-white/80 transition hover:border-white/40 hover:bg-white/[0.08] hover:text-white"
                 >
                   <Images size={22} />
-                  <span className="text-xs font-medium">Βιβλιοθήκη</span>
+                  <span className="text-xs font-medium">{t("csm.3")}</span>
                 </button>
                 <input ref={cameraInputRef} type="file" accept="image/*,video/*" capture="environment" className="hidden" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
                 <input ref={libraryInputRef} type="file" accept="image/*,video/*" className="hidden" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
@@ -412,7 +414,7 @@ export default function CreateStoryModal({
 
               {isVideo && (
                 <p className="z-20 px-4 pt-2 text-center text-[11px] text-white/40">
-                  Κείμενο, σχέδιο και φίλτρα είναι διαθέσιμα μόνο για φωτογραφίες.
+                  {t("csm.5")}
                 </p>
               )}
 
@@ -482,7 +484,7 @@ export default function CreateStoryModal({
                       autoFocus
                       value={draftText}
                       onChange={(e) => setDraftText(e.target.value)}
-                      placeholder="Πρόσθεσε κείμενο…"
+                      placeholder={t("csm.6")}
                       className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-center text-white outline-none placeholder:text-white/40"
                     />
                     <div className="flex items-center justify-center gap-2">
@@ -505,7 +507,7 @@ export default function CreateStoryModal({
                       onClick={addTextLayer}
                       className="mx-auto flex items-center gap-1 rounded-full bg-white px-5 py-2 text-xs font-bold uppercase text-black"
                     >
-                      <Check size={14} /> Ολοκλήρωση
+                      <Check size={14} /> {t("csm.8")}
                     </button>
                   </div>
                 )}
@@ -536,13 +538,13 @@ export default function CreateStoryModal({
                         disabled={strokes.length === 0}
                         className="flex items-center gap-1 rounded-full border border-white/25 px-4 py-1.5 text-[11px] text-white/80 disabled:opacity-30"
                       >
-                        <Trash2 size={12} /> Αναίρεση
+                        <Trash2 size={12} /> {t("csm.9")}
                       </button>
                       <button
                         onClick={() => setTool(null)}
                         className="flex items-center gap-1 rounded-full bg-white px-5 py-1.5 text-[11px] font-bold uppercase text-black"
                       >
-                        <Check size={12} /> Έτοιμο
+                        <Check size={12} /> {t("csm.10")}
                       </button>
                     </div>
                   </div>
@@ -573,14 +575,14 @@ export default function CreateStoryModal({
                 {tool === "music" && (
                   <div className="space-y-3">
                     <p className="text-center text-[11px] text-white/50">
-                      Ανέβασε δικό σου κομμάτι — δεν υποστηρίζεται αναζήτηση σε κατάλογο τραγουδιών.
+                      {t("csm.11")}
                     </p>
                     {!audioFile ? (
                       <button
                         onClick={() => audioInputRef.current?.click()}
                         className="mx-auto flex items-center gap-2 rounded-full border border-white/25 px-5 py-2 text-xs font-bold uppercase text-white/80 hover:border-white/50"
                       >
-                        <Music2 size={14} /> Επιλογή αρχείου ήχου
+                        <Music2 size={14} /> {t("csm.12")}
                       </button>
                     ) : (
                       <div className="flex items-center justify-between rounded-lg border border-white/15 bg-white/[0.05] px-3 py-2">
@@ -614,7 +616,7 @@ export default function CreateStoryModal({
                         onClick={() => setTool(null)}
                         className="rounded-full bg-white px-5 py-1.5 text-[11px] font-bold uppercase text-black"
                       >
-                        Έτοιμο
+                        {t("csm.13")}
                       </button>
                     </div>
                   </div>
@@ -629,7 +631,7 @@ export default function CreateStoryModal({
                       className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-xs font-bold uppercase tracking-wider text-black transition hover:bg-white/90 disabled:opacity-40"
                     >
                       {busy && <Loader2 size={14} className="animate-spin" />}
-                      Το Story σου
+                      {t("fx.yourStory")}
                     </button>
                   </>
                 )}

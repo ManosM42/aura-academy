@@ -5,23 +5,25 @@ import { AnimatePresence, motion } from "motion/react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/useAuth";
 import { isAdminRole, isStaffRole } from "@/lib/roles";
+import { useI18n, type TranslationKey } from "@/lib/i18n";
+import LanguageToggle from "@/components/aura/LanguageToggle";
 import logo from "@/assets/logo.jpg";
 
 interface NavItem {
   to: string;
-  label: string;
+  label: TranslationKey;
 }
 
 const PUBLIC_LINKS: NavItem[] = [
-  { to: "/about", label: "About" },
-  { to: "/contact", label: "Contact" },
-  { to: "/method", label: "Method" },
-  { to: "/pricing", label: "Pricing" },
-  { to: "/seminars", label: "Book Your Seminars" },
-  { to: "/online-seminars", label: "Online Seminars" },
-  { to: "/gallery", label: "Gallery" },
-  { to: "/book", label: "Order Book" },
-  { to: "/ai", label: "AURA AI demo" },
+  { to: "/about", label: "nav.link.about" },
+  { to: "/contact", label: "nav.link.contact" },
+  { to: "/method", label: "nav.link.method" },
+  { to: "/pricing", label: "nav.link.pricing" },
+  { to: "/seminars", label: "nav.link.seminars" },
+  { to: "/online-seminars", label: "nav.link.onlineSeminars" },
+  { to: "/gallery", label: "nav.link.gallery" },
+  { to: "/book", label: "nav.link.book" },
+  { to: "/ai", label: "nav.link.ai" },
 ];
 
 function UserAvatar({
@@ -33,6 +35,8 @@ function UserAvatar({
   alt?: string | null;
   size?: string;
 }) {
+  const { t } = useI18n();
+  const avatarFallbackAlt = t("nav.avatarAlt");
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -62,7 +66,7 @@ function UserAvatar({
   return (
     <img
       src={src}
-      alt={alt || "Avatar"}
+      alt={alt || avatarFallbackAlt}
       onError={() => setError(true)}
       className={`${size} rounded-full border border-white/20 object-cover shadow-[0_0_12px_rgba(255,255,255,0.1)] transition-transform duration-300 group-hover:scale-105 group-hover:border-white/50`}
     />
@@ -71,6 +75,7 @@ function UserAvatar({
 
 export function Navbar() {
   const router = useRouter();
+  const { t } = useI18n();
   const { session, profile, user: authUser } = useAuth();
   const user = authUser ?? session?.user ?? null;
   const [open, setOpen] = useState(false);
@@ -111,31 +116,32 @@ export function Navbar() {
     router.navigate({ to: "/" });
   }
 
-  const links: NavItem[] = useMemo(() => {
+  const links = useMemo<NavItem[]>(() => {
     if (!user) return PUBLIC_LINKS;
-    return [
-      { to: "/dashboard", label: "Dashboard" },
-      { to: "/courses", label: "Courses" },
-      { to: "/academy", label: "Academy" },
-      { to: "/elite", label: "Elite Community" },
-      { to: "/messages", label: "Messages" },
-      { to: "/portfolios", label: "Portfolios" },
-      { to: "/seminars", label: "Book Your Seminars" },
-      { to: "/online-seminars", label: "Online Seminars" },
-      { to: "/gallery", label: "Gallery" },
-      { to: "/book", label: "Order Book" },
-      { to: "/find-job", label: "Find Job" },
-      { to: "/ai", label: "AURA AI demo" },
+    const authed = [
+      { to: "/dashboard", label: "nav.link.dashboard" },
+      { to: "/courses", label: "nav.link.courses" },
+      { to: "/academy", label: "nav.link.academy" },
+      { to: "/elite", label: "nav.link.elite" },
+      { to: "/messages", label: "nav.link.messages" },
+      { to: "/portfolios", label: "nav.link.portfolios" },
+      { to: "/seminars", label: "nav.link.seminars" },
+      { to: "/online-seminars", label: "nav.link.onlineSeminars" },
+      { to: "/gallery", label: "nav.link.gallery" },
+      { to: "/book", label: "nav.link.book" },
+      { to: "/find-job", label: "nav.link.findJob" },
+      { to: "/ai", label: "nav.link.ai" },
 
 
-      ...(staff ? [{ to: "/review", label: "Review Queue" }] : []),
+      ...(staff ? [{ to: "/review", label: "nav.link.reviewQueue" }] : []),
       ...(admin
         ? [
-            { to: "/admin", label: "Admin Panel" },
-            { to: "/admin/inbox", label: "Inbox" },
+            { to: "/admin", label: "nav.link.admin" },
+            { to: "/admin/inbox", label: "nav.link.inbox" },
           ]
         : []),
-    ];
+    ] as NavItem[];
+    return authed;
   }, [user, staff, admin]);
 
   const avatarSrc =
@@ -160,20 +166,20 @@ export function Navbar() {
         ].join(" ")}
       >
         <nav
-          aria-label="Main Navigation"
+          aria-label={t("nav.mainNav")}
           className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8"
         >
           {/* Brand Logo */}
           <Link
             to="/"
             className="flex items-center gap-3.5 group notranslate"
-            aria-label="Home"
+            aria-label={t("nav.home")}
           >
             <div className="relative flex items-center justify-center">
               <div className="absolute inset-0 rounded-full bg-white/10 blur-sm opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
               <img
                 src={logo}
-                alt="AURA"
+                alt="ΛURΛ"
                 aria-hidden
                 className="relative h-11 w-11 rounded-full border border-white/20 object-cover shadow-[0_0_15px_rgba(255,255,255,0.08)] transition-transform duration-300 group-hover:scale-105"
               />
@@ -184,20 +190,20 @@ export function Navbar() {
                 ΛURΛ
               </span>
               <span className="inline-block origin-left scale-x-110 text-[9px] font-extralight tracking-[0.35em] text-neutral-400 uppercase mt-1 leading-none">
-                HAIR METHOD
+                {t("nav.brandSub")}
               </span>
             </div>
           </Link>
 
           {/* Right Header Actions */}
           <div className="flex items-center gap-3">
-            
+            <LanguageToggle className="scale-90 sm:scale-100" />
 
             {user ? (
               <Link
                 to="/profile"
                 className="group relative flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                aria-label="View Profile"
+                aria-label={t("nav.viewProfile")}
               >
                 <UserAvatar src={avatarSrc} alt={displayName} size="h-9 w-9" />
               </Link>
@@ -206,7 +212,7 @@ export function Navbar() {
                 to="/pricing"
                 className="hidden rounded-full border border-white/20 px-5 py-2 text-[10px] font-extralight uppercase tracking-[0.35em] text-neutral-100 transition-all duration-300 scale-x-105 hover:-translate-y-0.5 hover:border-white/45 hover:shadow-[0_0_24px_-8px_rgba(255,255,255,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:inline-flex"
               >
-                Start
+                {t("nav.start")}
               </Link>
             )}
 
@@ -214,7 +220,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              aria-label={open ? "Close Menu" : "Open Menu"}
+              aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
               aria-expanded={open}
               aria-controls="aura-nav-panel"
               className="chrome-surface group flex h-10 w-10 items-center justify-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
@@ -252,7 +258,7 @@ export function Navbar() {
           <>
             <motion.button
               type="button"
-              aria-label="Close Menu"
+              aria-label={t("nav.closeMenu")}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -274,12 +280,12 @@ export function Navbar() {
             >
               <div className="flex items-center justify-between">
                 <span className="inline-block scale-x-110 origin-left text-[10px] font-extralight uppercase tracking-[0.4em] text-neutral-500">
-                  Menu
+                  {t("nav.menu")}
                 </span>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Close Menu"
+                  aria-label={t("nav.closeMenu")}
                   className="chrome-surface flex h-9 w-9 items-center justify-center rounded-lg text-lg leading-none text-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                 >
                   ✕
@@ -300,10 +306,10 @@ export function Navbar() {
                   />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-extralight text-neutral-100">
-                      {displayName || "My Profile"}
+                      {displayName || t("nav.myProfile")}
                     </span>
                     <span className="block text-[10px] font-extralight uppercase tracking-[0.2em] text-neutral-500">
-                      View Profile
+                      {t("nav.viewProfile")}
                     </span>
                   </span>
                 </Link>
@@ -325,7 +331,7 @@ export function Navbar() {
                       ].join(" ")}
                     >
                       <span className="inline-block scale-x-110 origin-left text-xs font-extralight uppercase tracking-[0.3em]">
-                        {item.label}
+                        {t(item.label)}
                       </span>
                       <span
                         aria-hidden
@@ -339,13 +345,16 @@ export function Navbar() {
               </ul>
 
               <div className="mt-6 border-t border-white/10 pt-5">
+                <div className="mb-5 flex justify-center">
+                  <LanguageToggle />
+                </div>
                 {user ? (
                   <button
                     type="button"
                     onClick={handleSignOut}
                     className="w-full rounded-full border border-white/15 px-5 py-3 text-[10px] font-extralight uppercase tracking-[0.3em] text-neutral-300 transition-colors hover:border-white/40 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                   >
-                    Sign Out
+                    {t("nav.signOut")}
                   </button>
                 ) : (
                   <div className="space-y-3">
@@ -354,19 +363,19 @@ export function Navbar() {
                       onClick={() => setOpen(false)}
                       className="block rounded-full border border-white/25 px-5 py-3 text-center text-[10px] font-extralight uppercase tracking-[0.3em] text-neutral-100 transition-colors hover:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                     >
-                      Start Now
+                      {t("nav.startNow")}
                     </Link>
                     <Link
                       to="/login"
                       onClick={() => setOpen(false)}
                       className="block px-5 py-2 text-center text-[10px] font-extralight uppercase tracking-[0.35em] text-neutral-500 transition-colors hover:text-neutral-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                     >
-                      Sign In
+                      {t("nav.signIn")}
                     </Link>
                   </div>
                 )}
                 <p className="mt-5 text-center text-[9px] font-extralight uppercase tracking-[0.35em] text-neutral-600">
-                  The operating system for the modern barber.
+                  {t("nav.footerTag")}
                 </p>
               </div>
             </motion.aside>

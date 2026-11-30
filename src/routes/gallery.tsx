@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import { ArrowRight, ChevronLeft, ChevronRight, Expand, Maximize, Minimize, Play, Scissors, X } from "lucide-react";
 import { GALLERY, GALLERY_BLOCKS, GALLERY_FINALE, PHOTO_COUNT, VIDEO_COUNT, type GalleryItem } from "@/lib/gallery";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/gallery")({ component: GalleryRoute });
 
@@ -45,6 +46,7 @@ function useShown<T extends HTMLElement>() {
 }
 
 function GalleryRoute() {
+  const { t } = useI18n();
   const reduce = !!useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
@@ -70,7 +72,7 @@ function GalleryRoute() {
         <motion.header initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
           <div className="mb-4 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/50">
             <span className="h-px w-10 bg-gradient-to-r from-white/60 to-transparent" />
-            Portfolio
+            {t("gl.1")}
           </div>
           <h1 className="text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
             <motion.span
@@ -82,12 +84,11 @@ function GalleryRoute() {
               animate={reduce ? undefined : { backgroundPositionX: ["0%", "-250%"] }}
               transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
             >
-              Barbers' Gallery
+              {t("gl.2")}
             </motion.span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-            AURA is a home for barbers who live for the craft. These are the people, the work and the moments
-            behind our academy. Open any piece to view it full screen.
+            {t("gl.3")}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             {[
@@ -106,7 +107,7 @@ function GalleryRoute() {
 
         {GALLERY.length === 0 ? (
           <p className="mt-16 rounded-3xl border border-white/10 bg-zinc-950/70 p-12 text-center text-zinc-500">
-            Add p1.jpg to p31.jpg and p.mp4, p2.mp4 to p8.mp4 in src/assets to fill the gallery.
+            {t("gl.4")}
           </p>
         ) : (
           <div className="mt-14">
@@ -132,20 +133,20 @@ function GalleryRoute() {
         >
           <div aria-hidden className={`pointer-events-none absolute left-1/2 top-0 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full ${glow}`} />
           <Scissors className="relative mx-auto size-7 text-zinc-300" />
-          <h2 className={`relative mt-4 text-3xl font-bold sm:text-4xl ${chromeText}`}>Your chair is waiting.</h2>
+          <h2 className={`relative mt-4 text-3xl font-bold sm:text-4xl ${chromeText}`}>{t("gl.5")}</h2>
           <p className="relative mx-auto mt-3 max-w-md text-sm text-zinc-400">
-            Train hands-on with Theopistos and become part of the AURA story, in person or online.
+            {t("gl.6")}
           </p>
           <div className="relative mt-8 flex flex-wrap items-center justify-center gap-4">
             <Link to="/seminars" className={shimmerBtn}>
-              <span className="relative">Book a seminar</span>
+              <span className="relative">{t("gl.7")}</span>
               <ArrowRight className="relative size-5 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
             <Link
               to="/online-seminars"
               className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-7 py-4 text-base font-medium text-zinc-200 transition hover:border-white/50 hover:bg-white hover:text-black hover:shadow-[0_0_30px_rgba(255,255,255,0.3)]"
             >
-              Online seminars
+              {t("gl.8")}
             </Link>
           </div>
         </motion.div>
@@ -199,6 +200,7 @@ function Finale({ items, onOpen }: { items: GalleryItem[]; onOpen: (i: GalleryIt
 /* ------------------------------------------------------------------ */
 
 function Tile({ item, feature = false, i, shown, py, onOpen }: { item: GalleryItem; feature?: boolean; i: number; shown: boolean; py?: MotionValue<string>; onOpen: () => void }) {
+  const { t, tc } = useI18n();
   const vref = useRef<HTMLVideoElement>(null);
   const ease = "cubic-bezier(.16,1,.3,1)";
   const delay = `${Math.min(i, 5) * 70}ms`;
@@ -237,7 +239,7 @@ function Tile({ item, feature = false, i, shown, py, onOpen }: { item: GalleryIt
 
         {item.type === "video" && (
           <span className="absolute left-1.5 top-1.5 flex items-center gap-1.5 rounded-full border border-white/25 bg-black/70 p-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-200 sm:left-3 sm:top-3 sm:px-3 sm:py-1">
-            <Play className="size-2.5 fill-current sm:size-3" /> <span className="hidden sm:inline">Film</span>
+            <Play className="size-2.5 fill-current sm:size-3" /> <span className="hidden sm:inline">{t("gl.9")}</span>
           </span>
         )}
         <span className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/70 text-zinc-200 opacity-0 transition-all duration-300 group-hover:scale-110 group-hover:opacity-100 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.4)]">
@@ -245,7 +247,7 @@ function Tile({ item, feature = false, i, shown, py, onOpen }: { item: GalleryIt
         </span>
         <div className={`absolute inset-x-0 bottom-0 p-2 transition-all duration-300 sm:p-4 ${feature ? "opacity-100 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100" : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"}`}>
           <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-400 sm:text-[10px] sm:tracking-[0.25em]">AURA · {item.no}</p>
-          {feature && <p className={`mt-0.5 text-xs font-bold sm:mt-1 sm:text-2xl ${chromeText}`}>{item.title}</p>}
+          {feature && <p className={`mt-0.5 text-xs font-bold sm:mt-1 sm:text-2xl ${chromeText}`}>{tc(item.title)}</p>}
         </div>
       </button>
     </div>
@@ -269,10 +271,11 @@ function CountUp({ to }: { to: number }) {
 }
 
 function Marquee({ reduce, reverse }: { reduce: boolean; reverse?: boolean }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const x = useTransform(scrollYProgress, [0, 1], reverse ? ["-40%", "0%"] : ["0%", "-40%"]);
-  const text = "AURA · BARBER ACADEMY · CRAFT · PRECISION · PRIDE · ";
+  const text = t("gl.marquee");
   return (
     <div ref={ref} aria-hidden className="my-10 overflow-hidden sm:my-14">
       <motion.div style={{ x: reduce ? 0 : x }} className="flex w-max whitespace-nowrap will-change-transform">
@@ -291,6 +294,7 @@ function Marquee({ reduce, reverse }: { reduce: boolean; reverse?: boolean }) {
 }
 
 function Statement({ reduce }: { reduce: boolean }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [30, -30]);
@@ -300,9 +304,9 @@ function Statement({ reduce }: { reduce: boolean }) {
       <motion.div aria-hidden style={{ rotate: reduce ? 0 : rot }} className="pointer-events-none absolute left-1/2 top-1/2 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-white/10" />
       <div aria-hidden className={`pointer-events-none absolute left-1/2 top-1/2 size-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full ${glow}`} />
       <motion.div style={{ y: reduce ? 0 : y }} className="relative mx-auto max-w-3xl">
-        <p className="text-xs uppercase tracking-[0.3em] text-zinc-500">The AURA way</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-zinc-500">{t("gl.10")}</p>
         <p className={`mt-5 text-2xl font-bold leading-snug sm:text-4xl ${chromeText}`}>
-          Barbering is more than a haircut. It is confidence, trust and craft, delivered one client at a time.
+          {t("gl.11")}
         </p>
       </motion.div>
     </div>
@@ -320,6 +324,7 @@ const slide = {
 };
 
 function Lightbox({ items, index, setIndex, onClose }: { items: GalleryItem[]; index: number; setIndex: (n: number) => void; onClose: () => void }) {
+  const { t, tc } = useI18n();
   const item = items[index];
   const box = useRef<HTMLDivElement>(null);
   const thumbs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -381,33 +386,33 @@ function Lightbox({ items, index, setIndex, onClose }: { items: GalleryItem[]; i
       className="fixed inset-0 z-[100] flex flex-col bg-black"
       role="dialog"
       aria-modal="true"
-      aria-label="Gallery viewer"
+      aria-label={t("gl.12")}
     >
       <div aria-hidden className={`pointer-events-none absolute left-1/2 top-1/3 size-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full ${glow}`} />
 
       <div className="relative z-10 flex items-center justify-between gap-4 p-4 sm:p-6">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.25em] text-zinc-500">AURA Barber Academy</p>
-          <p className={`text-lg font-bold ${chromeText}`}>{item.title}</p>
+          <p className="text-[10px] uppercase tracking-[0.25em] text-zinc-500">{t("gl.13")}</p>
+          <p className={`text-lg font-bold ${chromeText}`}>{tc(item.title)}</p>
         </div>
         <div className="flex items-center gap-3">
           <span className="font-mono text-xs text-zinc-500">
             {String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
           </span>
-          <button type="button" onClick={toggleFs} aria-label={fs ? "Exit full screen" : "Full screen"} className={iconBtn}>
+          <button type="button" onClick={toggleFs} aria-label={fs ? t("gl.fsExit") : t("gl.fs")} className={iconBtn}>
             {fs ? <Minimize className="size-5" /> : <Maximize className="size-5" />}
           </button>
-          <button type="button" onClick={onClose} aria-label="Close" className={iconBtn}>
+          <button type="button" onClick={onClose} aria-label={t("gl.14")} className={iconBtn}>
             <X className="size-5" />
           </button>
         </div>
       </div>
 
       <div className="relative z-10 flex min-h-0 flex-1 items-center justify-center px-3 sm:px-20" onClick={onClose}>
-        <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Previous" className={`${iconBtn} absolute left-3 top-1/2 z-20 -translate-y-1/2 sm:left-6`}>
+        <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label={t("gl.15")} className={`${iconBtn} absolute left-3 top-1/2 z-20 -translate-y-1/2 sm:left-6`}>
           <ChevronLeft className="size-5" />
         </button>
-        <button type="button" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Next" className={`${iconBtn} absolute right-3 top-1/2 z-20 -translate-y-1/2 sm:right-6`}>
+        <button type="button" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label={t("gl.16")} className={`${iconBtn} absolute right-3 top-1/2 z-20 -translate-y-1/2 sm:right-6`}>
           <ChevronRight className="size-5" />
         </button>
 

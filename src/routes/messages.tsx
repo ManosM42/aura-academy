@@ -24,6 +24,7 @@ import { describeCall, getCallLogs, type CallLog } from "@/lib/call-logs";
 import { useCall } from "@/components/aura/CallProvider";
 import type { ConversationSummary, Message } from "@/lib/messaging.types";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/aura/States";
+import { useI18n } from "@/lib/i18n";
 
 interface MessagesSearch {
   with?: string;
@@ -107,6 +108,7 @@ type TimelineItem =
   | { type: "call"; at: string; call: CallLog };
 
 function MessagesPage() {
+  const { t } = useI18n();
   const { profile, loading: authLoading, session } = useAuth();
   const navigate = useNavigate();
   const search = Route.useSearch();
@@ -315,7 +317,7 @@ function MessagesPage() {
     if (!other || !activeId || inCall) return;
     // NOTE: assumes otherUser has an `id` (the other person's user id)
     void startCall(
-      { id: other.id, name: other.full_name ?? "Χρήστης", avatar: other.avatar_url ?? null },
+      { id: other.id, name: other.full_name ?? t("msl.1"), avatar: other.avatar_url ?? null },
       activeId,
       kind,
     );
@@ -332,7 +334,7 @@ function MessagesPage() {
   if (!session || !profile) {
     return (
       <main className="mx-auto min-h-screen max-w-2xl px-6 py-28 text-white">
-        <ErrorState message="Πρέπει να συνδεθείς για να δεις τα μηνύματά σου." />
+        <ErrorState message={t("ms.1")} />
       </main>
     );
   }
@@ -372,7 +374,7 @@ function MessagesPage() {
                     setActiveId(null);
                     navigate({ to: "/messages", search: {} });
                   }}
-                  aria-label="Επιστροφή στις συνομιλίες"
+                  aria-label={t("ms.2")}
                   className="mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:hidden"
                 >
                   <ArrowLeft size={18} />
@@ -391,21 +393,21 @@ function MessagesPage() {
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 truncate text-sm font-medium text-white">
-                    {activeConversation.otherUser?.full_name ?? "Χρήστης"}
+                    {activeConversation.otherUser?.full_name ?? t("msl.1")}
                     {activeConversation.otherUser &&
                       isAdminRole(activeConversation.otherUser.role) && (
                         <ShieldCheck size={13} className="text-white/60" />
                       )}
                   </p>
                   <p className="text-xs text-white/40">
-                    {otherTyping ? "πληκτρολογεί…" : "Active"}
+                    {otherTyping ? t("msl.2") : "Active"}
                   </p>
                 </div>
 
                 <button
                   onClick={() => dial("audio")}
                   disabled={inCall}
-                  aria-label="Ηχητική κλήση"
+                  aria-label={t("ms.3")}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-40"
                 >
                   <Phone size={16} />
@@ -413,7 +415,7 @@ function MessagesPage() {
                 <button
                   onClick={() => dial("video")}
                   disabled={inCall}
-                  aria-label="Βιντεοκλήση"
+                  aria-label={t("ms.4")}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-40"
                 >
                   <VideoIcon size={16} />
@@ -426,7 +428,7 @@ function MessagesPage() {
               >
                 {msgLoading && <LoadingSkeleton rows={3} />}
                 {!msgLoading && timeline.length === 0 && (
-                  <EmptyState title="Καμία συνομιλία ακόμη" hint="Στείλε το πρώτο μήνυμα!" />
+                  <EmptyState title={t("ms.5")} hint={t("ms.6")} />
                 )}
                 {timeline.map((item) => {
                   if (item.type === "call") {
@@ -494,7 +496,7 @@ function MessagesPage() {
                   }}
                   enterKeyHint="send"
                   autoComplete="off"
-                  placeholder="Γράψε μήνυμα…"
+                  placeholder={t("ms.7")}
                   // text-base (16px) stops iOS from zooming the page on focus
                   className="min-w-0 flex-1 rounded-full border border-white/10 bg-black/40 px-4 py-2.5 text-base text-white outline-none placeholder:text-white/30 focus:border-white/30 sm:text-sm"
                 />
@@ -502,7 +504,7 @@ function MessagesPage() {
                   onPointerDown={(e) => e.preventDefault()} // don't steal focus -> keyboard stays open
                   onClick={handleSend}
                   disabled={sending || !text.trim()}
-                  aria-label="Αποστολή"
+                  aria-label={t("ms.8")}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-black transition hover:bg-white/90 disabled:opacity-40"
                 >
                   {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
@@ -512,8 +514,8 @@ function MessagesPage() {
           ) : (
             <div className="flex flex-1 items-center justify-center">
               <EmptyState
-                title="Διάλεξε μια συνομιλία"
-                hint="Επίλεξε χρήστη από τη λίστα για να ξεκινήσεις."
+                title={t("ms.9")}
+                hint={t("ms.10")}
               />
             </div>
           )}
@@ -526,14 +528,14 @@ function MessagesPage() {
           }`}
         >
           <div className="border-b border-white/10 px-5 py-4">
-            <p className="text-xs uppercase tracking-[0.25em] text-white/50">Μηνύματα</p>
+            <p className="text-xs uppercase tracking-[0.25em] text-white/50">{t("ms.11")}</p>
           </div>
           <div className="flex-1 overflow-y-auto px-2 py-3">
             {convLoading && <LoadingSkeleton rows={4} />}
             {convError && <ErrorState message={convError} />}
             {!convLoading && conversations.length === 0 && (
               <p className="px-3 py-6 text-center text-xs text-white/30">
-                Δεν έχεις ανοίξει συνομιλία ακόμη.
+                {t("ms.12")}
               </p>
             )}
             {conversations.map((c) => {
@@ -562,13 +564,13 @@ function MessagesPage() {
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1 truncate text-sm font-medium text-white/90">
-                      {c.otherUser?.full_name ?? "Χρήστης"}
+                      {c.otherUser?.full_name ?? t("msl.1")}
                       {c.otherUser && isAdminRole(c.otherUser.role) && (
                         <ShieldCheck size={12} className="text-white/50" />
                       )}
                     </p>
                     <p className="mt-0.5 truncate text-xs text-white/40">
-                      {c.lastMessage?.content ?? "Νέα συνομιλία"}
+                      {c.lastMessage?.content ?? t("msl.3")}
                     </p>
                   </div>
                   {c.unread && <span className="h-2 w-2 shrink-0 rounded-full bg-white" />}

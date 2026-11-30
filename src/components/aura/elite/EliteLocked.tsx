@@ -2,6 +2,7 @@
 import { Link } from "@tanstack/react-router";
 import { Check, Crown, Gem, Lock } from "lucide-react";
 import { getPlan } from "@/lib/plans";
+import { useI18n } from "@/lib/i18n";
 
 // Change these paths if your routes are named differently.
 const UPGRADE_PATH = "/pricing";
@@ -9,6 +10,7 @@ const LOGIN_PATH = "/login";
 const BACK_PATH = "/academy";
 
 export default function EliteLocked({ signedOut = false }: { signedOut?: boolean }) {
+  const { t, tc } = useI18n();
   const elite = getPlan("high");
   // Skip "all PRO perks" (first line) and show the Elite-only highlights.
   const perks = elite?.features.slice(1, 5) ?? [];
@@ -23,15 +25,15 @@ export default function EliteLocked({ signedOut = false }: { signedOut?: boolean
         </span>
 
         <p className="el-eyebrow">
-          <Gem className="size-3.5" aria-hidden /> ELITE EXCLUSIVE
+          <Gem className="size-3.5" aria-hidden /> {t("el.excl")}
         </p>
 
-        <h1 className="el-title">{signedOut ? "SIGN IN TO JOIN" : "UPGRADE TO ELITE TO JOIN"}</h1>
+        <h1 className="el-title">{signedOut ? t("el.signJoin") : t("el.upJoin")}</h1>
         <span className="el-rule" aria-hidden />
 
         <p className="el-text">
-          This private community is reserved for AURA Elite members.
-          {signedOut ? " Sign in with your Elite account to enter." : " Upgrade your plan to unlock the group."}
+          {t("el.reserved")}
+          {signedOut ? ` ${t("el.signEnter")}` : ` ${t("el.upUnlock")}`}
         </p>
 
         {elite && !signedOut && (
@@ -40,14 +42,14 @@ export default function EliteLocked({ signedOut = false }: { signedOut?: boolean
               <span className="el-plan-name">{elite.name}</span>
               <span className="el-plan-price">
                 {elite.priceLabel}
-                <small> / month</small>
+                <small> {t("el.perMonth")}</small>
               </span>
             </div>
             <ul className="el-perks">
               {perks.map((f) => (
                 <li key={f}>
                   <Check className="size-4 shrink-0" aria-hidden />
-                  <span>{f}</span>
+                  <span>{tc(f)}</span>
                 </li>
               ))}
             </ul>
@@ -56,10 +58,10 @@ export default function EliteLocked({ signedOut = false }: { signedOut?: boolean
 
         <Link to={signedOut ? LOGIN_PATH : UPGRADE_PATH} className="el-cta">
           <Lock className="size-4" aria-hidden />
-          {signedOut ? "Sign in" : "Upgrade to Elite"}
+          {signedOut ? t("el.signIn") : t("el.upgrade")}
         </Link>
         <Link to={BACK_PATH} className="el-back">
-          Back to Academy
+          {t("el.back")}
         </Link>
       </div>
     </div>
@@ -93,7 +95,7 @@ const css = `
 }
 .el-eyebrow{ display:inline-flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.35em; color:rgba(255,255,255,.55); }
 .el-title{
-  margin-top:14px; font-family:"Cormorant Garamond",Georgia,serif; font-size:clamp(1.6rem,6vw,2.1rem);
+  margin-top:14px; font-family:"Cormorant Garamond","EB Garamond",Georgia,serif; font-size:clamp(1.6rem,6vw,2.1rem);
   line-height:1.15; letter-spacing:.08em; font-weight:500;
   background:linear-gradient(115deg,#8b93a1 0%,#fff 28%,#aeb4bf 48%,#fff 62%,#8b93a1 82%,#f1f5f9 100%);
   background-size:260% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
@@ -110,7 +112,7 @@ const css = `
 }
 .el-plan-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; }
 .el-plan-name{ font-size:12px; font-weight:600; letter-spacing:.25em; color:#e8ecf2; }
-.el-plan-price{ font-family:"Cormorant Garamond",Georgia,serif; font-size:1.5rem; color:#fff; }
+.el-plan-price{ font-family:"Cormorant Garamond","EB Garamond",Georgia,serif; font-size:1.5rem; color:#fff; }
 .el-plan-price small{ font-family:inherit; font-size:11px; letter-spacing:.1em; color:rgba(255,255,255,.45); }
 .el-perks{ display:flex; flex-direction:column; gap:9px; }
 .el-perks li{ display:flex; align-items:flex-start; gap:10px; font-size:12.5px; line-height:1.45; color:rgba(255,255,255,.65); }
