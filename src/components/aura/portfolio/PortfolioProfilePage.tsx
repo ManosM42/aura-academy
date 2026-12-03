@@ -18,6 +18,7 @@ import { pfCss } from "./pfStyles";
 import PostViewer from "./PostViewer";
 import NewPostModal from "./NewPostModal";
 import UpgradePopup from "./UpgradePopup";
+import { useAutoTour } from "@/components/aura/tour/useAutoTour";
 import { useI18n } from "@/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -130,10 +131,12 @@ export default function PortfolioProfilePage({ slug }: { slug: string }) {
 
   const totalLikes = posts.reduce((n, p) => n + p.like_count, 0);
   const canPost = Boolean(info?.is_owner && info.is_live && user);
+  // First visit to a portfolio: tour once the profile has loaded.
+  useAutoTour("portfolio-profile", !loading && !authLoading && !error && !!info && posts.length > 0);
 
   /* ------------------------------ states ------------------------------ */
   const shell = (children: React.ReactNode) => (
-    <main className="pf-root relative min-h-screen overflow-hidden bg-[#050506] px-4 pb-28 pt-28 text-white sm:px-6">
+    <main className="pf-root relative min-h-screen overflow-hidden bg-[#050506] aura-page px-4 pb-28 text-white sm:px-6">
       <style>{pfCss}</style>
       <div className="pf-grid-bg absolute inset-x-0 top-0 h-[560px]" />
       <div className="pf-orb -left-24 top-20 h-80 w-80" />
@@ -201,6 +204,7 @@ export default function PortfolioProfilePage({ slug }: { slug: string }) {
 
           {/* ------------- profile header ------------- */}
           <motion.section
+            data-tour="pfp-header"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: EASE }}
@@ -225,7 +229,7 @@ export default function PortfolioProfilePage({ slug }: { slug: string }) {
               </div>
 
               {info.is_owner && (
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-start" data-tour="pfp-actions">
                   <Link to="/portfolios/create" className="pf-btn">
                     <Pencil className="size-3.5" /> {t("ppf.7")}
                   </Link>
@@ -289,7 +293,7 @@ export default function PortfolioProfilePage({ slug }: { slug: string }) {
               )}
             </div>
           ) : (
-            <div className="pf-tiles mt-6">
+            <div className="pf-tiles mt-6" data-tour="pfp-gallery">
               {posts.map((p, i) => (
                 <motion.button
                   key={p.id}

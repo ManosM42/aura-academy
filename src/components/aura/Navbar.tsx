@@ -7,6 +7,9 @@ import { useAuth } from "@/lib/useAuth";
 import { isAdminRole, isStaffRole } from "@/lib/roles";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 import LanguageToggle from "@/components/aura/LanguageToggle";
+import { useOptionalTour } from "@/components/aura/tour/TourProvider";
+import { NAV_EVENT } from "@/lib/tour/nav";
+import { tourIdForPath } from "@/lib/tour/tours";
 import logo from "@/assets/logo.jpg";
 
 interface NavItem {
@@ -80,6 +83,7 @@ export function Navbar() {
   const user = authUser ?? session?.user ?? null;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const tour = useOptionalTour();
 
   const pathname = router.state.location.pathname;
   const role = profile?.role ?? null;
@@ -96,6 +100,13 @@ export function Navbar() {
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  // Lets the guided tour open and close the menu without reaching into this component.
+  useEffect(() => {
+    const onNav = (e: Event) => setOpen(!!(e as CustomEvent<{ open: boolean }>).detail?.open);
+    window.addEventListener(NAV_EVENT, onNav);
+    return () => window.removeEventListener(NAV_EVENT, onNav);
+  }, []);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -223,6 +234,7 @@ export function Navbar() {
               aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
               aria-expanded={open}
               aria-controls="aura-nav-panel"
+              data-tour="nav-menu-button"
               className="chrome-surface group flex h-10 w-10 items-center justify-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
             >
               <span
@@ -268,6 +280,7 @@ export function Navbar() {
 
             <motion.aside
               id="aura-nav-panel"
+              data-tour="nav-panel"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
@@ -316,11 +329,12 @@ export function Navbar() {
               )}
 
               {/* Navigation Links inside Drawer */}
-              <ul className="mt-6 flex-1 space-y-1">
+              <ul className="mt-6 flex-1 space-y-1" data-tour="nav-links">
                 {links.map((item) => (
                   <li key={item.to}>
                     <Link
                       to={item.to}
+                      data-nav-link={item.to}
                       onClick={() => setOpen(false)}
                       aria-current={isActive(item.to) ? "page" : undefined}
                       className={[
@@ -348,6 +362,19 @@ export function Navbar() {
                 <div className="mb-5 flex justify-center">
                   <LanguageToggle />
                 </div>
+                {user && tour && tourIdForPath(pathname) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const id = tourIdForPath(pathname);
+                      setOpen(false);
+                      if (id) window.setTimeout(() => tour.start(id, { force: true }), 400);
+                    }}
+                    className="mb-4 w-full rounded-full px-5 py-2 text-center text-[10px] font-extralight uppercase tracking-[0.3em] text-neutral-500 transition-colors hover:text-neutral-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  >
+                    {t("tour.ui.replay")}
+                  </button>
+                )}
                 {user ? (
                   <button
                     type="button"

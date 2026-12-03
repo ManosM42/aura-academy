@@ -81,7 +81,7 @@ function ProfilePage() {
 
   if (loading) {
     return (
-      <main className="mx-auto min-h-screen max-w-2xl px-6 py-12 text-white">
+      <main className="aura-page mx-auto min-h-screen max-w-2xl px-6 pb-12 text-white">
         <LoadingSkeleton rows={4} />
       </main>
     );
@@ -89,7 +89,7 @@ function ProfilePage() {
 
   if (!session || !profile) {
     return (
-      <main className="mx-auto min-h-screen max-w-2xl px-6 py-12 text-white">
+      <main className="aura-page mx-auto min-h-screen max-w-2xl px-6 pb-12 text-white">
         <ErrorState message={t("pf.1")} />
       </main>
     );
@@ -104,7 +104,7 @@ function ProfilePage() {
     .toUpperCase();
 
     return (
-    <main className="mx-auto min-h-screen max-w-2xl px-6 py-12 text-white">
+    <main className="aura-page mx-auto min-h-screen max-w-2xl px-6 pb-12 text-white">
       <CreatePortfolioButton userId={session.user.id} />
 
       <header className="mb-8">

@@ -60,7 +60,7 @@ function HaircutReviewPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-3xl px-4 sm:px-6 py-16 text-white relative">
+    <main className="mx-auto min-h-screen max-w-3xl aura-page px-4 sm:px-6 pb-16 text-white relative">
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-orange-600/10 blur-[140px] pointer-events-none rounded-full" />
 
       <div className="mb-8 relative z-10">

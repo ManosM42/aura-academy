@@ -6,6 +6,7 @@ import { Gem, Heart, Images, MapPin, Search, Sparkles } from "lucide-react";
 import { fetchBoard, imageUrl, useIsElite, useMyPortfolio, type BoardEntry } from "@/lib/portfolio";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { pfCss } from "./pfStyles";
+import { useAutoTour } from "@/components/aura/tour/useAutoTour";
 import { useI18n } from "@/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -123,8 +124,11 @@ export default function PortfolioBoardPage() {
     );
   }, [entries, q]);
 
+  // First visit: tour once the portfolios are listed.
+  useAutoTour("portfolios", !!filtered && filtered.length > 0);
+
   return (
-    <main className="pf-root relative min-h-screen overflow-hidden bg-[#050506] px-4 pb-28 pt-28 text-white sm:px-6">
+    <main className="pf-root relative min-h-screen overflow-hidden bg-[#050506] aura-page px-4 pb-28 text-white sm:px-6">
       <style>{pfCss}</style>
 
       {/* backdrop */}
@@ -134,6 +138,7 @@ export default function PortfolioBoardPage() {
 
       <div className="relative mx-auto max-w-6xl">
         <motion.header
+          data-tour="pf-header"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE }}
@@ -145,7 +150,7 @@ export default function PortfolioBoardPage() {
             {t("pb2.4")}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3" data-tour="pf-actions">
             {user && isElite && !portfolio && (
               <Link to="/portfolios/create" className="pf-btn pf-btn-solid px-6 py-3 tracking-[0.16em]">
                 <Sparkles className="size-4" /> {t("pb2.5")}
@@ -202,7 +207,7 @@ export default function PortfolioBoardPage() {
               </p>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-tour="pf-grid">
               {filtered.map((e, i) => (
                 <BoardCard key={e.slug} entry={e} index={i} />
               ))}

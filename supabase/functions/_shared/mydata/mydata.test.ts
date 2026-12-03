@@ -7,7 +7,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { endpointFor, MYDATA_BASE_URLS } from "./endpoints.ts";
-import { buildInvoicesDoc, centsToDecimal, escapeXml, splitGross, validateInvoiceInput } from "./xml.ts";
+import { KNOWN_INVOICE_TYPES, buildInvoicesDoc, centsToDecimal, escapeXml, splitGross, validateInvoiceInput } from "./xml.ts";
 import {
   findTransmitted,
   interpretCancelResponse,
@@ -237,6 +237,42 @@ describe("InvoicesDoc XML", () => {
       }
     }
     assert.deepEqual(splitGross(10000n, 2400), { net: 8065n, vat: 1935n });
+  });
+});
+
+describe("invoice type list", () => {
+  test("matches the official v2.0.2 list: 56 types, includes 4, 8.3, 8.6, 9.x, 10.x, 12", () => {
+    assert.equal(KNOWN_INVOICE_TYPES.length, 56);
+    assert.equal(new Set(KNOWN_INVOICE_TYPES).size, 56);
+    for (const t of ["4", "8.3", "8.6", "9.1", "9.2", "9.3", "10.1", "10.2", "11.5", "12", "17.6"]) assert.ok(KNOWN_INVOICE_TYPES.includes(t), t);
+    assert.ok(!KNOWN_INVOICE_TYPES.includes("99.9"));
+  });
+});
+
+describe("credit documents: correlatedInvoices", () => {
+  const credit = (over: Partial<MyDataInvoiceInput> = {}): MyDataInvoiceInput =>
+    sampleInvoice({ invoiceType: "11.4", correlatedInvoiceMarks: ["400000000000001"], ...over });
+  test("the MARK of the original is written in the header, after currency and before the lines", () => {
+    const xml = buildInvoicesDoc(credit(), OPTIONS);
+    const header = xml.slice(xml.indexOf("<invoiceHeader>"), xml.indexOf("</invoiceHeader>"));
+    assert.ok(header.includes("<currency>EUR</currency><correlatedInvoices>400000000000001</correlatedInvoices>"));
+    assert.ok(xml.indexOf("</invoiceHeader>") < xml.indexOf("<invoiceDetails>"));
+  });
+  test("several correlated MARKs are written one element each", () => {
+    const xml = buildInvoicesDoc(credit({ correlatedInvoiceMarks: ["400000000000001", "400000000000002"] }), OPTIONS);
+    assert.equal((xml.match(/<correlatedInvoices>/g) ?? []).length, 2);
+  });
+  test("a correlated credit invoice (5.1) without the original MARK is refused", () => {
+    assert.throws(() => buildInvoicesDoc(sampleInvoice({ invoiceType: "5.1", counterpart: { vatNumber: "888888888", country: "GR", branch: 0 } }), OPTIONS), /needs the MARK/);
+  });
+  test("the field is refused for types that do not take it here, and bad or duplicate MARKs are refused", () => {
+    assert.throws(() => buildInvoicesDoc(sampleInvoice({ correlatedInvoiceMarks: ["400000000000001"] }), OPTIONS), /only supported/);
+    assert.throws(() => buildInvoicesDoc(credit({ correlatedInvoiceMarks: ["abc"] }), OPTIONS), /not valid/);
+    assert.throws(() => buildInvoicesDoc(credit({ correlatedInvoiceMarks: ["0"] }), OPTIONS), /not valid/);
+    assert.throws(() => buildInvoicesDoc(credit({ correlatedInvoiceMarks: ["5", "5"] }), OPTIONS), /unique/);
+  });
+  test("ordinary documents are unchanged: no correlatedInvoices element", () => {
+    assert.ok(!buildInvoicesDoc(sampleInvoice(), OPTIONS).includes("correlatedInvoices"));
   });
 });
 

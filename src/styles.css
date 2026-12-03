@@ -819,3 +819,26 @@ body {
   border-color: rgba(255, 255, 255, 0.45) !important;
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
 }
+/* ------------------------------------------------------------------ */
+/* Page layout under the fixed navbar                                   */
+/* ------------------------------------------------------------------ */
+:root {
+  /* Height of the fixed navbar (Navbar header is h-20). One value, used everywhere. */
+  --aura-nav-h: 5rem;
+  --aura-page-gap: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+html {
+  /* Anchors and scrollIntoView never land underneath the navbar. */
+  scroll-padding-top: calc(var(--aura-nav-h) + 1rem);
+}
+
+/* Use on a page's <main>: starts below the navbar with a consistent gap. */
+.aura-page {
+  padding-top: calc(var(--aura-nav-h) + var(--aura-page-gap));
+}
+
+/* Use with `sticky` for sidebars and toolbars that must sit just under the navbar. */
+.aura-sticky-top {
+  top: calc(var(--aura-nav-h) + 1rem);
+}

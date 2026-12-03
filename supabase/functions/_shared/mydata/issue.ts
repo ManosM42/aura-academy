@@ -220,6 +220,12 @@ export async function issueSale(ctx: IssueContext, source: SaleSource): Promise<
   if (!rule) return { status: "skipped", reason: `no fiscal rule for ${source.scenario}` };
   const missing = missingRuleFields(rule);
   if (missing.length > 0) return { status: "skipped", reason: `fiscal rule for ${source.scenario} is incomplete: ${missing.join(", ")}` };
+  // AADE v2.0.2 section 5.2: payments with type 7 (POS / e-POS) carry a payment signature (ProvidersSignature from the provider
+  // channel, or ECRToken from an ERP with a fiscal mechanism, per decision A.1155/2023). This channel cannot create either,
+  // so it refuses to send such a payment instead of sending a document that AADE or an auditor would reject.
+  if (rule.payment_method_type === 7) {
+    return { status: "skipped", reason: "payment method type 7 (POS/e-POS) needs a provider or ECR payment signature that this channel cannot create: use Viva Fiscal for card payments" };
+  }
   if (env === "live" && !rule.is_confirmed) {
     return { status: "skipped", reason: `LIVE rule for ${source.scenario} is not confirmed by the accountant` };
   }

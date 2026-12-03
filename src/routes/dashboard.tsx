@@ -24,6 +24,7 @@ import {
   Star,
   UserCheck,
 } from "lucide-react";
+import { useAutoTour } from "@/components/aura/tour/useAutoTour";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 export const Route = createFileRoute("/dashboard")({
@@ -238,8 +239,11 @@ function DashboardPage() {
     }, {});
   }, [skills.data]);
 
+  // First visit: guided tour, once the data and the elements it points at are on screen.
+  useAutoTour("dashboard", !loading && !!data && !!skills.data);
+
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#070707] px-4 py-12 text-white selection:bg-white selection:text-black sm:px-6 md:px-10">
+    <main className="aura-page relative min-h-screen w-full overflow-x-hidden bg-[#070707] px-4 pb-16 text-white selection:bg-white selection:text-black sm:px-6 md:px-10">
       {/* ambient chrome glow */}
       <motion.div
         aria-hidden
@@ -280,7 +284,7 @@ function DashboardPage() {
           </motion.header>
 
           {/* stats */}
-          <motion.div variants={item} className="grid gap-5 sm:grid-cols-3">
+          <motion.div variants={item} data-tour="dash-stats" className="grid gap-5 sm:grid-cols-3">
             <StatCard
               label={t("db.2")}
               icon={<ShieldCheck className="size-5" />}
@@ -311,7 +315,7 @@ function DashboardPage() {
 
           {/* skill tree */}
           {skills.data && skills.data.length > 0 && (
-            <motion.div variants={item} className="space-y-4">
+            <motion.div variants={item} data-tour="dash-skilltree" className="space-y-4">
               <SectionTitle>{t("db.5")}</SectionTitle>
               <p className="-mt-2 px-1 text-xs leading-relaxed text-white/50">
                 {t("db.6")}
@@ -324,7 +328,7 @@ function DashboardPage() {
 
           {/* categorized skills */}
           {skills.data && skills.data.length > 0 && (
-            <motion.div variants={item} className="space-y-6">
+            <motion.div variants={item} data-tour="dash-skills" className="space-y-6">
               <SectionTitle>{t("db.7")}</SectionTitle>
               <div className="space-y-9">
                 {(Object.keys(groupedSkills) as SkillCategory[]).map((cat) => (
@@ -403,7 +407,7 @@ function DashboardPage() {
           )}
 
           {/* continue + feedback */}
-          <motion.div variants={item} className="grid gap-8 md:grid-cols-2">
+          <motion.div variants={item} data-tour="dash-learning" className="grid gap-8 md:grid-cols-2">
             <Panel title={t("db.12")}>
               {data.continueLesson ? (
                 <motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.99 }}>

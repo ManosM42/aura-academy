@@ -77,7 +77,7 @@ export default function PortfolioCreatePage() {
   }
 
   const shell = (children: React.ReactNode) => (
-    <main className="pf-root relative min-h-screen overflow-hidden bg-[#050506] px-4 pb-28 pt-28 text-white sm:px-6">
+    <main className="pf-root relative min-h-screen overflow-hidden bg-[#050506] aura-page px-4 pb-28 text-white sm:px-6">
       <style>{pfCss}</style>
       <div className="pf-grid-bg absolute inset-x-0 top-0 h-[560px]" />
       <div className="pf-orb -left-24 top-24 h-80 w-80" />

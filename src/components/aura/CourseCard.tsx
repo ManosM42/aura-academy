@@ -8,6 +8,8 @@ import { useI18n } from "@/lib/i18n";
 interface CourseCardProps {
   item: CourseListItem;
   index: number;
+  /** Marks this card as a guided-tour target (`data-tour`). */
+  tourTarget?: string | undefined;
 }
 
 function formatDuration(seconds: number | null): string | null {
@@ -16,7 +18,7 @@ function formatDuration(seconds: number | null): string | null {
   return `${mins}′`;
 }
 
-export default function CourseCard({ item, index }: CourseCardProps) {
+export default function CourseCard({ item, index, tourTarget }: CourseCardProps) {
   const { t } = useI18n();
   const { course, locked } = item;
   const plan = getPlan(course.required_plan);
@@ -31,6 +33,7 @@ export default function CourseCard({ item, index }: CourseCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.5, delay: Math.min(index * 0.07, 0.35) }}
+      data-tour={tourTarget}
       className="group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.07] via-white/[0.02] to-transparent p-6 transition-colors duration-500 hover:border-white/25"
     >
       <span

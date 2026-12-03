@@ -48,7 +48,7 @@ function LessonPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-6 py-12 text-white">
+    <main className="aura-page mx-auto min-h-screen max-w-4xl px-6 pb-12 text-white">
       {lesson.loading && <LoadingSkeleton rows={3} />}
       {lesson.error && <ErrorState message={lesson.error} />}
 

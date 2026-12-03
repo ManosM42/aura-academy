@@ -17,21 +17,15 @@ export const INVOICE_NS = "http://www.aade.gr/myDATA/invoice/v1.0";
 export const INCOME_CLASSIFICATION_NS = "https://www.aade.gr/myDATA/incomeClassificaton/v1.0";
 export const EXPENSES_CLASSIFICATION_NS = "https://www.aade.gr/myDATA/expensesClassificaton/v1.0";
 
-/** Invoice types listed in the AADE specification. Membership only; whether a type is legally right is the accountant's call. */
+/**
+ * Invoice types accepted by myDATA, copied verbatim from the official "myDATA API Documentation v2.0.2 (ERP)", section 5.3,
+ * field invoiceHeader.invoiceType. Membership only: whether a type is legally right for a sale is decided elsewhere
+ * (fiscal-engine) and, in the end, by the accountant.
+ */
 export const KNOWN_INVOICE_TYPES: readonly string[] = [
-  "1.1", "1.2", "1.3", "1.4", "1.5", "1.6",
-  "2.1", "2.2", "2.3", "2.4",
-  "3.1", "3.2",
-  "5.1", "5.2",
-  "6.1", "6.2",
-  "7.1",
-  "8.1", "8.2", "8.4", "8.5",
-  "9.3",
-  "11.1", "11.2", "11.3", "11.4", "11.5",
-  "13.1", "13.2", "13.3", "13.4", "13.30", "13.31",
-  "14.1", "14.2", "14.3", "14.4", "14.5", "14.30", "14.31",
-  "15.1",
-  "16.1",
+  "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "4", "5.1", "5.2", "6.1", "6.2", "7.1",
+  "8.1", "8.2", "8.3", "8.4", "8.5", "8.6", "9.1", "9.2", "9.3", "10.1", "10.2", "11.1", "11.2", "11.3", "11.4", "11.5", "12",
+  "13.1", "13.2", "13.3", "13.4", "13.30", "13.31", "14.1", "14.2", "14.3", "14.4", "14.5", "14.30", "14.31", "15.1", "16.1",
   "17.1", "17.2", "17.3", "17.4", "17.5", "17.6",
 ];
 
@@ -110,6 +104,16 @@ export function validateInvoiceInput(input: MyDataInvoiceInput, options: BuildOp
   if (!isValidDate(input.issueDate)) problems.push("issueDate must be a real date (YYYY-MM-DD)");
   else if (input.issueDate > options.today) problems.push("issueDate must not be in the future");
   if (!KNOWN_INVOICE_TYPES.includes(input.invoiceType)) problems.push(`invoiceType ${input.invoiceType} is not an AADE invoice type`);
+
+  // invoiceHeader.correlatedInvoices (AADE v2.0.2 section 5.3): the MARKs of the documents this one corrects.
+  const marks = input.correlatedInvoiceMarks ?? [];
+  const correlatable = ["5.1", "5.2", "11.4"];
+  if (marks.length > 0 && !correlatable.includes(input.invoiceType)) {
+    problems.push(`correlatedInvoices is only supported here for ${correlatable.join(", ")}`);
+  }
+  if (input.invoiceType === "5.1" && marks.length === 0) problems.push("a correlated credit invoice (5.1) needs the MARK of the original document");
+  for (const m of marks) if (!/^[1-9]\d{0,18}$/.test(m)) problems.push(`correlated MARK ${m} is not valid`);
+  if (new Set(marks).size !== marks.length) problems.push("correlated MARKs must be unique");
 
   if (input.lines.length === 0) problems.push("at least one line is required");
   const seen = new Set<number>();
@@ -204,7 +208,9 @@ export function buildInvoicesDoc(input: MyDataInvoiceInput, options: BuildOption
 
   const header =
     `<invoiceHeader>${tag("series", input.series)}${tag("aa", input.aa)}${tag("issueDate", input.issueDate)}` +
-    `${tag("invoiceType", input.invoiceType)}${tag("currency", "EUR")}</invoiceHeader>`;
+    `${tag("invoiceType", input.invoiceType)}${tag("currency", "EUR")}` +
+    // schema order: ... currency, exchangeRate, correlatedInvoices, selfPricing ...
+    `${(input.correlatedInvoiceMarks ?? []).map((m) => tag("correlatedInvoices", m)).join("")}</invoiceHeader>`;
 
   const details = input.lines
     .map((line) => {

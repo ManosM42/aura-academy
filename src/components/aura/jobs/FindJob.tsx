@@ -32,6 +32,7 @@ import {
   type JobListing,
 } from "@/lib/jobs";
 import { jobsCss } from "./jobsTheme";
+import { useAutoTour } from "@/components/aura/tour/useAutoTour";
 import { useI18n } from "@/lib/i18n";
 
 const DESCRIPTION = "fjl.1" as const;
@@ -340,6 +341,9 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
 
   const closeModal = useCallback(() => setOpen(null), []);
 
+  // First visit: tour once the listings are on screen.
+  useAutoTour("find-job", !loading && !error && jobs.length > 0);
+
   return (
     <div className="fj-root">
       <style>{jobsCss}</style>
@@ -359,7 +363,7 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
 
         {!loading && !error && jobs.length > 0 && (
           <div className="fj-toolbar">
-            <label className="fj-search">
+            <label className="fj-search" data-tour="fj-search">
               <Search className="size-4 shrink-0" aria-hidden />
               <input
                 type="search"
@@ -381,7 +385,7 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
               </select>
             )}
 
-            <div className="fj-pills" role="group" aria-label={t("fj2.16")}>
+            <div className="fj-pills" data-tour="fj-filters" role="group" aria-label={t("fj2.16")}>
               {["all", ...LEVELS].map((l) => (
                 <button
                   key={l}
@@ -436,7 +440,7 @@ export default function FindJob({ applicant }: { applicant: { name: string; emai
             </button>
           </div>
         ) : (
-          <div className="fj-grid">
+          <div className="fj-grid" data-tour="fj-cards">
             {filtered.map((job, i) => (
               <JobCard key={job.id} job={job} index={i} onOpen={setOpen} />
             ))}

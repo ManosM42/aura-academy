@@ -38,7 +38,7 @@ function ReviewQueue() {
   const queue = useAsync(async () => (staff ? getReviewQueue() : []), [staff]);
 
   return (
-    <main className="relative mx-auto min-h-screen max-w-5xl overflow-hidden px-4 py-16 text-white sm:px-6">
+    <main className="relative mx-auto min-h-screen max-w-5xl aura-page overflow-hidden px-4 pb-16 text-white sm:px-6">
       {/* ambient glow */}
       <motion.div
         aria-hidden

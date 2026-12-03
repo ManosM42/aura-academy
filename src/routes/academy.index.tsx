@@ -32,6 +32,7 @@ import {
   type BannedUser,
   type PostingStatus,
 } from "@/lib/academy-moderation";
+import { useAutoTour } from "@/components/aura/tour/useAutoTour";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/academy/")({ component: AcademyPage });
@@ -72,8 +73,8 @@ function DraggableOnlineUsersPanel() {
       style={isMobile ? { willChange: "transform" } : undefined}
       className={
         isMobile
-          ? "fixed bottom-0 right-0 top-28 z-50 flex w-[85vw] max-w-sm flex-row"
-          : "sticky top-36 hidden w-80 shrink-0 lg:flex"
+          ? "fixed bottom-0 right-0 top-[calc(var(--aura-nav-h)+1rem)] z-50 flex w-[85vw] max-w-sm flex-row"
+          : "aura-sticky-top sticky hidden w-80 shrink-0 lg:flex"
       }
     >
       {isMobile && (
@@ -113,6 +114,8 @@ function AcademyPage() {
   const feed = useAsync(getAcademyFeed, []);
 
   const me = profile.data;
+  // First visit: tour once the profile and the feed have loaded.
+  useAutoTour("academy", !!me && !!feed.data);
   const isMod = isModeratorRole(me?.role);
 
   const [status, setStatus] = useState<PostingStatus>({ banned: false, reason: null });
@@ -162,7 +165,7 @@ function AcademyPage() {
   const reloadFeed = useCallback(() => feed.reload?.(), [feed]);
 
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#070707] px-4 py-28 text-white selection:bg-white selection:text-black sm:px-6 sm:py-36 md:px-10">
+    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#070707] aura-page px-4 pb-28 text-white selection:bg-white selection:text-black sm:px-6 sm:pb-32 md:px-10">
       {/* ambient glow (desktop only: keeps phones smooth) */}
       <motion.div
         aria-hidden
@@ -190,11 +193,13 @@ function AcademyPage() {
           </motion.header>
 
           {me && (
-            <StoriesBar
-              currentUserId={me.id}
-              currentUserAvatar={me.avatar_url}
-              currentUserName={me.full_name}
-            />
+            <div data-tour="academy-stories">
+              <StoriesBar
+                currentUserId={me.id}
+                currentUserAvatar={me.avatar_url}
+                currentUserName={me.full_name}
+              />
+            </div>
           )}
 
           {profile.error && <ErrorState message={profile.error} />}
@@ -202,6 +207,7 @@ function AcademyPage() {
           {/* composer: everyone, unless banned */}
           {me && (
             <motion.div
+              data-tour="academy-composer"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE, delay: 0.08 }}
@@ -241,13 +247,14 @@ function AcademyPage() {
           )}
 
           {feed.data && feed.data.length > 0 && me && (
-            <div className="space-y-6">
+            <div className="space-y-6" data-tour="academy-feed">
               {feed.data.slice(0, visible).map((post, i) => {
                 const authorId = getPostAuthorId(post);
                 const showBar = isMod && !!authorId && authorId !== me.id;
                 return (
                   <motion.div
                     key={post.id}
+                    data-tour={i === 0 ? "academy-post" : undefined}
                     // only the first few animate: the rest render instantly
                     initial={i < 4 && !reduce ? { opacity: 0, y: 18 } : false}
                     animate={{ opacity: 1, y: 0 }}

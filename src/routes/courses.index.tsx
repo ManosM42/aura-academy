@@ -7,6 +7,7 @@ import { getCoursesPageData } from "@/lib/courses";
 import { COURSE_CATEGORIES } from "@/lib/courses.types";
 import { useAsync } from "@/lib/useAsync";
 import { BookOpen, Sparkles, AlertCircle } from "lucide-react";
+import { useAutoTour } from "@/components/aura/tour/useAutoTour";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/courses/")({
@@ -21,8 +22,14 @@ function CoursesPage() {
   const items = data?.items ?? [];
   const unlocked = items.filter((item) => !item.locked).length;
 
+  // Which real cards the tour points at: the first one, and the first locked one (if different).
+  const firstLockedId = items.find((item) => item.locked)?.course.id;
+  const tourCardId = items.find((item) => !item.locked)?.course.id ?? firstLockedId;
+  const tourLockedId = firstLockedId !== tourCardId ? firstLockedId : undefined;
+  useAutoTour("courses", !loading && items.length > 0);
+
   return (
-    <main className="w-full min-h-screen overflow-x-hidden bg-[#070707] px-5 pb-28 pt-28 sm:pt-36 text-white selection:bg-white selection:text-black">
+    <main className="w-full min-h-screen overflow-x-hidden bg-[#070707] aura-page px-5 pb-28 text-white selection:bg-white selection:text-black">
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
@@ -118,7 +125,7 @@ function CoursesPage() {
         ) : null}
 
         {items.length > 0 ? (
-          <div className="mt-14 space-y-16">
+          <div className="mt-14 space-y-16" data-tour="courses-library">
             {COURSE_CATEGORIES.map((cat, catIndex) => {
               const catItems = items.filter((item) => item.course.category === cat.key);
               return (
@@ -145,7 +152,14 @@ function CoursesPage() {
                   ) : (
                     <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                       {catItems.map((item, index) => (
-                        <CourseCard key={item.course.id} item={item} index={index} />
+                        <CourseCard
+                          key={item.course.id}
+                          item={item}
+                          index={index}
+                          tourTarget={
+                            item.course.id === tourCardId ? "courses-card" : item.course.id === tourLockedId ? "courses-locked" : undefined
+                          }
+                        />
                       ))}
                     </div>
                   )}

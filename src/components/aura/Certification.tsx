@@ -7,10 +7,12 @@ import {
   useReducedMotion,
 } from "motion/react";
 import ChromeButton from "./ChromeButton";
+import { useI18n } from "@/lib/i18n";
 import certFrontImg from "@/assets/certification2.jpg";
 import certBackImg from "@/assets/certification1.jpg";
 
 export default function Certification() {
+  const { t } = useI18n();
   const shouldReduceMotion = useReducedMotion();
   // Even steps show front (0°, 360°...), odd steps show back (180°, 540°...)
   const [flipStep, setFlipStep] = useState(0);
@@ -91,33 +93,28 @@ export default function Certification() {
           className="lg:col-span-6"
         >
           <span className="font-aura text-xs uppercase tracking-[0.5em] text-aura-text-muted">
-            Prestige, Verified
+            {t("cert.kicker")}
           </span>
           <h2 className="chrome-text font-aura mt-4 text-4xl font-extrabold tracking-tight md:text-5xl">
-            CERTIFICATION.
+            {t("cert.title")}
           </h2>
           <p className="font-aura mt-6 text-sm leading-relaxed text-aura-text-secondary">
-            Every credential is issued with a unique, officially traceable
-            verification ID — a mark of mastery built to the standard of luxury
-            credentials, not participation certificates.
+            {t("cert.body")}
           </p>
 
           {/* Skill Tree & Complimentary Shipping Callout */}
           <div className="relative mt-6 overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent p-4 shadow-[0_0_30px_-15px_rgba(220,232,245,0.25)] backdrop-blur-md">
             <div className="chrome-line absolute left-4 right-4 top-0 h-px opacity-70" />
             <p className="font-aura text-xs uppercase tracking-[0.25em] text-aura-text">
-              From Digital Mastery to Tangible Prestige
+              {t("cert.calloutTitle")}
             </p>
             <p className="font-aura mt-2 text-sm leading-relaxed text-aura-text-secondary">
-              Conquer the entire mastery skill tree to unlock your bespoke
-              physical credential — crafted on heavyweight archival stock and
-              delivered directly to your doorstep, with complimentary shipping
-              covered entirely by us.
+              {t("cert.calloutBody")}
             </p>
           </div>
 
           <div className="mt-8">
-            <ChromeButton>Claim Your Credential</ChromeButton>
+            <ChromeButton>{t("cert.cta")}</ChromeButton>
           </div>
         </motion.div>
 
@@ -148,9 +145,9 @@ export default function Certification() {
             onClick={handleFlip}
             role="button"
             tabIndex={0}
-            aria-label={`Chrome-framed physical certificate showing ${
-              isBackShowing ? "back" : "front"
-            } side. Click to rotate 180 degrees.`}
+            aria-label={t("cert.aria", {
+              side: isBackShowing ? t("cert.back") : t("cert.front"),
+            })}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -215,7 +212,7 @@ export default function Certification() {
                   <div className="relative overflow-hidden rounded-[3px] border border-white/30 bg-[#0d1015] shadow-[inset_0_2px_10px_rgba(0,0,0,0.9)]">
                     <img
                       src={certFrontImg}
-                      alt="Aura Academy Official Physical Certificate — Front"
+                      alt={t("cert.altFront")}
                       className="block h-auto w-full object-contain transition-transform duration-500 group-hover:scale-[1.015]"
                     />
                     {/* Animated Chrome Reflection Sweep */}
@@ -258,7 +255,7 @@ export default function Certification() {
                   <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[3px] border border-white/30 bg-[#0d1015] shadow-[inset_0_2px_10px_rgba(0,0,0,0.9)]">
                     <img
                       src={certBackImg}
-                      alt="Aura Academy Official Physical Certificate — Back"
+                      alt={t("cert.altBack")}
                       className="block h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.015]"
                     />
                   </div>
@@ -270,7 +267,7 @@ export default function Certification() {
           {/* Side Indicator & Interactive Rotate Trigger Below Certificate */}
           <div className="mt-10 flex flex-col items-center gap-2">
             <span className="font-aura rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1 text-[10px] uppercase tracking-[0.28em] text-aura-text shadow-[0_0_20px_-6px_rgba(226,236,248,0.35)]">
-              {isBackShowing ? "Back • Ledger & Crest" : "Front • Official Seal"}
+              {isBackShowing ? t("cert.sideBack") : t("cert.sideFront")}
             </span>
             <button
               type="button"
@@ -278,7 +275,7 @@ export default function Certification() {
               className="font-aura inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-aura-text-muted transition-colors hover:text-white"
             >
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-slate-200 shadow-[0_0_8px_rgba(255,255,255,0.85)]" />
-              Click to Rotate 360° ({isBackShowing ? "Show Front" : "Show Back"})
+              {t("cert.rotate", { action: isBackShowing ? t("cert.showFront") : t("cert.showBack") })}
             </button>
           </div>
         </motion.div>

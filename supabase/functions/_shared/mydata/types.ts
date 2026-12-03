@@ -60,6 +60,11 @@ export interface MyDataInvoiceInput {
   invoiceType: string;
   lines: MyDataInvoiceLine[];
   payments: MyDataPayment[];
+  /**
+   * MARKs of the documents this one is correlated to (invoiceHeader.correlatedInvoices, a list of xs:long).
+   * Required for 5.1 (correlated credit invoice); allowed for 5.2 and 11.4. Not supported for other types here.
+   */
+  correlatedInvoiceMarks?: string[];
 }
 
 export class MyDataValidationError extends Error {

@@ -23,6 +23,7 @@ import AuraIntro from "@/components/aura/AuraIntro";
 import { Navbar } from "@/components/aura/Navbar";
 import MessageNotifications from "@/components/aura/MessageNotifications";
 import { CallProvider } from "@/components/aura/CallProvider";
+import { TourProvider } from "@/components/aura/tour/TourProvider";
 import { I18nProvider, useI18n, useTranslate } from "@/lib/i18n";
 import { CookieConsentProvider } from "@/lib/cookieConsent";
 import { CookieConsentBanner } from "@/components/aura/CookieConsentBanner";
@@ -264,6 +265,7 @@ function RootComponent() {
         <CookieConsentProvider>
         <AuraWidget />
           <CallProvider>
+            <TourProvider>
             <AuraIntro />
 
             <SkipLink />
@@ -279,6 +281,7 @@ function RootComponent() {
             </main>
 
             <CookieConsentBanner />
+            </TourProvider>
           </CallProvider>
         </CookieConsentProvider>
       </I18nProvider>

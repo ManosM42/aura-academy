@@ -24,6 +24,7 @@ import { describeCall, getCallLogs, type CallLog } from "@/lib/call-logs";
 import { useCall } from "@/components/aura/CallProvider";
 import type { ConversationSummary, Message } from "@/lib/messaging.types";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/aura/States";
+import { useAutoTour } from "@/components/aura/tour/useAutoTour";
 import { useI18n } from "@/lib/i18n";
 
 interface MessagesSearch {
@@ -134,6 +135,9 @@ function MessagesPage() {
   // Mobile + chat open = "locked" full-screen chat (like Instagram)
   const isMobile = useIsMobile();
   const locked = isMobile && !!activeId;
+
+  // First visit: tour once the conversation list has loaded.
+  useAutoTour("messages", !convLoading && !authLoading);
   useBodyLock(locked);
   const vp = useVisualViewport(locked);
 
@@ -325,7 +329,7 @@ function MessagesPage() {
 
   if (authLoading) {
     return (
-      <main className="mx-auto min-h-screen max-w-6xl px-4 py-28 text-white">
+      <main className="aura-page mx-auto min-h-screen max-w-6xl px-4 pb-28 text-white">
         <LoadingSkeleton rows={4} />
       </main>
     );
@@ -333,7 +337,7 @@ function MessagesPage() {
 
   if (!session || !profile) {
     return (
-      <main className="mx-auto min-h-screen max-w-2xl px-6 py-28 text-white">
+      <main className="aura-page mx-auto min-h-screen max-w-2xl px-6 pb-28 text-white">
         <ErrorState message={t("ms.1")} />
       </main>
     );
@@ -345,18 +349,19 @@ function MessagesPage() {
       className={
         locked
           ? "fixed inset-x-0 z-[60] overflow-hidden bg-[#070707] text-white"
-          : "w-full min-h-screen overflow-hidden bg-[#070707] px-4 py-24 text-white sm:px-6 sm:py-28 md:px-10"
+          : "w-full min-h-screen aura-page overflow-hidden bg-[#070707] px-4 pb-6 text-white sm:px-6 sm:pb-8 md:px-10"
       }
     >
       <div
         className={
           locked
             ? "flex h-full w-full"
-            : "mx-auto flex h-[calc(100vh-8rem)] max-w-6xl gap-4"
+            : "mx-auto flex h-[calc(100dvh-var(--aura-nav-h)-var(--aura-page-gap)-2rem)] min-h-[28rem] max-w-6xl gap-4"
         }
       >
         {/* Chat area */}
         <section
+          data-tour="msg-thread"
           className={`flex min-w-0 flex-1 flex-col overflow-hidden backdrop-blur-xl ${
             locked
               ? "bg-[#070707]"
@@ -405,6 +410,7 @@ function MessagesPage() {
                 </div>
 
                 <button
+                  data-tour="msg-calls"
                   onClick={() => dial("audio")}
                   disabled={inCall}
                   aria-label={t("ms.3")}
@@ -523,6 +529,7 @@ function MessagesPage() {
 
         {/* Conversation list */}
         <aside
+          data-tour="msg-list"
           className={`w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-xl sm:flex sm:w-80 ${
             activeId ? "hidden sm:flex" : "flex"
           }`}

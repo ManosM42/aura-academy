@@ -177,6 +177,16 @@ describe("issuance", () => {
     assert.equal(demo.status, "transmitted");
   });
 
+  test("payment type 7 (POS/e-POS) is never sent from this channel: it needs a payment signature we cannot create", async () => {
+    const store = new MemoryStore();
+    const { client, sent } = fakeClient(OK);
+    const r = await issueSale(ctxFor({ store, client, rule: { ...RULE, payment_method_type: 7 } }), SOURCE);
+    assert.equal(r.status, "skipped");
+    assert.match((r as { reason: string }).reason, /signature/);
+    assert.equal(sent.length, 0);
+    assert.equal(store.rows.size, 0);
+  });
+
   test("a payment that Viva does not confirm is not issued and consumes no number", async () => {
     const store = new MemoryStore();
     const { client, sent } = fakeClient(OK);

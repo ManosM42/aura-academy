@@ -49,6 +49,7 @@ import {
   useVoiceRecorder,
   type VoiceClip,
 } from "@/lib/useVoiceRecorder";
+import { useAutoTour } from "@/components/aura/tour/useAutoTour";
 import { useI18n } from "@/lib/i18n";
 
 /* ------------------------------------------------------------------ */
@@ -1051,7 +1052,7 @@ function Composer({
   });
 
   return (
-    <div className="ec-composer-wrap">
+    <div className="ec-composer-wrap" data-tour="elite-composer">
       {(replyTo || editing) && !recActive && (
         <div className="ec-ctx">
           <div className="min-w-0">
@@ -1224,6 +1225,7 @@ function Composer({
           <button
             type="button"
             className={`ec-send ec-mic ${holding ? "ec-mic-hot" : ""}`}
+            data-tour="elite-voice"
             aria-label={recActive ? t("ecl.12") : t("ecl.13")}
             disabled={sending && !recActive}
             style={
@@ -1269,6 +1271,8 @@ function Composer({
 export default function EliteCommunity({ meId, meName }: { meId: string; meName: string }) {
   const { t } = useI18n();
   const chat = useEliteChat(meId);
+  // First visit: tour once the group is loaded (this component only renders for authorised Elite members).
+  useAutoTour("elite", !chat.loading);
   const { messages, members, memberIds, reads, online, urls, markRead, setActionError } = chat;
 
   const [menu, setMenu] = useState<MenuState | null>(null);
@@ -1535,7 +1539,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
       <div className="ec-shell">
         {/* ============ CENTER ============ */}
         <section className="ec-center">
-          <header className="ec-top">
+          <header className="ec-top" data-tour="elite-header">
             <span className="ec-online-chip" aria-label={`${onlineMembers.length} members online`}>
               <i aria-hidden />
               {t("ec.nOnline", { n: onlineMembers.length })}
@@ -1546,7 +1550,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
               ELITE
             </span>
 
-            <button type="button" className="ec-iconbtn" aria-label={t("ec.29")} onClick={() => setMembersOpen(true)}>
+            <button type="button" className="ec-iconbtn" data-tour="elite-members" aria-label={t("ec.29")} onClick={() => setMembersOpen(true)}>
               <Users className="size-5" />
             </button>
           </header>
@@ -1554,6 +1558,7 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
           <div
             ref={scrollerRef}
             className="ec-scroll"
+            data-tour="elite-thread"
             onScroll={onScroll}
             role="log"
             aria-live="polite"
@@ -1842,8 +1847,8 @@ export default function EliteCommunity({ meId, meName }: { meId: string; meName:
 
 const css = `
 .ec-root{
-  /* Height of YOUR root navbar. Change if the page sits too high/low. */
-  --ec-nav: 72px;
+  /* Height of the root navbar — shared with the rest of the app (--aura-nav-h). */
+  --ec-nav: var(--aura-nav-h, 5rem);
   /* Set this to your mobile bottom-bar height if your root layout has one. */
   --ec-bottom: 0px;
   /* Brushed chrome rim: used for every metallic border. */
@@ -1855,7 +1860,7 @@ const css = `
   color: #f3f4f6; background: #050505; overflow: hidden;
   font-family: inherit;
 }
-@media (min-width: 1024px){ .ec-root{ --ec-nav: 88px; } }
+@media (min-width: 1024px){ .ec-root{ --ec-nav: calc(var(--aura-nav-h, 5rem) + 0.5rem); } }
 
 .ec-wood{
   position:absolute; inset:0; pointer-events:none;
