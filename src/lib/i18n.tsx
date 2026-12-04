@@ -30,6 +30,7 @@ import { jobsEl, jobsEn } from "@/lib/translations/jobs";
 import { fixesEl, fixesEn } from "@/lib/translations/fixes";
 import { termsEl, termsEn } from "@/lib/translations/terms";
 import { tourEl, tourEn } from "@/lib/translations/tour";
+import { challengesEl, challengesEn } from "@/lib/translations/challenges";
 import { CONTENT_EN, CONTENT_EL } from "@/lib/translations/content";
 
 export const LANGS = ["el", "en"] as const;
@@ -122,7 +123,7 @@ const coreEl = {
   "auth.goHome": "Αρχική",
 } as const;
 
-const el = { ...coreEl, ...homeEl, ...globalEl, ...pagesEl, ...fixesEl, ...jobsEl, ...callsEl, ...storiesEl, ...portfolioEl, ...aichatEl, ...libmsgsEl, ...eliteEl, ...profileEl, ...academyEl, ...billingEl, ...checkoutEl, ...authEl, ...legalEl, ...galleryEl, ...seminarsEl, ...termsEl, ...tourEl };
+const el = { ...coreEl, ...homeEl, ...globalEl, ...pagesEl, ...fixesEl, ...jobsEl, ...callsEl, ...storiesEl, ...portfolioEl, ...aichatEl, ...libmsgsEl, ...eliteEl, ...profileEl, ...academyEl, ...billingEl, ...checkoutEl, ...authEl, ...legalEl, ...galleryEl, ...seminarsEl, ...termsEl, ...tourEl, ...challengesEl };
 
 export type TranslationKey = keyof typeof el;
 
@@ -204,7 +205,7 @@ const coreEn: Record<keyof typeof coreEl, string> = {
   "auth.goHome": "Home",
 };
 
-const en: Record<TranslationKey, string> = { ...coreEn, ...homeEn, ...globalEn, ...pagesEn, ...fixesEn, ...jobsEn, ...callsEn, ...storiesEn, ...portfolioEn, ...aichatEn, ...libmsgsEn, ...eliteEn, ...profileEn, ...academyEn, ...billingEn, ...checkoutEn, ...authEn, ...legalEn, ...galleryEn, ...seminarsEn, ...termsEn, ...tourEn };
+const en: Record<TranslationKey, string> = { ...coreEn, ...homeEn, ...globalEn, ...pagesEn, ...fixesEn, ...jobsEn, ...callsEn, ...storiesEn, ...portfolioEn, ...aichatEn, ...libmsgsEn, ...eliteEn, ...profileEn, ...academyEn, ...billingEn, ...checkoutEn, ...authEn, ...legalEn, ...galleryEn, ...seminarsEn, ...termsEn, ...tourEn, ...challengesEn };
 
 function brandKey(text: string): string {
   return text.replace(/\bAURA\b/g, "ΛURΛ");
