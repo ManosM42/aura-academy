@@ -136,6 +136,7 @@ export function Navbar() {
       { to: "/elite", label: "nav.link.elite" },
       { to: "/messages", label: "nav.link.messages" },
       { to: "/portfolios", label: "nav.link.portfolios" },
+      { to: "/challenges", label: "nav.link.challenges" },
       { to: "/seminars", label: "nav.link.seminars" },
       { to: "/online-seminars", label: "nav.link.onlineSeminars" },
       { to: "/gallery", label: "nav.link.gallery" },

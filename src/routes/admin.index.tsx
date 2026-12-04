@@ -135,7 +135,8 @@ function OverviewSection() {
         <ChromeCTALink to="/admin/notifications">Notifications</ChromeCTALink>
         <ChromeCTALink to="/admin/plans-and-users">Plans And Users</ChromeCTALink>
         <ChromeCTALink to="/admin/fiscal">Fiscal</ChromeCTALink>
-        <ChromeCTALink to="/admin/jobs">Book &amp; Jobs</ChromeCTALink>
+        <ChromeCTALink to="/admin/jobs">Book</ChromeCTALink>
+        <ChromeCTALink to="/admin/challenges">Challenges</ChromeCTALink>
       </div>
     </section>
   );
