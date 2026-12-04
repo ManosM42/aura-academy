@@ -58,7 +58,13 @@ export const challengesEl = {
   "ch.expired": "Έληξε",
   "ch.required": "Συμπλήρωσε όλα τα πεδία.",
   "ch.invalidScore": "Βάλε ακέραιο βαθμό από 1 έως 100.",
-  "ch.photoPrivacy": "Η φωτογραφία είναι ιδιωτική και διαγράφεται από το storage μετά την αξιολόγηση."
+  "ch.photoPrivacy": "Η φωτογραφία είναι ιδιωτική και διαγράφεται από το storage μετά την αξιολόγηση.",
+  "ch.reviewSearch": "Αναζήτηση μέλους...",
+  "ch.reviewCount": "Εκκρεμείς αξιολογήσεις",
+  "ch.reviewFiltered": "Εμφανιζόμενες συμμετοχές",
+  "ch.imageUnavailable": "Η φωτογραφία δεν είναι διαθέσιμη",
+  "ch.viewImage": "Προβολή φωτογραφίας",
+  "ch.closePreview": "Κλείσιμο προεπισκόπησης",
 } as const;
 
 export const challengesEn: Record<keyof typeof challengesEl, string> = {
@@ -121,5 +127,11 @@ export const challengesEn: Record<keyof typeof challengesEl, string> = {
   "ch.expired": "Expired",
   "ch.required": "Complete all fields.",
   "ch.invalidScore": "Enter a whole-number score from 1 to 100.",
-  "ch.photoPrivacy": "The photo is private and is deleted from storage after review."
+  "ch.photoPrivacy": "The photo is private and is deleted from storage after review.",
+  "ch.reviewSearch": "Search members...",
+  "ch.reviewCount": "Pending reviews",
+  "ch.reviewFiltered": "Displayed submissions",
+  "ch.imageUnavailable": "Image unavailable",
+  "ch.viewImage": "View image",
+  "ch.closePreview": "Close image preview",
 };
