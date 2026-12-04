@@ -38,6 +38,8 @@ import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminNotificationsRouteImport } from './routes/admin.notifications'
 import { Route as AdminPlansAndUsersRouteImport } from './routes/admin.plans-and-users'
+import { Route as AdminChallengesRouteImport } from './routes/admin.challenges'
+import { Route as AdminChallengesChallengeIdRouteImport } from './routes/admin.challenges.$challengeId'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
 import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
@@ -204,6 +206,16 @@ const AdminPlansAndUsersRoute = AdminPlansAndUsersRouteImport.update({
   path: '/admin/plans-and-users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminChallengesRoute = AdminChallengesRouteImport.update({
+  id: '/admin/challenges',
+  path: '/admin/challenges',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminChallengesChallengeIdRoute = AdminChallengesChallengeIdRouteImport.update({
+  id: '/admin/challenges/$challengeId',
+  path: '/admin/challenges/$challengeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
@@ -327,6 +339,8 @@ export interface FileRoutesByFullPath {
   '/stop-plan': typeof StopPlanRoute
   '/terms': typeof TermsRoute
   '/academy/$slug': typeof AcademySlugRoute
+  '/admin/challenges': typeof AdminChallengesRoute
+  '/admin/challenges/$challengeId': typeof AdminChallengesChallengeIdRoute
   '/admin/book': typeof AdminBookRoute
   '/admin/fiscal': typeof AdminFiscalRoute
   '/admin/inbox': typeof AdminInboxRoute
@@ -483,6 +497,8 @@ export interface FileRouteTypes {
     | '/stop-plan'
     | '/terms'
     | '/academy/$slug'
+    | '/admin/challenges'
+    | '/admin/challenges/$challengeId'
     | '/admin/book'
     | '/admin/fiscal'
     | '/admin/inbox'
@@ -637,6 +653,8 @@ export interface RootRouteChildren {
   StopPlanRoute: typeof StopPlanRoute
   TermsRoute: typeof TermsRoute
   AcademySlugRoute: typeof AcademySlugRoute
+  AdminChallengesRoute: typeof AdminChallengesRoute
+  AdminChallengesChallengeIdRoute: typeof AdminChallengesChallengeIdRoute
   AdminBookRoute: typeof AdminBookRoute
   AdminFiscalRoute: typeof AdminFiscalRoute
   AdminInboxRoute: typeof AdminInboxRoute
@@ -828,6 +846,20 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/challenges': {
+      id: '/admin/challenges'
+      path: '/admin/challenges'
+      fullPath: '/admin/challenges'
+      preLoaderRoute: typeof AdminChallengesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/challenges/$challengeId': {
+      id: '/admin/challenges/$challengeId'
+      path: '/admin/challenges/$challengeId'
+      fullPath: '/admin/challenges/$challengeId'
+      preLoaderRoute: typeof AdminChallengesChallengeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/book': {
@@ -1037,6 +1069,8 @@ const rootRouteChildren: RootRouteChildren = {
   StopPlanRoute: StopPlanRoute,
   TermsRoute: TermsRoute,
   AcademySlugRoute: AcademySlugRoute,
+  AdminChallengesRoute: AdminChallengesRoute,
+  AdminChallengesChallengeIdRoute: AdminChallengesChallengeIdRoute,
   AdminBookRoute: AdminBookRoute,
   AdminFiscalRoute: AdminFiscalRoute,
   AdminInboxRoute: AdminInboxRoute,
