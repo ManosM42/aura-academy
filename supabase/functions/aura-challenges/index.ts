@@ -54,10 +54,6 @@ Deno.serve(async (req: Request) => {
   const auth = await authenticateCaller(req);
   if (!auth.ok) return fail(auth.error, auth.status, origin);
 
-  const b2Config = loadB2Config();
-  if (!b2Config) return fail("Storage is not configured", 500, origin);
-  const s3 = b2Client(b2Config);
-
   let body: Record<string, unknown> = {};
   let uploadFile: File | null = null;
   const contentType = req.headers.get("content-type") ?? "";
@@ -124,6 +120,9 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "delete") {
+    const b2Config = loadB2Config();
+    if (!b2Config) return fail("Storage is not configured; challenge was not deleted", 500, origin);
+    const s3 = b2Client(b2Config);
     const id = String(body.challengeId ?? "");
     const { data: pending, error: loadError } = await auth.admin.from("aura_challenge_submissions")
       .select("id,storage_key").eq("challenge_id", id);
@@ -145,11 +144,24 @@ Deno.serve(async (req: Request) => {
       .select("id,challenge_id,user_id,display_name,storage_key,mime_type,file_size_bytes,status,created_at")
       .eq("challenge_id", challengeId).eq("status", "pending").order("created_at", { ascending: true });
     if (error) return fail("Could not load submissions", 500, origin);
+
+    // The review queue must remain available even if image storage is temporarily
+    // unconfigured. Return every pending application; images are optional UI data.
+    const b2Config = loadB2Config();
+    const s3 = b2Config ? b2Client(b2Config) : null;
     const submissions = [];
     for (const row of data ?? []) {
       let imageUrl: string | null = null;
-      if (row.storage_key) {
-        imageUrl = await getSignedUrl(s3, new GetObjectCommand({ Bucket: b2Config.bucket, Key: row.storage_key }), { expiresIn: 300 });
+      if (row.storage_key && s3 && b2Config) {
+        try {
+          imageUrl = await getSignedUrl(
+            s3,
+            new GetObjectCommand({ Bucket: b2Config.bucket, Key: row.storage_key }),
+            { expiresIn: 300 },
+          );
+        } catch (e) {
+          console.error("Challenge image signing failed", e);
+        }
       }
       submissions.push({ ...row, imageUrl });
     }
@@ -157,6 +169,9 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "score") {
+    const b2Config = loadB2Config();
+    if (!b2Config) return fail("Storage is not configured; score was not saved", 500, origin);
+    const s3 = b2Client(b2Config);
     const submissionId = String(body.submissionId ?? "");
     const score = Number(body.score);
     if (!Number.isInteger(score) || score < 1 || score > 100) return fail("Score must be an integer from 1 to 100", 400, origin);
@@ -177,6 +192,9 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "submit") {
+    const b2Config = loadB2Config();
+    if (!b2Config) return fail("Storage is not configured", 500, origin);
+    const s3 = b2Client(b2Config);
     let elite = false;
     try { elite = await eliteCheck(req); } catch { return fail("Could not verify Elite access", 503, origin); }
     if (!elite) return fail("Elite membership required", 403, origin);
