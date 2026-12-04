@@ -1,15 +1,9 @@
+
 // supabase/functions/_shared/cors.ts
-// Shared CORS handling for all edge functions.
-// Allow-list based (never "*"), because these endpoints act on behalf of signed-in users.
-
-/** Always allowed. Edit this list when you add a domain. */
-const DEFAULT_ORIGINS = [
-  "https://theauramethod.site",
-  "https://www.theauramethod.site",
-];
-
-/** Local development: any port on localhost / 127.0.0.1. */
-const LOCAL_DEV = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+//
+// Dynamic CORS handling for all Edge Functions.
+// Reflects any valid HTTP/HTTPS page origin.
+// Authentication and authorization remain enforced independently.
 
 const ALLOW_HEADERS = [
   "authorization",
@@ -27,60 +21,56 @@ const ALLOW_HEADERS = [
 
 const ALLOW_METHODS = "GET, POST, PUT, DELETE, OPTIONS";
 
-function normalize(value: string): string {
-  return value.trim().replace(/\/+$/, "").toLowerCase();
-}
-
 /**
- * Exact origins plus optional wildcard patterns.
- * Env vars (both optional):
- *   PUBLIC_SITE_URL   = https://theauramethod.site
- *   ALLOWED_ORIGINS   = https://a.com,https://b.com,*.vercel.app
+ * Validates an HTTP/HTTPS origin and returns its canonical origin.
+ *
+ * Accepts:
+ *   https://theauramethod.site
+ *   https://preview.example.com
+ *   http://localhost:5173
+ *   http://anything.sslip.io
+ *
+ * Rejects:
+ *   null
+ *   FTP
+ *   URLs containing paths, queries or credentials.
  */
-function buildAllowList(): { exact: Set<string>; wildcards: string[] } {
-  const exact = new Set<string>(DEFAULT_ORIGINS.map(normalize));
-  const wildcards: string[] = [];
+function getValidOrigin(origin: string | null): string | null {
+  if (!origin || origin === "null") return null;
 
-  const site = Deno.env.get("PUBLIC_SITE_URL");
-  if (site) exact.add(normalize(site));
+  try {
+    const url = new URL(origin);
 
-  const extra = Deno.env.get("ALLOWED_ORIGINS");
-  if (extra) {
-    for (const raw of extra.split(",")) {
-      const item = normalize(raw);
-      if (!item) continue;
-      if (item.includes("*")) {
-        // "*.vercel.app" or "https://*.vercel.app"
-        wildcards.push(item.replace(/^https?:\/\//, "").replace(/^\*\./, ""));
-      } else {
-        exact.add(item);
-      }
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return null;
     }
+
+    if (url.username || url.password) {
+      return null;
+    }
+
+    // An Origin must contain only scheme + host + port.
+    // Reject paths, queries, fragments and non-canonical origins.
+    if (url.origin !== origin.toLowerCase()) {
+      return null;
+    }
+
+    return url.origin;
+  } catch {
+    return null;
   }
-
-  return { exact, wildcards };
-}
-
-export function isAllowedOrigin(origin: string | null): origin is string {
-  if (!origin) return false;
-  const o = normalize(origin);
-
-  if (LOCAL_DEV.test(o)) return true;
-
-  const { exact, wildcards } = buildAllowList();
-  if (exact.has(o)) return true;
-
-  // Wildcard subdomains: https only.
-  if (o.startsWith("https://")) {
-    const host = o.slice("https://".length);
-    return wildcards.some((suffix) => host.endsWith(`.${suffix}`));
-  }
-  return false;
 }
 
 /**
- * Headers for a response to `origin`.
- * Unknown origin -> NO Allow-Origin header, so the browser blocks it.
+ * Any valid HTTP/HTTPS origin is accepted.
+ * This is CORS policy, NOT authentication.
+ */
+export function isAllowedOrigin(origin: string | null): origin is string {
+  return getValidOrigin(origin) !== null;
+}
+
+/**
+ * Builds CORS headers for the requesting page.
  */
 export function corsHeaders(origin: string | null): Record<string, string> {
   const headers: Record<string, string> = {
@@ -90,24 +80,39 @@ export function corsHeaders(origin: string | null): Record<string, string> {
     Vary: "Origin",
   };
 
-  if (isAllowedOrigin(origin)) {
-    headers["Access-Control-Allow-Origin"] = origin;
+  const validOrigin = getValidOrigin(origin);
+
+  if (validOrigin) {
+    headers["Access-Control-Allow-Origin"] = validOrigin;
   }
+
   return headers;
 }
 
-/** Answers a CORS preflight, or returns null when the request is not one. */
+/**
+ * Handles OPTIONS preflight requests.
+ */
 export function preflight(req: Request): Response | null {
   if (req.method !== "OPTIONS") return null;
 
   const origin = req.headers.get("Origin");
+
   if (!isAllowedOrigin(origin)) {
-    return new Response(null, { status: 403, headers: { Vary: "Origin" } });
+    return new Response(null, {
+      status: 403,
+      headers: { Vary: "Origin" },
+    });
   }
-  return new Response(null, { status: 204, headers: corsHeaders(origin) });
+
+  return new Response(null, {
+    status: 204,
+    headers: corsHeaders(origin),
+  });
 }
 
-/** JSON response that always carries CORS headers, including errors. */
+/**
+ * JSON response with CORS headers, including error responses.
+ */
 export function json(
   body: unknown,
   status: number,
@@ -125,11 +130,10 @@ export function json(
 }
 
 /**
- * Wrap a handler so that:
- *  - preflight is answered automatically
- *  - every response (including thrown errors) has CORS headers
- *
- *   Deno.serve(withCors(async (req, origin) => json({ ok: true }, 200, origin)));
+ * Wraps a handler:
+ * - Automatically answers OPTIONS.
+ * - Adds CORS headers to every response.
+ * - Makes thrown errors readable as JSON.
  */
 export function withCors(
   handler: (req: Request, origin: string | null) => Promise<Response> | Response,
@@ -139,18 +143,30 @@ export function withCors(
     if (pre) return pre;
 
     const origin = req.headers.get("Origin");
+
     try {
       const res = await handler(req, origin);
 
-      // Make sure CORS headers are present even if the handler built its own Response.
       const headers = new Headers(res.headers);
-      for (const [k, v] of Object.entries(corsHeaders(origin))) {
-        if (!headers.has(k)) headers.set(k, v);
+
+      for (const [key, value] of Object.entries(corsHeaders(origin))) {
+        if (!headers.has(key)) {
+          headers.set(key, value);
+        }
       }
-      return new Response(res.body, { status: res.status, headers });
+
+      return new Response(res.body, {
+        status: res.status,
+        headers,
+      });
     } catch (err) {
       console.error("[edge function error]", err);
-      return json({ error: "Internal server error" }, 500, origin);
+
+      return json(
+        { error: "Internal server error" },
+        500,
+        origin,
+      );
     }
   };
 }
