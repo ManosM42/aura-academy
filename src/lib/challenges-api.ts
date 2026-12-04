@@ -47,7 +47,51 @@ export async function uploadChallengePhoto(challengeId: string, file: File) {
   return data;
 }
 
-export async function fetchPending(challengeId: string) {
-  const data = await challengeAction<{ submissions: PendingSubmission[] }>({ action: "review-list", challengeId });
-  return data.submissions;
+
+export async function fetchPending(challengeId: string): Promise<PendingSubmission[]> {
+  const data = await challengeAction<unknown>({
+    action: "review-list",
+    challengeId,
+  });
+
+  const payload = data as Record<string, unknown> | null;
+
+  // Υποστηρίζουμε τις πιθανές μορφές απάντησης χωρίς να
+  // εμφανίζουμε ψευδώς μια κενή λίστα όταν αλλάξει το response shape.
+  const rawItems = Array.isArray(data)
+    ? data
+    : Array.isArray(payload?.submissions)
+      ? payload.submissions
+      : Array.isArray(payload?.applications)
+        ? payload.applications
+        : null;
+
+  if (!rawItems) {
+    console.error("Unexpected review-list response:", data);
+    throw new Error("Δεν ήταν δυνατή η ανάγνωση της λίστας αιτήσεων.");
+  }
+
+  return rawItems
+    .filter(
+      (item): item is Record<string, unknown> =>
+        typeof item === "object" && item !== null,
+    )
+    .filter((item) => typeof item.id === "string")
+    .map((item) => ({
+      id: String(item.id),
+      display_name:
+        typeof item.display_name === "string" && item.display_name.trim()
+          ? item.display_name.trim()
+          : typeof item.user_id === "string"
+            ? `Member ${item.user_id.slice(0, 8)}`
+            : "AURA Member",
+      imageUrl:
+        typeof item.imageUrl === "string"
+          ? item.imageUrl
+          : typeof item.image_url === "string"
+            ? item.image_url
+            : null,
+      created_at:
+        typeof item.created_at === "string" ? item.created_at : "",
+    }));
 }

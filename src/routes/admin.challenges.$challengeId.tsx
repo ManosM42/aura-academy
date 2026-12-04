@@ -39,25 +39,33 @@ function ReviewChallengePage() {
   const [message, setMessage] = useState("");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    setMessage("");
+  
+const refresh = useCallback(async () => {
+  setLoading(true);
+  setError("");
+  setMessage("");
 
-    try {
-      const submissions = await fetchPending(challengeId);
-      setItems(submissions);
-      setSelectedId((current) =>
-        current && submissions.some((item) => item.id === current)
-          ? current
-          : submissions[0]?.id ?? null,
-      );
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("ch.loadError"));
-    } finally {
-      setLoading(false);
-    }
-  }, [challengeId, t]);
+  try {
+    const submissions = await fetchPending(challengeId);
+
+    setItems(submissions);
+    setSelectedId((current) => {
+      if (current && submissions.some((item) => item.id === current)) {
+        return current;
+      }
+
+      return submissions[0]?.id ?? null;
+    });
+  } catch (e) {
+    console.error("Challenge review queue error:", e);
+    setItems([]);
+    setSelectedId(null);
+    setError(e instanceof Error ? e.message : t("ch.loadError"));
+  } finally {
+    setLoading(false);
+  }
+}, [challengeId, t]);
+
 
   useEffect(() => {
     void refresh();
