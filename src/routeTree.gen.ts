@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AiRouteImport } from './routes/ai'
 import { Route as BookRouteImport } from './routes/book'
+import { Route as ChallengesRouteImport } from './routes/challenges'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -33,13 +34,12 @@ import { Route as AcademyIndexRouteImport } from './routes/academy.index'
 import { Route as AcademySlugRouteImport } from './routes/academy.$slug'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminBookRouteImport } from './routes/admin.book'
+import { Route as AdminChallengesRouteImport } from './routes/admin.challenges'
 import { Route as AdminFiscalRouteImport } from './routes/admin.fiscal'
 import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminJobsRouteImport } from './routes/admin.jobs'
 import { Route as AdminNotificationsRouteImport } from './routes/admin.notifications'
 import { Route as AdminPlansAndUsersRouteImport } from './routes/admin.plans-and-users'
-import { Route as AdminChallengesRouteImport } from './routes/admin.challenges'
-import { Route as AdminChallengesChallengeIdRouteImport } from './routes/admin.challenges.$challengeId'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
 import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
@@ -54,6 +54,7 @@ import { Route as PracticeAssignmentIdRouteImport } from './routes/practice.$ass
 import { Route as ReviewIndexRouteImport } from './routes/review.index'
 import { Route as ReviewSubmissionIdRouteImport } from './routes/review.$submissionId'
 import { Route as VerifyIdRouteImport } from './routes/verify.$id'
+import { Route as AdminChallengesChallengeIdRouteImport } from './routes/admin.challenges.$challengeId'
 import { Route as AdminCoursesIndexRouteImport } from './routes/admin.courses.index'
 import { Route as AdminCoursesCourseIdRouteImport } from './routes/admin.courses.$courseId'
 import { Route as AdminCoursesNewRouteImport } from './routes/admin.courses.new'
@@ -79,6 +80,11 @@ const AiRoute = AiRouteImport.update({
 const BookRoute = BookRouteImport.update({
   id: '/book',
   path: '/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChallengesRoute = ChallengesRouteImport.update({
+  id: '/challenges',
+  path: '/challenges',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -181,6 +187,11 @@ const AdminBookRoute = AdminBookRouteImport.update({
   path: '/admin/book',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminChallengesRoute = AdminChallengesRouteImport.update({
+  id: '/admin/challenges',
+  path: '/admin/challenges',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminFiscalRoute = AdminFiscalRouteImport.update({
   id: '/admin/fiscal',
   path: '/admin/fiscal',
@@ -204,16 +215,6 @@ const AdminNotificationsRoute = AdminNotificationsRouteImport.update({
 const AdminPlansAndUsersRoute = AdminPlansAndUsersRouteImport.update({
   id: '/admin/plans-and-users',
   path: '/admin/plans-and-users',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminChallengesRoute = AdminChallengesRouteImport.update({
-  id: '/admin/challenges',
-  path: '/admin/challenges',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminChallengesChallengeIdRoute = AdminChallengesChallengeIdRouteImport.update({
-  id: '/admin/challenges/$challengeId',
-  path: '/admin/challenges/$challengeId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -286,6 +287,12 @@ const VerifyIdRoute = VerifyIdRouteImport.update({
   path: '/verify/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminChallengesChallengeIdRoute =
+  AdminChallengesChallengeIdRouteImport.update({
+    id: '/$challengeId',
+    path: '/$challengeId',
+    getParentRoute: () => AdminChallengesRoute,
+  } as any)
 const AdminCoursesIndexRoute = AdminCoursesIndexRouteImport.update({
   id: '/admin/courses/',
   path: '/admin/courses/',
@@ -322,6 +329,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/ai': typeof AiRoute
   '/book': typeof BookRoute
+  '/challenges': typeof ChallengesRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/dashboard': typeof DashboardRoute
@@ -339,9 +347,8 @@ export interface FileRoutesByFullPath {
   '/stop-plan': typeof StopPlanRoute
   '/terms': typeof TermsRoute
   '/academy/$slug': typeof AcademySlugRoute
-  '/admin/challenges': typeof AdminChallengesRoute
-  '/admin/challenges/$challengeId': typeof AdminChallengesChallengeIdRoute
   '/admin/book': typeof AdminBookRoute
+  '/admin/challenges': typeof AdminChallengesRouteWithChildren
   '/admin/fiscal': typeof AdminFiscalRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jobs': typeof AdminJobsRoute
@@ -363,6 +370,7 @@ export interface FileRoutesByFullPath {
   '/courses/': typeof CoursesIndexRoute
   '/portfolios/': typeof PortfoliosIndexRoute
   '/review/': typeof ReviewIndexRoute
+  '/admin/challenges/$challengeId': typeof AdminChallengesChallengeIdRoute
   '/admin/courses/$courseId': typeof AdminCoursesCourseIdRoute
   '/admin/courses/new': typeof AdminCoursesNewRoute
   '/review/haircuts/$haircutId': typeof ReviewHaircutsHaircutIdRoute
@@ -375,6 +383,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/ai': typeof AiRoute
   '/book': typeof BookRoute
+  '/challenges': typeof ChallengesRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/dashboard': typeof DashboardRoute
@@ -393,6 +402,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/book': typeof AdminBookRoute
+  '/admin/challenges': typeof AdminChallengesRouteWithChildren
   '/admin/fiscal': typeof AdminFiscalRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jobs': typeof AdminJobsRoute
@@ -414,6 +424,7 @@ export interface FileRoutesByTo {
   '/courses': typeof CoursesIndexRoute
   '/portfolios': typeof PortfoliosIndexRoute
   '/review': typeof ReviewIndexRoute
+  '/admin/challenges/$challengeId': typeof AdminChallengesChallengeIdRoute
   '/admin/courses/$courseId': typeof AdminCoursesCourseIdRoute
   '/admin/courses/new': typeof AdminCoursesNewRoute
   '/review/haircuts/$haircutId': typeof ReviewHaircutsHaircutIdRoute
@@ -427,6 +438,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/ai': typeof AiRoute
   '/book': typeof BookRoute
+  '/challenges': typeof ChallengesRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/dashboard': typeof DashboardRoute
@@ -445,6 +457,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/book': typeof AdminBookRoute
+  '/admin/challenges': typeof AdminChallengesRouteWithChildren
   '/admin/fiscal': typeof AdminFiscalRoute
   '/admin/inbox': typeof AdminInboxRoute
   '/admin/jobs': typeof AdminJobsRoute
@@ -466,6 +479,7 @@ export interface FileRoutesById {
   '/courses/': typeof CoursesIndexRoute
   '/portfolios/': typeof PortfoliosIndexRoute
   '/review/': typeof ReviewIndexRoute
+  '/admin/challenges/$challengeId': typeof AdminChallengesChallengeIdRoute
   '/admin/courses/$courseId': typeof AdminCoursesCourseIdRoute
   '/admin/courses/new': typeof AdminCoursesNewRoute
   '/review/haircuts/$haircutId': typeof ReviewHaircutsHaircutIdRoute
@@ -480,6 +494,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/ai'
     | '/book'
+    | '/challenges'
     | '/contact'
     | '/cookie-policy'
     | '/dashboard'
@@ -497,9 +512,8 @@ export interface FileRouteTypes {
     | '/stop-plan'
     | '/terms'
     | '/academy/$slug'
-    | '/admin/challenges'
-    | '/admin/challenges/$challengeId'
     | '/admin/book'
+    | '/admin/challenges'
     | '/admin/fiscal'
     | '/admin/inbox'
     | '/admin/jobs'
@@ -521,6 +535,7 @@ export interface FileRouteTypes {
     | '/courses/'
     | '/portfolios/'
     | '/review/'
+    | '/admin/challenges/$challengeId'
     | '/admin/courses/$courseId'
     | '/admin/courses/new'
     | '/review/haircuts/$haircutId'
@@ -533,6 +548,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/ai'
     | '/book'
+    | '/challenges'
     | '/contact'
     | '/cookie-policy'
     | '/dashboard'
@@ -551,6 +567,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/academy/$slug'
     | '/admin/book'
+    | '/admin/challenges'
     | '/admin/fiscal'
     | '/admin/inbox'
     | '/admin/jobs'
@@ -572,6 +589,7 @@ export interface FileRouteTypes {
     | '/courses'
     | '/portfolios'
     | '/review'
+    | '/admin/challenges/$challengeId'
     | '/admin/courses/$courseId'
     | '/admin/courses/new'
     | '/review/haircuts/$haircutId'
@@ -584,6 +602,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/ai'
     | '/book'
+    | '/challenges'
     | '/contact'
     | '/cookie-policy'
     | '/dashboard'
@@ -602,6 +621,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/academy/$slug'
     | '/admin/book'
+    | '/admin/challenges'
     | '/admin/fiscal'
     | '/admin/inbox'
     | '/admin/jobs'
@@ -623,6 +643,7 @@ export interface FileRouteTypes {
     | '/courses/'
     | '/portfolios/'
     | '/review/'
+    | '/admin/challenges/$challengeId'
     | '/admin/courses/$courseId'
     | '/admin/courses/new'
     | '/review/haircuts/$haircutId'
@@ -636,6 +657,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AiRoute: typeof AiRoute
   BookRoute: typeof BookRoute
+  ChallengesRoute: typeof ChallengesRoute
   ContactRoute: typeof ContactRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
   DashboardRoute: typeof DashboardRoute
@@ -653,9 +675,8 @@ export interface RootRouteChildren {
   StopPlanRoute: typeof StopPlanRoute
   TermsRoute: typeof TermsRoute
   AcademySlugRoute: typeof AcademySlugRoute
-  AdminChallengesRoute: typeof AdminChallengesRoute
-  AdminChallengesChallengeIdRoute: typeof AdminChallengesChallengeIdRoute
   AdminBookRoute: typeof AdminBookRoute
+  AdminChallengesRoute: typeof AdminChallengesRouteWithChildren
   AdminFiscalRoute: typeof AdminFiscalRoute
   AdminInboxRoute: typeof AdminInboxRoute
   AdminJobsRoute: typeof AdminJobsRoute
@@ -713,6 +734,13 @@ declare module '@tanstack/react-router' {
       path: '/book'
       fullPath: '/book'
       preLoaderRoute: typeof BookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/challenges': {
+      id: '/challenges'
+      path: '/challenges'
+      fullPath: '/challenges'
+      preLoaderRoute: typeof ChallengesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -848,25 +876,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/challenges': {
-      id: '/admin/challenges'
-      path: '/admin/challenges'
-      fullPath: '/admin/challenges'
-      preLoaderRoute: typeof AdminChallengesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/challenges/$challengeId': {
-      id: '/admin/challenges/$challengeId'
-      path: '/admin/challenges/$challengeId'
-      fullPath: '/admin/challenges/$challengeId'
-      preLoaderRoute: typeof AdminChallengesChallengeIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin/book': {
       id: '/admin/book'
       path: '/admin/book'
       fullPath: '/admin/book'
       preLoaderRoute: typeof AdminBookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/challenges': {
+      id: '/admin/challenges'
+      path: '/admin/challenges'
+      fullPath: '/admin/challenges'
+      preLoaderRoute: typeof AdminChallengesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/fiscal': {
@@ -1002,6 +1023,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/challenges/$challengeId': {
+      id: '/admin/challenges/$challengeId'
+      path: '/$challengeId'
+      fullPath: '/admin/challenges/$challengeId'
+      preLoaderRoute: typeof AdminChallengesChallengeIdRouteImport
+      parentRoute: typeof AdminChallengesRoute
+    }
     '/admin/courses/': {
       id: '/admin/courses/'
       path: '/admin/courses'
@@ -1047,11 +1075,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminChallengesRouteChildren {
+  AdminChallengesChallengeIdRoute: typeof AdminChallengesChallengeIdRoute
+}
+
+const AdminChallengesRouteChildren: AdminChallengesRouteChildren = {
+  AdminChallengesChallengeIdRoute: AdminChallengesChallengeIdRoute,
+}
+
+const AdminChallengesRouteWithChildren = AdminChallengesRoute._addFileChildren(
+  AdminChallengesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AiRoute: AiRoute,
   BookRoute: BookRoute,
+  ChallengesRoute: ChallengesRoute,
   ContactRoute: ContactRoute,
   CookiePolicyRoute: CookiePolicyRoute,
   DashboardRoute: DashboardRoute,
@@ -1069,9 +1110,8 @@ const rootRouteChildren: RootRouteChildren = {
   StopPlanRoute: StopPlanRoute,
   TermsRoute: TermsRoute,
   AcademySlugRoute: AcademySlugRoute,
-  AdminChallengesRoute: AdminChallengesRoute,
-  AdminChallengesChallengeIdRoute: AdminChallengesChallengeIdRoute,
   AdminBookRoute: AdminBookRoute,
+  AdminChallengesRoute: AdminChallengesRouteWithChildren,
   AdminFiscalRoute: AdminFiscalRoute,
   AdminInboxRoute: AdminInboxRoute,
   AdminJobsRoute: AdminJobsRoute,

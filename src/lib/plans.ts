@@ -20,6 +20,15 @@ export interface AuraPlan {
   stripePriceId?: string;
   features: string[];
   highlight: boolean;
+  /**
+   * Set only while an admin discount is running: the regular price (in cents).
+   * `amountCents` / `priceLabel` are then the discounted price that is really charged.
+   */
+  originalAmountCents?: number | undefined;
+  originalPriceLabel?: string | undefined;
+  /** When the discount ends (ISO date). null = no end date, it runs until the admin changes it. */
+  discountEndsAt?: string | null | undefined;
+  discountPercent?: number | undefined;
 }
 
 /** 2499 -> "24,99€" */
@@ -105,6 +114,13 @@ export const AURA_DEFAULT_PLANS: AuraPlan[] = [
     highlight: false,
   },
 ];
+
+/** True while the plan carries a discount that has not ended yet. */
+export function hasActiveDiscount(plan: AuraPlan, now: number = Date.now()): boolean {
+  if (plan.originalAmountCents === undefined || plan.originalAmountCents <= plan.amountCents) return false;
+  if (!plan.discountEndsAt) return true;
+  return Date.parse(plan.discountEndsAt) > now;
+}
 
 /** Backward compatible name: still the static defaults. Prefer usePlans(). */
 export const AURA_PLANS = AURA_DEFAULT_PLANS;

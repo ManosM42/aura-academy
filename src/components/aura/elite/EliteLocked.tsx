@@ -1,8 +1,9 @@
 // src/components/aura/elite/EliteLocked.tsx
 import { Link } from "@tanstack/react-router";
 import { Check, Crown, Gem, Lock } from "lucide-react";
-import { getPlan } from "@/lib/plans";
+import { usePlans } from "@/lib/usePlans";
 import { useI18n } from "@/lib/i18n";
+import { DiscountTimer, OldPrice } from "@/components/aura/PlanPrice";
 
 // Change these paths if your routes are named differently.
 const UPGRADE_PATH = "/pricing";
@@ -11,7 +12,9 @@ const BACK_PATH = "/academy";
 
 export default function EliteLocked({ signedOut = false }: { signedOut?: boolean }) {
   const { t, tc } = useI18n();
-  const elite = getPlan("high");
+  // Live plans (not the static defaults), so the locked page shows the same price as the pricing page.
+  const { plans } = usePlans();
+  const elite = plans.find((p) => p.id === "high");
   // Skip "all PRO perks" (first line) and show the Elite-only highlights.
   const perks = elite?.features.slice(1, 5) ?? [];
 
@@ -41,10 +44,14 @@ export default function EliteLocked({ signedOut = false }: { signedOut?: boolean
             <div className="el-plan-head">
               <span className="el-plan-name">{elite.name}</span>
               <span className="el-plan-price">
+                {elite.originalAmountCents !== undefined && <OldPrice plan={elite} className="mr-2 text-base" />}
                 {elite.priceLabel}
                 <small> {t("el.perMonth")}</small>
               </span>
             </div>
+            {elite.originalAmountCents !== undefined && (
+              <DiscountTimer plan={elite} className="mt-2 text-xs leading-snug text-red-200/90" />
+            )}
             <ul className="el-perks">
               {perks.map((f) => (
                 <li key={f}>

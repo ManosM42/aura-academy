@@ -12,6 +12,7 @@ import { getPlanCardState, type PlanCardState } from "@/lib/changePlan";
 import type { AuraPlan, PlanId } from "@/lib/plans";
 import { usePlans } from "@/lib/usePlans";
 import { useI18n } from "@/lib/i18n";
+import { DiscountBadge, DiscountTimer, OldPrice } from "@/components/aura/PlanPrice";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const COLLAPSED = 7;
@@ -99,10 +100,19 @@ function PlanCard({
               <span className="text-[10px] uppercase tracking-[0.35em] text-white/35">
                 {t("pc.monthly")}
               </span>
-              <p className="mt-2 flex items-baseline gap-2">
+              {plan.originalAmountCents !== undefined && (
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <OldPrice plan={plan} className="text-xl" />
+                  <DiscountBadge plan={plan} />
+                </div>
+              )}
+              <p className={`flex items-baseline gap-2 ${plan.originalAmountCents !== undefined ? "mt-1" : "mt-2"}`}>
                 <span className="pr-price">{plan.priceLabel}</span>
                 <span className="text-xs uppercase tracking-[0.25em] text-white/45">{t("pc.perMonth")}</span>
               </p>
+              {plan.originalAmountCents !== undefined && (
+                <DiscountTimer plan={plan} className="mt-3 text-xs leading-snug text-red-200/90" />
+              )}
             </div>
 
             <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.4em] text-white/40">

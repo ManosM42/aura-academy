@@ -72,6 +72,9 @@ interface PlanRow {
   active: boolean;
   sort_order: number;
   updated_at: string;
+  /** Discount columns (exist once the plan-discounts migration has run). */
+  original_price_cents?: number | null;
+  discount_ends_at?: string | null;
 }
 
 interface PaymentRow {
@@ -375,19 +378,47 @@ interface Draft {
   slogan: string;
   tagline: string;
   badge: string;
+  /** Regular price (what the plan costs without any offer). */
   price: string;
+  /** Offer price; empty = no offer. */
+  discountPrice: string;
+  /** datetime-local value; empty = the offer has no end date. */
+  discountEnds: string;
   features: string[];
   highlight: boolean;
   active: boolean;
 }
 
+const euroText = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
+
+/** ISO -> value for <input type="datetime-local"> in the admin's own timezone. */
+function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** The discount stored on a plan, ignoring one whose end date has already passed. */
+function activeDiscount(p: PlanRow): { regularCents: number; endsAt: string | null } | null {
+  const original = typeof p.original_price_cents === "number" ? p.original_price_cents : null;
+  if (original === null || original <= p.price_cents) return null;
+  if (p.discount_ends_at && Date.parse(p.discount_ends_at) <= Date.now()) return null;
+  return { regularCents: original, endsAt: p.discount_ends_at ?? null };
+}
+
 function toDraft(p: PlanRow): Draft {
+  const discount = activeDiscount(p);
+  // While an offer runs, `price_cents` is the offer price; the regular price lives in `original_price_cents`.
+  const regularCents =
+    typeof p.original_price_cents === "number" && p.original_price_cents > p.price_cents ? p.original_price_cents : p.price_cents;
   return {
     name: p.name,
     slogan: p.slogan,
     tagline: p.tagline,
     badge: p.badge ?? "",
-    price: (p.price_cents / 100).toFixed(2).replace(".", ","),
+    price: euroText(regularCents),
+    discountPrice: discount ? euroText(p.price_cents) : "",
+    discountEnds: discount?.endsAt ? toLocalInput(discount.endsAt) : "",
     features: [...p.features],
     highlight: p.highlight,
     active: p.active,
@@ -436,6 +467,11 @@ function PlanEditor({ plan, onSaved }: { plan: PlanRow; onSaved: (row: PlanRow) 
   const original = useMemo(() => JSON.stringify(toDraft(plan)), [plan]);
   const dirty = JSON.stringify(draft) !== original;
   const cents = parsePriceCents(draft.price);
+  const hasDiscountInput = draft.discountPrice.trim() !== "";
+  const discountCents = hasDiscountInput ? parsePriceCents(draft.discountPrice) : null;
+  const discountValid = discountCents !== null && cents !== null && discountCents >= 50 && discountCents < cents;
+  const endsMs = draft.discountEnds ? new Date(draft.discountEnds).getTime() : null;
+  const savedDiscount = activeDiscount(plan);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -459,6 +495,25 @@ function PlanEditor({ plan, onSaved }: { plan: PlanRow; onSaved: (row: PlanRow) 
     if (cents === null || cents < 50) return setMsg({ tone: "bad", text: "Η τιμή πρέπει να είναι τουλάχιστον 0,50€." });
     if (cents > 9_999_999) return setMsg({ tone: "bad", text: "Η τιμή είναι υπερβολικά μεγάλη." });
     if (features.length === 0) return setMsg({ tone: "bad", text: "Πρόσθεσε τουλάχιστον ένα προνόμιο." });
+    if (hasDiscountInput) {
+      if (discountCents === null || discountCents < 50)
+        return setMsg({ tone: "bad", text: "Η τιμή προσφοράς πρέπει να είναι τουλάχιστον 0,50€." });
+      if (!discountValid)
+        return setMsg({ tone: "bad", text: "Η τιμή προσφοράς πρέπει να είναι μικρότερη από την κανονική τιμή." });
+      if (draft.discountEnds && (endsMs === null || Number.isNaN(endsMs)))
+        return setMsg({ tone: "bad", text: "Η ημερομηνία λήξης δεν είναι έγκυρη." });
+      if (endsMs !== null && endsMs <= Date.now())
+        return setMsg({ tone: "bad", text: "Η λήξη της προσφοράς πρέπει να είναι στο μέλλον." });
+    } else if (draft.discountEnds) {
+      return setMsg({ tone: "bad", text: "Βάλε τιμή προσφοράς ή καθάρισε την ημερομηνία λήξης." });
+    }
+    // The discount columns only exist after the migration; never send them to a table that lacks them.
+    const columnsExist = "original_price_cents" in plan;
+    if (hasDiscountInput && !columnsExist)
+      return setMsg({
+        tone: "bad",
+        text: "Πρώτα τρέξε το migration 20261202000000_plan_discounts.sql στη βάση, για να ενεργοποιηθούν οι προσφορές.",
+      });
 
     setSaving(true);
     try {
@@ -469,7 +524,14 @@ function PlanEditor({ plan, onSaved }: { plan: PlanRow; onSaved: (row: PlanRow) 
           slogan: draft.slogan.trim(),
           tagline: draft.tagline.trim(),
           badge: draft.badge.trim() || null,
-          price_cents: cents,
+          // `price_cents` is what the checkout charges: the offer price while an offer runs, else the regular price.
+          price_cents: hasDiscountInput ? (discountCents as number) : cents,
+          ...(columnsExist
+            ? {
+                original_price_cents: hasDiscountInput ? cents : null,
+                discount_ends_at: hasDiscountInput && endsMs !== null ? new Date(endsMs).toISOString() : null,
+              }
+            : {}),
           features,
           highlight: draft.highlight,
           active: draft.active,
@@ -498,7 +560,18 @@ function PlanEditor({ plan, onSaved }: { plan: PlanRow; onSaved: (row: PlanRow) 
             <h3 className="pu-title mt-2 truncate text-2xl font-bold tracking-[0.1em]">{draft.name || "—"}</h3>
           </div>
           <div className="text-right">
-            <p className="pu-price text-4xl font-bold leading-none">{cents !== null && cents >= 0 ? formatEuro(cents) : "—"}</p>
+            {discountValid && cents !== null && discountCents !== null && (
+              <p className="mb-1 text-lg font-semibold leading-none text-white/50 line-through decoration-red-500 decoration-2">
+                {formatEuro(cents)}
+              </p>
+            )}
+            <p className="pu-price text-4xl font-bold leading-none">
+              {discountValid && discountCents !== null
+                ? formatEuro(discountCents)
+                : cents !== null && cents >= 0
+                  ? formatEuro(cents)
+                  : "—"}
+            </p>
             <p className="mt-1 text-[10px] uppercase tracking-[0.25em] text-white/40">/ μήνα</p>
           </div>
         </div>
@@ -508,7 +581,7 @@ function PlanEditor({ plan, onSaved }: { plan: PlanRow; onSaved: (row: PlanRow) 
             <input className="pu-input" value={draft.name} maxLength={60} onChange={(e) => set("name", e.target.value)} />
           </Field>
 
-          <Field label="Τιμή (€ / μήνα, με ΦΠΑ)">
+          <Field label="Κανονική τιμή (€ / μήνα, με ΦΠΑ)">
             <div className="relative">
               <Euro className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/40" />
               <input
@@ -520,6 +593,47 @@ function PlanEditor({ plan, onSaved }: { plan: PlanRow; onSaved: (row: PlanRow) 
               />
             </div>
           </Field>
+
+          <div className="space-y-3 rounded-xl border border-red-400/20 bg-red-500/[0.04] p-4">
+            <p className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-red-200/80">
+              Προσφορά
+              {savedDiscount && (
+                <span className="rounded-full border border-red-400/40 bg-red-500/15 px-2 py-0.5 text-[10px] tracking-wider text-red-200">
+                  Ενεργή
+                </span>
+              )}
+            </p>
+            <Field label="Τιμή προσφοράς (€ / μήνα, με ΦΠΑ)">
+              <div className="relative">
+                <Euro className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/40" />
+                <input
+                  className="pu-input pl-9"
+                  inputMode="decimal"
+                  placeholder="π.χ. 19,99"
+                  value={draft.discountPrice}
+                  onChange={(e) => set("discountPrice", e.target.value)}
+                  aria-invalid={hasDiscountInput && !discountValid}
+                />
+              </div>
+            </Field>
+            <Field label="Λήξη προσφοράς (προαιρετικό)">
+              <input
+                type="datetime-local"
+                className="pu-input"
+                value={draft.discountEnds}
+                disabled={!hasDiscountInput}
+                onChange={(e) => set("discountEnds", e.target.value)}
+              />
+            </Field>
+            <p className="text-xs leading-relaxed text-white/45">
+              {!hasDiscountInput
+                ? "Άφησε την τιμή κενή αν δεν θέλεις προσφορά."
+                : draft.discountEnds
+                  ? "Μετά τη λήξη η τιμή επιστρέφει αυτόματα στην κανονική."
+                  : "Χωρίς ημερομηνία λήξης, η προσφορά ισχύει μέχρι να την αλλάξεις εσύ."}{" "}
+              Η τιμή προσφοράς είναι αυτή που χρεώνεται στο checkout, και στα cards φαίνεται η κανονική τιμή διαγραμμένη.
+            </p>
+          </div>
 
           <Field label="Slogan">
             <input className="pu-input" value={draft.slogan} maxLength={80} onChange={(e) => set("slogan", e.target.value)} />

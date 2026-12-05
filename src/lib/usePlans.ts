@@ -25,6 +25,9 @@ interface PlanRowDb {
   features: unknown;
   highlight: boolean;
   sort_order: number;
+  /** Present once the discount migration has run. */
+  original_price_cents?: number | null;
+  discount_ends_at?: string | null;
 }
 
 export function rowToPlan(row: PlanRowDb): AuraPlan | null {
@@ -32,39 +35,74 @@ export function rowToPlan(row: PlanRowDb): AuraPlan | null {
   const features = Array.isArray(row.features)
     ? row.features.filter((f): f is string => typeof f === "string" && f.trim().length > 0)
     : [];
-  return {
+  // Discount: `price_cents` is the price that is charged; `original_price_cents` the regular one.
+  const original = typeof row.original_price_cents === "number" ? row.original_price_cents : null;
+  const endsMs = row.discount_ends_at ? Date.parse(row.discount_ends_at) : null;
+  const ended = endsMs !== null && endsMs <= Date.now();
+  const discounted = original !== null && original > row.price_cents && !ended;
+  // An ended discount that the database has not reverted yet is shown (and treated) as the regular price.
+  const priceCents = original !== null && ended ? original : row.price_cents;
+  const plan: AuraPlan = {
     id: row.id,
     name: row.name,
     slogan: row.slogan ?? "",
     tagline: row.tagline ?? "",
     badge: row.badge?.trim() ? row.badge : undefined,
-    priceLabel: formatEuro(row.price_cents),
-    amountCents: row.price_cents,
+    priceLabel: formatEuro(priceCents),
+    amountCents: priceCents,
     currency: "eur",
     interval: "month",
     features,
     highlight: row.highlight,
   };
+  if (discounted && original !== null) {
+    plan.originalAmountCents = original;
+    plan.originalPriceLabel = formatEuro(original);
+    plan.discountEndsAt = row.discount_ends_at ?? null;
+    plan.discountPercent = Math.max(1, Math.round((1 - row.price_cents / original) * 100));
+  }
+  return plan;
 }
 
 let loaded = false;
 let inflight: Promise<void> | null = null;
 
+const BASE_COLUMNS = "id, name, slogan, tagline, badge, price_cents, currency, features, highlight, sort_order";
+
 async function fetchPlans(): Promise<void> {
-  const { data, error } = await sb
-    .from("plans")
-    .select("id, name, slogan, tagline, badge, price_cents, currency, features, highlight, sort_order")
-    .eq("active", true)
-    .order("sort_order", { ascending: true });
+  // Let the database revert any discount whose end date has passed, so what is shown is what is charged.
+  try {
+    await sb.rpc("expire_plan_discounts");
+  } catch {
+    /* function not installed yet: nothing to expire */
+  }
+
+  const query = (columns: string) =>
+    sb.from("plans").select(columns).eq("active", true).order("sort_order", { ascending: true });
+
+  let { data, error } = await query(`${BASE_COLUMNS}, original_price_cents, discount_ends_at`);
+  if (error && /original_price_cents|discount_ends_at/.test(error.message)) {
+    // The discount columns do not exist yet (migration not run): keep working with plain prices.
+    ({ data, error } = await query(BASE_COLUMNS));
+  }
 
   if (error) throw new Error(error.message);
 
-  const plans = ((data ?? []) as PlanRowDb[])
+  const plans = ((data ?? []) as unknown as PlanRowDb[])
     .map(rowToPlan)
     .filter((p): p is AuraPlan => p !== null);
 
   // An empty table must never leave the site without plans: keep the defaults.
   if (plans.length > 0) setLivePlans(plans);
+}
+
+/** Re-read the plans now (used when a discount runs out while a page is open). */
+export async function reloadPlans(): Promise<void> {
+  try {
+    await fetchPlans();
+  } catch {
+    /* keep showing what we have */
+  }
 }
 
 /** Call after an admin saves, so public pages re-fetch the new prices. */

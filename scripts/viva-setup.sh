@@ -100,7 +100,7 @@ show_status() {
   done
   for name in VIVA_ENV FISCAL_ENVIRONMENT FISCAL_MERCHANT_VAT FISCAL_SERIES FISCAL_SALE_ACCEPTED_FT_STATES \
               FISCAL_SALE_RECEIPT_CASE FISCAL_INVOICE_RECEIPT_CASE FISCAL_PAY_ITEM_CASE FISCAL_CRON_SECRET FISCAL_ISSUE_SINCE \
-              RESEND_API_KEY RESEND_FROM_EMAIL CRON_SECRET; do
+              RESEND_API_KEY RESEND_FROM_EMAIL CRON_SECRET WAIVER_REQUIRED; do
     have_secret "$name" && say "  set:     $name" || say "  MISSING: $name"
   done
 }
@@ -114,7 +114,7 @@ run_checks() {
   [ "$code" = "401" ] && say "  OK: viva-renew is locked (401)." || { say "  NOT OK: viva-renew answered $code (expected 401)."; fail=1; }
   code="$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "${BASE_URL}/verify-viva-payment" || true)"
   [ "$code" = "400" ] && say "  OK: verify-viva-payment reachable (400 on empty body)." || { say "  NOT OK: verify-viva-payment answered $code (expected 400)."; fail=1; }
-  for fn in fiscal-email-worker fiscal-sweep; do
+  for fn in fiscal-email-worker fiscal-sweep waiver-sweep; do
     code="$(curl -sS -o /dev/null -w '%{http_code}' -X POST "${BASE_URL}/${fn}" || true)"
     [ "$code" = "401" ] && say "  OK: $fn is locked without the cron secret (401)." || { say "  NOT OK: $fn answered $code (expected 401; not deployed?)."; fail=1; }
   done
@@ -122,7 +122,7 @@ run_checks() {
     code="$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "${BASE_URL}/${fn}" || true)"
     case "$code" in 401) say "  OK: $fn rejects callers without the service key (401)." ;; *) say "  NOT OK: $fn answered $code (expected 401)."; fail=1 ;; esac
   done
-  for fn in fiscal-admin-actions mydata-admin; do
+  for fn in fiscal-admin-actions mydata-admin fiscal-engine-admin; do
     code="$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "${BASE_URL}/${fn}" || true)"
     case "$code" in 401|403) say "  OK: $fn rejects anonymous callers ($code)." ;; *) say "  NOT OK: $fn answered $code (expected 401/403)."; fail=1 ;; esac
   done
@@ -281,12 +281,12 @@ deploy_all() {
   say; say "== Deploying functions =="
   local fn
   for fn in create-viva-checkout viva-webhook viva-renew verify-viva-payment viva-health create-book-checkout create-online-checkout \
-            fiscal-issue-sale fiscal-email-worker fiscal-sweep mydata-issue; do
+            fiscal-issue-sale fiscal-email-worker fiscal-sweep waiver-sweep mydata-issue; do
     if [ ! -d "supabase/functions/$fn" ]; then say "  skipped $fn (folder not found)"; continue; fi
     if [ "$DRY" = "1" ]; then dry "would deploy $fn (--no-verify-jwt: it authenticates callers itself)"; else
       supabase functions deploy "$fn" --no-verify-jwt --project-ref "$PROJECT_REF"; fi
   done
-  for fn in change-plan cancel-subscription fiscal-admin-actions mydata-admin; do
+  for fn in change-plan cancel-subscription fiscal-admin-actions mydata-admin fiscal-engine-admin; do
     if [ ! -d "supabase/functions/$fn" ]; then say "  skipped $fn (folder not found)"; continue; fi
     if [ "$DRY" = "1" ]; then dry "would deploy $fn (JWT verification ON)"; else
       supabase functions deploy "$fn" --project-ref "$PROJECT_REF"; fi
@@ -297,7 +297,7 @@ deploy_all() {
 write_cron_sql() {
   local secret
   say; say "== Scheduling file =="
-  if [ "$DRY" = "1" ]; then dry "would write ./fiscal-cron.sql (fiscal-sweep + fiscal-email-worker every minute)"; return 0; fi
+  if [ "$DRY" = "1" ]; then dry "would write ./fiscal-cron.sql (fiscal-sweep + fiscal-email-worker + waiver-sweep every minute)"; return 0; fi
   say "  Supabase never shows secret values, so the FISCAL_CRON_SECRET must be typed here to build the schedule."
   say "  (If you did not just create it, set a new one: supabase secrets set FISCAL_CRON_SECRET=<new> and type the same value.)"
   ask_secret "FISCAL_CRON_SECRET" secret
@@ -315,8 +315,13 @@ select cron.schedule('fiscal-email-worker', '* * * * *', \$\$
     headers := jsonb_build_object('Content-Type','application/json','x-fiscal-cron-secret','${secret}'),
     body := '{}'::jsonb, timeout_milliseconds := 55000);
 \$\$);
+select cron.schedule('waiver-sweep', '* * * * *', \$\$
+  select net.http_post(url := '${BASE_URL}/waiver-sweep',
+    headers := jsonb_build_object('Content-Type','application/json','x-fiscal-cron-secret','${secret}'),
+    body := '{}'::jsonb, timeout_milliseconds := 55000);
+\$\$);
 -- Stop everything fiscal at any time:
---   select cron.unschedule('fiscal-sweep'); select cron.unschedule('fiscal-email-worker');
+--   select cron.unschedule('fiscal-sweep'); select cron.unschedule('fiscal-email-worker'); select cron.unschedule('waiver-sweep');
 SQL
   )
   say "  wrote ./fiscal-cron.sql. Run it in the SQL editor, then delete it."

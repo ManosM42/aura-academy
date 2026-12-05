@@ -7,7 +7,7 @@
 //   * the personal details customers entered in the checkout (searchable, CSV export)
 // It uses the admin page's own styles (pu-*), so it must be rendered inside that page.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Download, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
+import { Download, Eye, EyeOff, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { formatEuro } from "@/lib/plans";
 
@@ -95,6 +95,50 @@ const SECRET_LABEL: Record<string, string> = {
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleString("el-GR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
+/** "+30 6912345678" -> "+•• •••••••••78": everything but the last two digits is hidden. */
+function maskPhone(value: string): string {
+  return value.replace(/\d(?=(?:\D*\d){2})/g, "•");
+}
+
+/** Hides every letter and digit but keeps spaces and punctuation, so the shape stays recognisable. */
+function maskText(value: string): string {
+  return value.replace(/[\p{L}\p{N}]/gu, "•");
+}
+
+/** Click to reveal / hide. The real value is only rendered while it is shown. */
+function SecretField({
+  shown,
+  onToggle,
+  label,
+  masked,
+  children,
+}: {
+  shown: boolean;
+  onToggle: () => void;
+  label: string;
+  masked: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={shown}
+      title={shown ? `Πάτησε για απόκρυψη (${label})` : `Πάτησε για εμφάνιση (${label})`}
+      className="group flex w-full items-start gap-2 text-left text-white/70 transition-colors hover:text-white"
+    >
+      <span className={`min-w-0 flex-1 ${shown ? "" : "select-none font-mono tracking-wider text-white/55"}`}>
+        {shown ? children : masked}
+      </span>
+      {shown ? (
+        <EyeOff className="mt-0.5 size-3.5 shrink-0 text-white/35 group-hover:text-white/70" aria-hidden />
+      ) : (
+        <Eye className="mt-0.5 size-3.5 shrink-0 text-white/35 group-hover:text-white/70" aria-hidden />
+      )}
+    </button>
+  );
+}
+
 function Pill({ cls, children }: { cls: string; children: ReactNode }) {
   return <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${cls}`}>{children}</span>;
 }
@@ -115,6 +159,16 @@ export default function VivaAdminSection() {
 
   const [activity, setActivity] = useState<ActivityRow[] | null>(null);
   const [customers, setCustomers] = useState<CustomerRow[] | null>(null);
+  // Phones and addresses stay hidden until the admin clicks them ("<user_id>:phone" / "<user_id>:address").
+  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
+  const toggleReveal = useCallback((key: string) => {
+    setRevealed((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
   const [subs, setSubs] = useState<SubscriptionRow[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -354,12 +408,40 @@ export default function VivaAdminSection() {
                   <tr key={c.user_id} className="align-top hover:bg-white/[0.02]">
                     <td className="p-3 font-medium text-white/90">{c.full_name}</td>
                     <td className="p-3 text-white/70">
-                      <a href={`tel:${c.phone}`} className="hover:text-white">{c.phone}</a>
+                      <SecretField
+                        shown={revealed.has(`${c.user_id}:phone`)}
+                        onToggle={() => toggleReveal(`${c.user_id}:phone`)}
+                        label="τηλέφωνο"
+                        masked={maskPhone(c.phone ?? "")}
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          {c.phone}
+                          <a
+                            href={`tel:${c.phone}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-[11px] text-white/45 underline-offset-2 hover:text-white hover:underline"
+                          >
+                            κλήση
+                          </a>
+                        </span>
+                      </SecretField>
                       <span className="block font-mono text-[11px] text-white/45">{c.email ?? ""}</span>
                     </td>
                     <td className="p-3 text-white/70">
-                      {c.address_line1}{c.address_line2 ? `, ${c.address_line2}` : ""}
-                      <span className="block text-[11px] text-white/45">{c.postal_code} {c.city}, {c.country}</span>
+                      <SecretField
+                        shown={revealed.has(`${c.user_id}:address`)}
+                        onToggle={() => toggleReveal(`${c.user_id}:address`)}
+                        label="διεύθυνση"
+                        masked={
+                          <>
+                            <span className="block">{maskText(`${c.address_line1}${c.address_line2 ? `, ${c.address_line2}` : ""}`)}</span>
+                            <span className="block text-[11px]">{maskText(`${c.postal_code} ${c.city}, ${c.country}`)}</span>
+                          </>
+                        }
+                      >
+                        <span className="block">{c.address_line1}{c.address_line2 ? `, ${c.address_line2}` : ""}</span>
+                        <span className="block text-[11px] text-white/55">Τ.Κ. {c.postal_code} · {c.city} · {c.country}</span>
+                      </SecretField>
                     </td>
                     <td className="p-3 text-white/70">
                       {c.wants_invoice ? (

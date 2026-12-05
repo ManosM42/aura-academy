@@ -6,6 +6,8 @@ import { Check, ShieldCheck, Undo2, X, Zap } from "lucide-react";
 import ChromeButton from "@/components/aura/ChromeButton";
 import ChromeCursor from "@/components/aura/ChromeCursor";
 import PricingCards from "@/components/aura/PricingCards";
+import { OldPrice } from "@/components/aura/PlanPrice";
+import { usePlans } from "@/lib/usePlans";
 import { AURA_PLANS } from "@/lib/plans";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 import { seo } from "@/lib/seo";
@@ -158,6 +160,9 @@ function Hero() {
 function PricingPage() {
   const { t } = useI18n();
   const reduce = useReducedMotion();
+  // Live (admin-edited) plans, so the comparison header shows the same price as the cards.
+  const { plans: livePlans } = usePlans();
+  const live = (id: string) => livePlans.find((pl) => pl.id === id);
 
   return (
     <div className="pp-root relative min-h-screen w-full overflow-x-clip bg-aura-bg pt-28 text-white sm:pt-32">
@@ -224,7 +229,14 @@ function PricingPage() {
                     {AURA_PLANS.map((p) => (
                       <th key={p.id} scope="col" className={`pp-th ${p.highlight ? "pp-col-hi" : ""}`}>
                         <span className="block text-xs font-bold tracking-[0.2em]">{p.name}</span>
-                        <span className="mt-1 block text-[11px] font-normal text-white/50">{p.priceLabel} {t("pr.perMonth")}</span>
+                        <span className="mt-1 block text-[11px] font-normal text-white/50">
+                          {live(p.id)?.originalAmountCents !== undefined && live(p.id) && (
+                            <>
+                              <OldPrice plan={live(p.id)!} className="mr-1.5 text-[11px] font-normal" />
+                            </>
+                          )}
+                          {(live(p.id) ?? p).priceLabel} {t("pr.perMonth")}
+                        </span>
                       </th>
                     ))}
                   </tr>

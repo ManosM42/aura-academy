@@ -149,6 +149,16 @@ export const billingEl = {
   "sp.type": "Γράψε «{phrase}» για επιβεβαίωση",
   "sp.perMonth": "/ μήνα",
   "sp.confirm": "Επιβεβαίωση",
+  "disc.endsIn": "Η προσφορά λήγει σε {time}",
+  "disc.untilDate": "έως {date}",
+  "disc.untilChanged": "Προσφορά · ισχύει μέχρι νεοτέρας",
+  "disc.badge": "-{pct}%",
+  "disc.d": "ημ.",
+  "disc.h": "ώ.",
+  "disc.m": "λ.",
+  "disc.s": "δ.",
+  "disc.oldPrice": "Αρχική τιμή {price}",
+  "disc.nowPrice": "Τιμή προσφοράς {price}",
 } as const;
 
 export const billingEn: Record<keyof typeof billingEl, string> = {
@@ -301,4 +311,14 @@ export const billingEn: Record<keyof typeof billingEl, string> = {
   "sp.type": "Type “{phrase}” to confirm",
   "sp.perMonth": "/ month",
   "sp.confirm": "Confirm",
+  "disc.endsIn": "Offer ends in {time}",
+  "disc.untilDate": "until {date}",
+  "disc.untilChanged": "Special offer · valid until further notice",
+  "disc.badge": "-{pct}%",
+  "disc.d": "d",
+  "disc.h": "h",
+  "disc.m": "m",
+  "disc.s": "s",
+  "disc.oldPrice": "Regular price {price}",
+  "disc.nowPrice": "Offer price {price}",
 };
