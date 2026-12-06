@@ -348,7 +348,7 @@ Deno.serve(async (req) => {
       case "list_emails":
         return jsonResponse(200, {
           deliveries: await listRows(db, "mydata_email_deliveries",
-            "id,invoice_id,environment,to_email,status,attempts,max_attempts,next_attempt_at,provider_message_id,last_error,sent_at,send_count,created_at",
+            "id,invoice_id,environment,to_email,status,delivery_status,delivery_status_at,attempts,max_attempts,next_attempt_at,provider_message_id,last_error,sent_at,send_count,created_at",
             body, EMAIL_STATUSES),
         }, cors);
 
