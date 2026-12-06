@@ -2,10 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUp, ArrowUpRight, Instagram, Lock } from "lucide-react";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 
-/* ---------- Payment methods supported through Stripe ----------
-   Logos are inline SVGs drawn for a dark background (no white tiles).
-   To use the official brand files, drop them in /public/payments/ and set `src`
-   on the entry: it overrides the inline SVG. */
+/* ---------- Payment methods available through Viva.com ----------
+   Payment marks are currently inline SVG approximations, not official brand assets. */
 
 type Method = { name: string; src?: string; logo: React.ReactNode };
 
@@ -79,39 +77,6 @@ const METHODS: Method[] = [
           <tspan fill="#34A853">l</tspan>
           <tspan fill="#EA4335">e</tspan>
           <tspan fill="#E8EAED"> Pay</tspan>
-        </text>
-      </svg>
-    ),
-  },
-  {
-    name: "PayPal",
-    logo: (
-      <svg {...svgProps} aria-label="PayPal">
-        <text x="48" y="27" textAnchor="middle" fontFamily={FONT} fontWeight={800} fontStyle="italic" fontSize="24">
-          <tspan fill="#5B9DFF">Pay</tspan>
-          <tspan fill="#00B5F0">Pal</tspan>
-        </text>
-      </svg>
-    ),
-  },
-  {
-    name: "Klarna",
-    logo: (
-      <svg {...svgProps} aria-label="Klarna">
-        <rect x="4" y="6" width="88" height="28" rx="14" fill="#FFB3C7" />
-        <text x="48" y="26.5" textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize="18" fill="#0A0B09">
-          Klarna.
-        </text>
-      </svg>
-    ),
-  },
-  {
-    name: "Link",
-    logo: (
-      <svg {...svgProps} aria-label="Link by Stripe">
-        <rect x="14" y="6" width="68" height="28" rx="8" fill="#00D66F" />
-        <text x="48" y="27" textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize="20" fill="#011E0F">
-          link
         </text>
       </svg>
     ),
