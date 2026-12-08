@@ -17,6 +17,16 @@ export interface ExistingDocument {
 
 export const SWEEP_SOURCES: readonly SweepSource[] = ["billing_order", "book_order", "online_seminar_booking"];
 
+/**
+ * The scheduled Viva path may run only when the singleton configuration explicitly selects it.
+ * Unknown, missing, or unreadable configuration must never silently enable issuance.
+ */
+export function vivaFiscalSweepDecision(channel: unknown): "run" | "skip" | "invalid" {
+  if (channel === "viva_fiscalisation") return "run";
+  if (channel === "none" || channel === "mydata") return "skip";
+  return "invalid";
+}
+
 /** Same reference format fiscal-issue-sale stores in fiscal_documents.receipt_reference. */
 export function referenceFor(source: SweepSource, id: string): string {
   return `${source}:${id}`;
