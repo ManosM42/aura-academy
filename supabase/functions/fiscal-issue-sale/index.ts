@@ -44,8 +44,7 @@ import {
   postReceipt,
   validateReceiptRequest,
 } from "../_shared/fiscal/viva-fiscal.ts";
-// UNVERIFIED: the export name and signature come from the fiscal token module, which was not in the files sent.
-import { getFiscalAccessToken } from "../_shared/fiscal/token.ts";
+import { fiscalClientCredentialsFromEnv, makeFiscalTokenProvider } from "../_shared/fiscal/token.ts";
 import type {
   FiscalChargeItem,
   FiscalCustomer,
@@ -560,7 +559,9 @@ async function issueSale(db: SupabaseClient, config: FiscalConfig, source: SaleS
   if (!claimed) return jsonResponse(409, { status: "in_progress", message: "A receipt for this payment is being sent" });
 
   const startedAt = new Date();
-  const sent = await postReceipt(config.environment, request, getFiscalAccessToken);
+  const tokenCredentials = fiscalClientCredentialsFromEnv(config.environment, (name) => Deno.env.get(name));
+  const tokenProvider = makeFiscalTokenProvider(config.environment, tokenCredentials);
+  const sent = await postReceipt(config.environment, request, tokenProvider);
   const finishedAt = new Date();
   const outcome = interpretSignResult(sent.result, { acceptedFtStates: config.acceptedFtStates });
 
