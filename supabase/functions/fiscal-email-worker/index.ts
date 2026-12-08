@@ -19,6 +19,7 @@
 
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
+  escapeHtml,
   resendConfigFromEnv,
   retryDelaySeconds,
   sendFiscalEmail,
@@ -260,12 +261,7 @@ function singleLine(value: string): string {
 
 /** HTML-escapes text for element content and quoted attributes. */
 function escapeHtmlText(value: string): string {
-  return value
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, '""')
-    .replace(/'/g, "&#39;");
+  return escapeHtml(value);
 }
 
 function renderHtml(doc: DocumentForEmail, amountMinor: bigint): string {
