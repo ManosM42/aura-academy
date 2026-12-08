@@ -15,7 +15,7 @@
 import { createClient } from "npm:@supabase/supabase-js@^2";
 import { constantTimeEqual, logEvent } from "../_shared/fiscal/util.ts";
 import {
-  paymentEnvironmentFor, parseIssueSince, pickTargets, referenceFor, SWEEP_SOURCES,
+  paymentEnvironmentFor, parseIssueSince, pickTargets, referenceFor, vivaFiscalSweepDecision, SWEEP_SOURCES,
   type SweepCandidate, type SweepSource,
 } from "../_shared/fiscal/sweep-core.ts";
 
@@ -57,8 +57,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   // One authoritative channel. If the myDATA tables exist and the channel is mydata, this path stays silent.
   const channel = await db.from("mydata_config").select("issuance_channel").eq("singleton", true).maybeSingle();
-  if (!channel.error && channel.data && channel.data.issuance_channel === "mydata") {
-    return json(200, { skipped: "channel_is_mydata" });
+  if (channel.error) {
+    logEvent("fiscal_sweep_channel_config_error", { message: channel.error.message.slice(0, 160) });
+    return json(503, { error: "issuance_channel_unavailable", message: "Fiscal issuance channel could not be verified; no documents were issued." });
+  }
+
+  const channelDecision = vivaFiscalSweepDecision(channel.data?.issuance_channel);
+  if (channelDecision === "skip") {
+    return json(200, { skipped: "viva_fiscalisation_not_selected", issuance_channel: channel.data?.issuance_channel ?? null });
+  }
+  if (channelDecision === "invalid") {
+    logEvent("fiscal_sweep_channel_invalid", { configured: channel.data?.issuance_channel ?? null });
+    return json(503, { error: "issuance_channel_not_configured", message: "The issuance channel is missing or invalid; no documents were issued." });
   }
 
   const candidates: SweepCandidate[] = [];
