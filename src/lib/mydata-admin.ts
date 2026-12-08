@@ -92,3 +92,17 @@ export const saveRule = (environment: MyDataEnv, rule: Record<string, unknown>) 
 export const confirmRule = (environment: MyDataEnv, scenario: Scenario) => call("confirm_rule", { environment, scenario });
 export const setDemoEmailRedirect = (email: string) => call("set_demo_email_redirect", { email });
 export const testEmail = () => call<{ ok: boolean; kind: string; message?: string; to?: string }>("test_email");
+
+// ---- Operations (phase 15): documents and emails ---------------------------------------------------------------------------------
+export interface ListParams {
+  environment?: MyDataEnv;
+  status?: string;
+  limit?: number;
+}
+export const listInvoices = (p: ListParams = {}) => call<{ invoices: Record<string, unknown>[] }>("list_invoices", { ...p });
+export const listEmails = (p: ListParams = {}) => call<{ deliveries: Record<string, unknown>[] }>("list_emails", { ...p });
+export const resendEmail = (deliveryId: string) => call("resend_email", { delivery_id: deliveryId });
+export const resetRejected = (invoiceId: string) => call("reset_rejected", { invoice_id: invoiceId });
+/** Only after the administrator verified in the AADE myDATA portal that the document is NOT there. */
+export const requeueUnknown = (invoiceId: string) => call("requeue_unknown", { invoice_id: invoiceId, checked: true });
+export const setDeliveryEmail = (deliveryId: string, email: string) => call("set_delivery_email", { delivery_id: deliveryId, email });

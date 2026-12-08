@@ -21,13 +21,14 @@ echo "== 1. Repository =="
 [ -f supabase/config.toml ] && ok "supabase/config.toml" || bad "run this from the project root"
 for f in \
   supabase/functions/mydata-issue supabase/functions/mydata-admin supabase/functions/fiscal-sweep supabase/functions/waiver-sweep \
-  supabase/functions/fiscal-engine-admin supabase/functions/fiscal-issue-sale supabase/functions/fiscal-email-worker \
+  supabase/functions/fiscal-engine-admin supabase/functions/resend-webhook supabase/functions/fiscal-issue-sale supabase/functions/fiscal-email-worker \
   supabase/functions/_shared/mydata supabase/functions/_shared/fiscal-engine supabase/functions/_shared/waiver \
   scripts/viva-setup.sh scripts/verify-deployment.sh docs/DEPLOYMENT_RUNBOOK.md docs/STATUS.md; do
   [ -e "$f" ] && ok "$f" || bad "missing $f"
 done
 MIGRATIONS="20261128090000_fiscal_authz_corrective 20261128100000_mydata_foundation 20261128110000_mydata_issuance 20261128120000_mydata_email \
-20261128130000_book_invoice 20261129090000_fiscal_engine 20261129100000_withdrawal_waiver 20261129110000_waiver_rpc 20261129120000_waiver_plan_upgrade"
+20261128130000_book_invoice 20261129090000_fiscal_engine 20261129100000_withdrawal_waiver 20261129110000_waiver_rpc 20261129120000_waiver_plan_upgrade \
+20261129130000_email_delivery_events 20261129140000_email_address_fix"
 for m in $MIGRATIONS; do
   [ -f "supabase/migrations/$m.sql" ] && ok "migration $m" || bad "missing migration $m"
 done
@@ -35,13 +36,14 @@ done
 echo
 echo "== 2. Patches to existing files (CHECK only, nothing is changed) =="
 if command -v python3 >/dev/null 2>&1; then
-  for p in 4 8 11; do
+  for p in 4 8 11 15; do
     script="scripts/apply-phase${p}-patches.py"
     if [ ! -f "$script" ]; then bad "missing $script"; continue; fi
     if python3 "$script" --check >/tmp/aura-patch-$p.log 2>&1; then ok "phase $p patches match the current files (or are already applied)"
     else
       warn "phase $p patches do NOT apply cleanly right now. Details: /tmp/aura-patch-$p.log"
       [ "$p" = "11" ] && warn "phase 11 needs phase 4 applied first: that is expected until you run 'python3 scripts/apply-phase4-patches.py'"
+      [ "$p" = "15" ] && warn "phase 15 needs phase 11 applied first (it is placed after the Fiscal engine panel)"
     fi
   done
 else
@@ -56,7 +58,7 @@ else bad "unit tests failed (see /tmp/aura-tests.log)"; tail -20 /tmp/aura-tests
 echo
 echo "== 4. Order of work. Details and explanations: docs/DEPLOYMENT_RUNBOOK.md =="
 cat <<'ORDER'
-   A. python3 scripts/apply-phase4-patches.py ; apply-phase8-patches.py ; apply-phase11-patches.py     (in this order)
+   A. python3 scripts/apply-phase4-patches.py ; apply-phase8-patches.py ; apply-phase11-patches.py ; apply-phase15-patches.py   (in this order)
    B. SQL editor, in this order (one file at a time):
         scripts/sql/fiscal-live-schema-diagnostic.sql          (read-only: look at the result first)
         supabase/migrations/20261128090000_fiscal_authz_corrective.sql
@@ -69,6 +71,8 @@ cat <<'ORDER'
         supabase/migrations/20261129100000_withdrawal_waiver.sql
         supabase/migrations/20261129110000_waiver_rpc.sql
         supabase/migrations/20261129120000_waiver_plan_upgrade.sql
+        supabase/migrations/20261129130000_email_delivery_events.sql
+        supabase/migrations/20261129140000_email_address_fix.sql
         scripts/sql/tests/*.sql                                 (every line must say PASS)
         scripts/sql/tests/security-audit.sql                    (must end with PASS)
    C. ./scripts/viva-setup.sh                                  (secrets, deploy, checks, cron file)
