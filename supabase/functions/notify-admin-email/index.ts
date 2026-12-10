@@ -120,6 +120,38 @@ async function deliver(apiKey: string, mail: Mail, keyBase?: string): Promise<De
 
 async function loadExtras(kind: string, record: Record<string, unknown>): Promise<Extras> {
   const extras: Extras = { siteUrl: SITE_URL };
+  if (kind === "subscription_sold") {
+    try {
+      const url = Deno.env.get("SUPABASE_URL");
+      const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      const orderId = String(record.order_id ?? record.id ?? "");
+      if (!url || !key || !orderId) return extras;
+
+      const admin = createClient(url, key);
+      const { data: order, error: orderError } = await admin
+        .from("billing_orders")
+        .select("*")
+        .eq("id", orderId)
+        .maybeSingle();
+      if (orderError) throw orderError;
+
+      let plan: { name?: string | null } | null = null;
+      if (order?.plan_id) {
+        const { data, error } = await admin
+          .from("plans")
+          .select("name")
+          .eq("id", String(order.plan_id))
+          .maybeSingle();
+        if (error) throw error;
+        plan = data;
+      }
+      extras.subscription = { order: order ?? null, plan };
+    } catch (e) {
+      console.error("loadExtras(subscription):", e); // Η ειδοποίηση στέλνεται και χωρίς πρόσθετα στοιχεία.
+    }
+    return extras;
+  }
+
   if (kind !== "online_seminar_paid") return extras;
 
   try {

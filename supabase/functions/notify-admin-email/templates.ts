@@ -15,13 +15,18 @@ export type EventKind =
   | "contact_appointment"
   | "seminar_booking"
   | "online_seminar_paid"
-  | "book_sold";
+  | "book_sold"
+  | "subscription_sold";
 
 /** Επιπλέον στοιχεία που φέρνει η function από τη βάση (π.χ. τίτλος online σεμιναρίου). */
 export type Extras = {
   siteUrl?: string;
   seminar?: { title?: string | null; starts_at?: string | null; duration_minutes?: number | null; capacity?: number | null } | null;
   paidCount?: number | null;
+  subscription?: {
+    order?: Record<string, unknown> | null;
+    plan?: { name?: string | null } | null;
+  } | null;
 };
 
 export type Mail = { subject: string; html: string; text: string; replyTo?: string };
@@ -44,6 +49,8 @@ export function classify(p: WebhookPayload, opts: { bookTable: string }): EventK
       return p.type === "INSERT" ? "seminar_booking" : null; // κράτηση σεμιναρίου επί τόπου
     case "online_seminar_bookings":
       return becamePaid ? "online_seminar_paid" : null; // πληρωμένη κράτηση online σεμιναρίου
+    case "billing_orders":
+      return rec.kind === "initial" && becamePaid ? "subscription_sold" : null; // πρώτη πληρωμή συνδρομής
     default:
       if (p.table === opts.bookTable) return becamePaid ? "book_sold" : null; // πουλήθηκε βιβλίο
       return null;
@@ -172,7 +179,7 @@ const tel = (phone: string) => (phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : 
 const short = (s: string, n = 60) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 /* ------------------------------------------------------------------ */
-/* Τα 5 email                                                           */
+/* Τα email                                                           */
 /* ------------------------------------------------------------------ */
 
 export function buildMail(kind: EventKind, p: WebhookPayload, extras: Extras = {}): Mail {
@@ -183,6 +190,45 @@ export function buildMail(kind: EventKind, p: WebhookPayload, extras: Extras = {
   const replyTo = isEmail(email) ? email : undefined;
 
   switch (kind) {
+    case "subscription_sold": {
+      const order = extras.subscription?.order ?? {};
+      const rawCustomer = order.customer;
+      const customer: Row =
+        rawCustomer !== null && typeof rawCustomer === "object" && !Array.isArray(rawCustomer)
+          ? (rawCustomer as Row)
+          : {};
+      const customerName = str(customer.full_name) || "—";
+      const customerEmail = str(customer.email);
+      const customerPhone = str(customer.phone);
+      const planName = str(extras.subscription?.plan?.name) || "Συνδρομή AURA";
+      const amount = order.amount_cents ?? r.amount_cents;
+      const currency = order.currency ?? r.currency ?? "eur";
+      const paidAt = order.paid_at ?? r.paid_at ?? order.created_at ?? r.created_at;
+      const orderId = str(order.id ?? r.order_id ?? r.id);
+      const transactionId = str(r.transaction_id);
+      return render(
+        {
+          subject: `💳 Νέα συνδρομή AURA · ${short(planName, 32)} · ${short(customerName, 30)}`,
+          badge: "Νέα συνδρομή",
+          title: `Νέα συνδρομή: ${planName}`,
+          lead: "Η πρώτη πληρωμή Viva επιβεβαιώθηκε και το πλάνο ενεργοποιήθηκε.",
+          lines: clean([
+            { label: "Πελάτης", value: customerName },
+            { label: "Email", value: customerEmail, href: mailto(customerEmail) },
+            { label: "Τηλέφωνο", value: customerPhone, href: tel(customerPhone) },
+            { label: "Πλάνο", value: planName },
+            { label: "Ποσό", value: money(amount, currency) },
+            { label: "Πληρώθηκε", value: dateTime(paidAt) },
+            { label: "Παραγγελία", value: orderId },
+            { label: "Viva transaction", value: transactionId },
+          ]),
+          link: { label: "Άνοιγμα στο Admin", path: "/admin" },
+          replyTo: /^[^@\\s,;<>]+@[^@\\s,;<>]+\\.[^@\\s,;<>]+$/.test(customerEmail) ? customerEmail : undefined,
+        },
+        extras.siteUrl,
+      );
+    }
+
     case "contact_message":
     case "contact_appointment": {
       const appt = kind === "contact_appointment";
@@ -322,7 +368,7 @@ export function buildTestMail(recipients: string[], siteUrl?: string): Mail {
       subject: "✅ AURA: δοκιμαστική ειδοποίηση",
       badge: "Δοκιμή",
       title: "Οι ειδοποιήσεις email δουλεύουν",
-      lead: "Θα λαμβάνεις email για κάθε νέο μήνυμα/ραντεβού στο Inbox, κάθε κράτηση σεμιναρίου, κάθε πληρωμένο online σεμινάριο και κάθε βιβλίο που πουλιέται.",
+      lead: "Θα λαμβάνεις email για κάθε νέο μήνυμα/ραντεβού στο Inbox, κάθε κράτηση σεμιναρίου, κάθε πληρωμένο online σεμινάριο, κάθε πώληση βιβλίου και κάθε νέα συνδρομή.",
       lines: [{ label: "Παραλήπτες", value: recipients.join(", ") }],
       link: { label: "Άνοιγμα Admin", path: "/admin" },
     },

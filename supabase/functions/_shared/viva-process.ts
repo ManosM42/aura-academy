@@ -120,6 +120,52 @@ async function paidSimple(
 }
 
 /** The first payment of a subscription: found by the order code Viva gave us. */
+/** Notify the existing Resend admin-email function after the first subscription is activated. */
+async function notifyAdminSubscriptionPurchase(orderId: string, tx: VivaTransaction): Promise<void> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const webhookSecret = Deno.env.get("EMAIL_WEBHOOK_SECRET");
+  if (!supabaseUrl || !serviceKey || !webhookSecret) {
+    console.error("Subscription email skipped: missing Supabase URL, service role key or EMAIL_WEBHOOK_SECRET");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${supabaseUrl.replace(/\\/+$/, "")}/functions/v1/notify-admin-email`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+        "Content-Type": "application/json",
+        "x-webhook-secret": webhookSecret,
+      },
+      body: JSON.stringify({
+        table: "billing_orders",
+        type: "UPDATE",
+        old_record: { status: "pending" },
+        record: {
+          id: orderId,
+          order_id: orderId,
+          status: "paid",
+          kind: "initial",
+          transaction_id: tx.transactionId,
+          paid_at: tx.insDate,
+          amount_cents: tx.amountCents,
+        },
+      }),
+    });
+    const details = await response.text();
+    if (!response.ok) {
+      console.error(`Subscription admin email failed (HTTP ${response.status}): ${details.slice(0, 500)}`);
+      return;
+    }
+    console.log(`Subscription admin email queued for order ${orderId}`);
+  } catch (err) {
+    // Email is operationally non-critical: never roll back a verified payment because of email.
+    console.error("Subscription admin email request failed:", err instanceof Error ? err.message : "unknown");
+  }
+}
+
 async function paidInitial(client: RpcClient, cfg: VivaConfig, tx: VivaTransaction): Promise<Outcome> {
   const kind: Kind = "subscription";
   if (tx.orderCode === null) {
@@ -142,7 +188,13 @@ async function paidInitial(client: RpcClient, cfg: VivaConfig, tx: VivaTransacti
     },
   );
 
-  if (r.result === "activated" || r.result === "already_processed") return { status: "processed", result: r.result, kind };
+  if (r.result === "activated") {
+    const orderId = r.order_id ?? tx.merchantTrns;
+    if (orderId) await notifyAdminSubscriptionPurchase(orderId, tx);
+    else console.error("Subscription was activated but no order id was returned; admin email was skipped.");
+    return { status: "processed", result: r.result, kind };
+  }
+  if (r.result === "already_processed") return { status: "processed", result: r.result, kind };
 
   if (r.result === "activated_without_recurring") {
     await alertAdmins(client, "Συνδρομή Viva χωρίς ανανέωση", "Η συνδρομή ενεργοποιήθηκε, αλλά η Viva δεν επέτρεψε επαναλαμβανόμενες χρεώσεις. Δεν θα ανανεωθεί αυτόματα.", {
