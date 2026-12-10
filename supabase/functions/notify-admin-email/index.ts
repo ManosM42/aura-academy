@@ -19,10 +19,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildMail, buildTestMail, classify, type Extras, type Mail, type WebhookPayload } from "./templates.ts";
 
-const RECIPIENTS = (Deno.env.get("NOTIFY_EMAILS") ?? "manosmark42@gmail.com")
+const CONFIGURED_RECIPIENTS = (Deno.env.get("NOTIFY_EMAILS") ?? "manosmark42@gmail.com")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
+const RECIPIENTS = [
+  ...new Set(["manosmark42@gmail.com", ...CONFIGURED_RECIPIENTS, "aura.education.gr@gmail.com"]),
+];
 const BOOK_TABLE = Deno.env.get("BOOK_ORDERS_TABLE") ?? "book_orders";
 const FROM = Deno.env.get("EMAIL_FROM") ?? "AURA <onboarding@resend.dev>";
 const SITE_URL = Deno.env.get("SITE_URL") ?? "";
@@ -120,34 +123,40 @@ async function deliver(apiKey: string, mail: Mail, keyBase?: string): Promise<De
 
 async function loadExtras(kind: string, record: Record<string, unknown>): Promise<Extras> {
   const extras: Extras = { siteUrl: SITE_URL };
-  if (kind === "subscription_sold") {
+  if (kind === "subscription_sold" || kind === "subscription_upgraded") {
     try {
       const url = Deno.env.get("SUPABASE_URL");
       const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-      const orderId = String(record.order_id ?? record.id ?? "");
-      if (!url || !key || !orderId) return extras;
+      const source = String(record.source ?? "");
+      const orderId = source === "stripe_change_plan" ? "" : String(record.order_id ?? record.id ?? "");
 
-      const admin = createClient(url, key);
-      const { data: order, error: orderError } = await admin
-        .from("billing_orders")
-        .select("*")
-        .eq("id", orderId)
-        .maybeSingle();
-      if (orderError) throw orderError;
+      let order: Record<string, unknown> | null = null;
+      if (url && key && orderId) {
+        const admin = createClient(url, key);
+        const { data, error } = await admin
+          .from("billing_orders")
+          .select("*")
+          .eq("id", orderId)
+          .maybeSingle();
+        if (error) throw error;
+        order = (data as Record<string, unknown> | null) ?? null;
+      }
 
+      const planId = String(order?.plan_id ?? record.plan_id ?? "");
       let plan: { name?: string | null } | null = null;
-      if (order?.plan_id) {
+      if (url && key && planId) {
+        const admin = createClient(url, key);
         const { data, error } = await admin
           .from("plans")
           .select("name")
-          .eq("id", String(order.plan_id))
+          .eq("id", planId)
           .maybeSingle();
         if (error) throw error;
         plan = data;
       }
-      extras.subscription = { order: order ?? null, plan };
+      extras.subscription = { order, plan };
     } catch (e) {
-      console.error("loadExtras(subscription):", e); // Η ειδοποίηση στέλνεται και χωρίς πρόσθετα στοιχεία.
+      console.error("loadExtras(subscription):", e); // Email is still sent without optional details.
     }
     return extras;
   }

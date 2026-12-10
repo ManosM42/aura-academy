@@ -16,7 +16,8 @@ export type EventKind =
   | "seminar_booking"
   | "online_seminar_paid"
   | "book_sold"
-  | "subscription_sold";
+  | "subscription_sold"
+  | "subscription_upgraded";
 
 /** Επιπλέον στοιχεία που φέρνει η function από τη βάση (π.χ. τίτλος online σεμιναρίου). */
 export type Extras = {
@@ -50,7 +51,12 @@ export function classify(p: WebhookPayload, opts: { bookTable: string }): EventK
     case "online_seminar_bookings":
       return becamePaid ? "online_seminar_paid" : null; // πληρωμένη κράτηση online σεμιναρίου
     case "billing_orders":
-      return rec.kind === "initial" && becamePaid ? "subscription_sold" : null; // πρώτη πληρωμή συνδρομής
+      if (!becamePaid) return null;
+      if (rec.kind === "initial") return "subscription_sold";
+      if (rec.kind === "upgrade") return "subscription_upgraded";
+      return null;
+    case "subscription_changes":
+      return becamePaid ? "subscription_upgraded" : null; // Stripe change-plan after a successful swap
     default:
       if (p.table === opts.bookTable) return becamePaid ? "book_sold" : null; // πουλήθηκε βιβλίο
       return null;
@@ -190,17 +196,19 @@ export function buildMail(kind: EventKind, p: WebhookPayload, extras: Extras = {
   const replyTo = isEmail(email) ? email : undefined;
 
   switch (kind) {
-    case "subscription_sold": {
+    case "subscription_sold":
+    case "subscription_upgraded": {
+      const upgraded = kind === "subscription_upgraded";
       const order = extras.subscription?.order ?? {};
-      const rawCustomer = order.customer;
+      const rawCustomer = order.customer ?? r.customer;
       const customer: Row =
         rawCustomer !== null && typeof rawCustomer === "object" && !Array.isArray(rawCustomer)
           ? (rawCustomer as Row)
           : {};
-      const customerName = str(customer.full_name) || "—";
-      const customerEmail = str(customer.email);
-      const customerPhone = str(customer.phone);
-      const planName = str(extras.subscription?.plan?.name) || "Συνδρομή AURA";
+      const customerName = str(customer.full_name) || str(r.customer_name) || "—";
+      const customerEmail = str(customer.email) || str(r.customer_email);
+      const customerPhone = str(customer.phone) || str(r.customer_phone);
+      const planName = str(extras.subscription?.plan?.name) || str(r.plan_name) || "Συνδρομή AURA";
       const amount = order.amount_cents ?? r.amount_cents;
       const currency = order.currency ?? r.currency ?? "eur";
       const paidAt = order.paid_at ?? r.paid_at ?? order.created_at ?? r.created_at;
@@ -208,10 +216,14 @@ export function buildMail(kind: EventKind, p: WebhookPayload, extras: Extras = {
       const transactionId = str(r.transaction_id);
       return render(
         {
-          subject: `💳 Νέα συνδρομή AURA · ${short(planName, 32)} · ${short(customerName, 30)}`,
-          badge: "Νέα συνδρομή",
-          title: `Νέα συνδρομή: ${planName}`,
-          lead: "Η πρώτη πληρωμή Viva επιβεβαιώθηκε και το πλάνο ενεργοποιήθηκε.",
+          subject: upgraded
+            ? `⬆️ Αναβάθμιση συνδρομής AURA · ${short(planName, 32)} · ${short(customerName, 30)}`
+            : `💳 Νέα συνδρομή AURA · ${short(planName, 32)} · ${short(customerName, 30)}`,
+          badge: upgraded ? "Αναβάθμιση συνδρομής" : "Νέα συνδρομή",
+          title: upgraded ? `Αναβάθμιση συνδρομής: ${planName}` : `Νέα συνδρομή: ${planName}`,
+          lead: upgraded
+            ? "Η πληρωμή της αναβάθμισης επιβεβαιώθηκε και το νέο πλάνο ενεργοποιήθηκε."
+            : "Η πρώτη πληρωμή Viva επιβεβαιώθηκε και το πλάνο ενεργοποιήθηκε.",
           lines: clean([
             { label: "Πελάτης", value: customerName },
             { label: "Email", value: customerEmail, href: mailto(customerEmail) },
@@ -368,7 +380,7 @@ export function buildTestMail(recipients: string[], siteUrl?: string): Mail {
       subject: "✅ AURA: δοκιμαστική ειδοποίηση",
       badge: "Δοκιμή",
       title: "Οι ειδοποιήσεις email δουλεύουν",
-      lead: "Θα λαμβάνεις email για κάθε νέο μήνυμα/ραντεβού στο Inbox, κάθε κράτηση σεμιναρίου, κάθε πληρωμένο online σεμινάριο, κάθε πώληση βιβλίου και κάθε νέα συνδρομή.",
+      lead: "Θα λαμβάνεις email για κάθε νέο μήνυμα/ραντεβού στο Inbox, κάθε κράτηση σεμιναρίου, κάθε πληρωμένο online σεμινάριο, κάθε πώληση βιβλίου, κάθε νέα συνδρομή και κάθε αναβάθμιση πλάνου.",
       lines: [{ label: "Παραλήπτες", value: recipients.join(", ") }],
       link: { label: "Άνοιγμα Admin", path: "/admin" },
     },

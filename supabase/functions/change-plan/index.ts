@@ -23,6 +23,7 @@ import { runVivaUpgrade } from "../_shared/viva-upgrade.ts";
 import type { RpcClient } from "../_shared/viva-process.ts";
 import { createClient } from "npm:@supabase/supabase-js@^2";
 import { invoicePaymentIntentId, recordInvoice, syncSubscription } from "../_shared/billing.ts";
+import { notifyAdminEmailEvent } from "../_shared/notify-admin-email.ts";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -422,6 +423,32 @@ Deno.serve(async (req: Request): Promise<Response> => {
         .eq("stripe_subscription_id", sub.id);
       if (fallbackError) console.error("fallback plan_id update failed", fallbackError.message);
     }
+
+    const userMetadata = user.user_metadata ?? {};
+    const customerName = String(
+      userMetadata.full_name ?? userMetadata.name ?? userMetadata.display_name ?? user.email ?? "AURA member",
+    );
+    await notifyAdminEmailEvent({
+      table: "subscription_changes",
+      type: "INSERT",
+      record: {
+        id: paidInvoice.id,
+        source: "stripe_change_plan",
+        status: "paid",
+        kind: "upgrade",
+        customer: {
+          full_name: customerName,
+          email: user.email ?? "",
+          phone: user.phone ?? userMetadata.phone ?? "",
+        },
+        plan_id: targetPlanId,
+        plan_name: targetName,
+        amount_cents: paidInvoice.amount_paid ?? dueToday,
+        currency,
+        paid_at: new Date((paidInvoice.status_transitions?.paid_at ?? Math.floor(Date.now() / 1000)) * 1000).toISOString(),
+        transaction_id: invoicePaymentIntentId(paidInvoice) ?? "",
+      },
+    }, `Stripe plan upgrade ${paidInvoice.id}`);
 
     return json({
       ok: true,
