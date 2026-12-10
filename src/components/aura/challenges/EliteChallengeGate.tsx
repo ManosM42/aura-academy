@@ -1,22 +1,34 @@
 import { Link } from "@tanstack/react-router";
-import { Crown, Lock } from "lucide-react";
+import { Gem, Lock } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { challengesCss } from "./challengesTheme";
 
+/** Shown to visitors who are signed out or are not Elite members. Same look as the rest of Challenges. */
 export default function EliteChallengeGate({ signedOut = false }: { signedOut?: boolean }) {
   const { t } = useI18n();
   return (
-    <main className="relative grid min-h-[75vh] place-items-center overflow-hidden bg-[#070708] px-5 py-20 text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(226,232,240,.12),transparent_55%)]" />
-      <section className="relative w-full max-w-lg rounded-[2rem] border border-white/15 bg-white/[0.035] p-8 text-center shadow-[0_30px_100px_-45px_rgba(255,255,255,.25)] sm:p-12">
-        <div className="mx-auto grid size-16 place-items-center rounded-full border border-white/25 bg-white/5 text-white shadow-[0_0_38px_-8px_rgba(255,255,255,.45)]">
-          {signedOut ? <Lock className="size-7" /> : <Crown className="size-7" />}
+    <main className="ch-root grid min-h-screen place-items-center px-5 pb-16 pt-28">
+      <style>{challengesCss}</style>
+      <section className="ch-card ch-card-quiet w-full max-w-lg p-9 text-center sm:p-12">
+        <span className="mx-auto grid size-16 place-items-center rounded-full border border-white/20 bg-white/[.04] shadow-[0_0_46px_-10px_rgba(225,233,246,.55)]">
+          <Lock className="size-6 text-white/80" aria-hidden />
+        </span>
+        <p className="ch-eyebrow mt-7 flex items-center justify-center gap-2">
+          <Gem className="size-3.5" aria-hidden /> {t("ch2.eliteTag")}
+        </p>
+        <h1 className="ch-serif ch-sheen mt-4 text-3xl font-light tracking-[.04em] sm:text-4xl">{t("ch.lockTitle")}</h1>
+        <p className="ch-body mx-auto mt-4 max-w-sm text-sm">{t("ch.lockBody")}</p>
+        <div className="mt-8 flex justify-center">
+          {signedOut ? (
+            <Link to="/login" className="ch-btn">
+              {t("ch.login")}
+            </Link>
+          ) : (
+            <Link to="/pricing" className="ch-btn">
+              {t("ch.upgrade")}
+            </Link>
+          )}
         </div>
-        <p className="mt-7 text-[10px] font-semibold tracking-[.45em] text-white/45">AURA ELITE</p>
-        <h1 className="mt-3 font-serif text-3xl tracking-wide text-white sm:text-4xl">{t("ch.lockTitle")}</h1>
-        <p className="mx-auto mt-4 max-w-sm text-sm leading-7 text-white/55">{t("ch.lockBody")}</p>
-        <Link to={signedOut ? "/login" : "/pricing"} className="mt-8 inline-flex items-center gap-3 rounded-full bg-gradient-to-b from-white to-slate-400 px-7 py-3.5 text-xs font-bold tracking-[.18em] text-black shadow-lg transition hover:brightness-110">
-          <Lock className="size-4" /> {signedOut ? t("ch.login") : t("ch.upgrade")}
-        </Link>
       </section>
     </main>
   );

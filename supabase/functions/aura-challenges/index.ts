@@ -42,7 +42,7 @@ function displayName(user: { user_metadata?: Record<string, unknown>; email?: st
   const meta = user.user_metadata ?? {};
   const raw = meta.display_name ?? meta.full_name ?? meta.name;
   if (typeof raw === "string" && raw.trim()) return raw.trim().slice(0, 80);
-  return (user.email?.split("@")[0] || "AURA Member").slice(0, 80);
+  return (user.email?.split("@")[0] || "ΛURΛ Member").slice(0, 80);
 }
 
 Deno.serve(async (req: Request) => {
@@ -67,7 +67,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = body.action;
-  const adminAction = ["create", "close", "delete", "review-list", "score"].includes(String(action));
+  const adminAction = ["create", "close", "delete", "review-list", "score", "participants"].includes(String(action));
   if (adminAction && !isAdmin(auth)) return fail("Admin permissions required", 403, origin);
 
   if (action === "list") {
@@ -80,18 +80,39 @@ Deno.serve(async (req: Request) => {
     const { data: challenges, error } = await auth.admin
       .from("aura_challenges").select("*").order("created_at", { ascending: false });
     if (error) return fail("Could not load challenges", 500, origin);
-    const rows = [];
-    for (const challenge of challenges ?? []) {
-      const { data: submissions } = await auth.admin
-        .from("aura_challenge_submissions")
-        .select("id,user_id,display_name,status,score,created_at")
-        .eq("challenge_id", challenge.id).eq("status", "reviewed")
-        .order("score", { ascending: false }).order("reviewed_at", { ascending: true });
-      const { data: mine } = await auth.admin
-        .from("aura_challenge_submissions").select("id,status,score,created_at")
-        .eq("challenge_id", challenge.id).eq("user_id", auth.caller.userId).maybeSingle();
-      rows.push({ ...challenge, leaderboard: submissions ?? [], mySubmission: mine ?? null });
-    }
+    // One query for every submission (instead of two per challenge), grouped in memory.
+    const ids = (challenges ?? []).map((c: { id: string }) => c.id);
+    const { data: all, error: subError } = ids.length
+      ? await auth.admin
+          .from("aura_challenge_submissions")
+          .select("id,challenge_id,user_id,display_name,status,score,created_at,reviewed_at")
+          .in("challenge_id", ids)
+          .limit(10000)
+      : { data: [], error: null };
+    if (subError) return fail("Could not load challenges", 500, origin);
+    const admin = isAdmin(auth);
+    const rows = (challenges ?? []).map((challenge: { id: string }) => {
+      const subs = (all ?? []).filter((x: { challenge_id: string }) => x.challenge_id === challenge.id);
+      const reviewed = subs
+        .filter((x: { status: string }) => x.status === "reviewed")
+        .sort(
+          (x: { score: number; reviewed_at: string }, y: { score: number; reviewed_at: string }) =>
+            (y.score ?? 0) - (x.score ?? 0) || String(x.reviewed_at).localeCompare(String(y.reviewed_at)),
+        );
+      const mine = subs.find((x: { user_id: string }) => x.user_id === auth.caller.userId) ?? null;
+      return {
+        ...challenge,
+        leaderboard: reviewed.map((x: Record<string, unknown>) => ({
+          id: x.id, user_id: x.user_id, display_name: x.display_name, status: x.status, score: x.score, created_at: x.created_at,
+        })),
+        mySubmission: mine ? { id: mine.id, status: mine.status, score: mine.score, created_at: mine.created_at } : null,
+        stats: {
+          participants: subs.length,
+          reviewed: reviewed.length,
+          ...(admin ? { pending: subs.length - reviewed.length } : {}),
+        },
+      };
+    });
     return json({ challenges: rows }, 200, origin);
   }
 
@@ -120,15 +141,17 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "delete") {
-    const b2Config = loadB2Config();
-    if (!b2Config) return fail("Storage is not configured; challenge was not deleted", 500, origin);
-    const s3 = b2Client(b2Config);
     const id = String(body.challengeId ?? "");
     const { data: pending, error: loadError } = await auth.admin.from("aura_challenge_submissions")
       .select("id,storage_key").eq("challenge_id", id);
     if (loadError) return fail("Could not load challenge submissions", 500, origin);
+    const hasImages = (pending ?? []).some((row: { storage_key: string | null }) => !!row.storage_key);
+    // Storage is only needed when there are still images to remove.
+    const b2Config = loadB2Config();
+    if (hasImages && !b2Config) return fail("Storage is not configured; challenge was not deleted", 500, origin);
+    const s3 = b2Config ? b2Client(b2Config) : null;
     for (const row of pending ?? []) {
-      if (row.storage_key) {
+      if (row.storage_key && s3 && b2Config) {
         try { await s3.send(new DeleteObjectCommand({ Bucket: b2Config.bucket, Key: row.storage_key })); }
         catch (e) { console.error("Challenge image deletion failed", e); return fail("Could not remove all challenge images; challenge was not deleted", 502, origin); }
       }
@@ -157,7 +180,7 @@ Deno.serve(async (req: Request) => {
           imageUrl = await getSignedUrl(
             s3,
             new GetObjectCommand({ Bucket: b2Config.bucket, Key: row.storage_key }),
-            { expiresIn: 300 },
+            { expiresIn: 900 },
           );
         } catch (e) {
           console.error("Challenge image signing failed", e);
@@ -166,6 +189,31 @@ Deno.serve(async (req: Request) => {
       submissions.push({ ...row, imageUrl });
     }
     return json({ submissions }, 200, origin);
+  }
+
+  if (action === "participants") {
+    const challengeId = String(body.challengeId ?? "");
+    const { data, error } = await auth.admin
+      .from("aura_challenge_submissions")
+      .select("id,user_id,display_name,status,score,created_at,reviewed_at,reviewed_by")
+      .eq("challenge_id", challengeId)
+      .order("created_at", { ascending: true })
+      .limit(10000);
+    if (error) return fail("Could not load participants", 500, origin);
+    // Reviewer names are a convenience: never fail the table because of them.
+    const reviewerIds = [...new Set((data ?? []).map((r: { reviewed_by: string | null }) => r.reviewed_by).filter(Boolean))] as string[];
+    const names: Record<string, string> = {};
+    if (reviewerIds.length) {
+      const { data: profs } = await auth.admin.from("profiles").select("id,full_name").in("id", reviewerIds);
+      for (const p of profs ?? []) names[p.id] = p.full_name ?? "";
+    }
+    return json({
+      participants: (data ?? []).map((r: Record<string, unknown>) => ({
+        id: r.id, user_id: r.user_id, display_name: r.display_name, status: r.status, score: r.score,
+        created_at: r.created_at, reviewed_at: r.reviewed_at,
+        reviewer_name: r.reviewed_by ? names[String(r.reviewed_by)] || null : null,
+      })),
+    }, 200, origin);
   }
 
   if (action === "score") {

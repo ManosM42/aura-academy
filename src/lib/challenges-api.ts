@@ -16,7 +16,33 @@ export type Challenge = {
   created_at: string;
   leaderboard: ChallengeEntry[];
   mySubmission: { id: string; status: "pending" | "reviewed"; score: number | null; created_at: string } | null;
+  /** Participant counts. `pending` is only sent to admins. */
+  stats?: { participants: number; reviewed: number; pending?: number };
 };
+
+/** One row of the admin participants table (pending and reviewed). */
+export type Participant = {
+  id: string;
+  user_id: string;
+  display_name: string;
+  status: "pending" | "reviewed";
+  score: number | null;
+  created_at: string;
+  reviewed_at: string | null;
+  reviewer_name: string | null;
+};
+
+/** Competition ranking: equal scores share a place (1, 1, 3 ...). Input must already be sorted by score, best first. */
+export function withPlaces<T extends { score: number | null }>(sorted: T[]): Array<T & { place: number }> {
+  let previousScore: number | null = null;
+  let previousPlace = 0;
+  return sorted.map((entry, index) => {
+    const place = index > 0 && entry.score === previousScore ? previousPlace : index + 1;
+    previousScore = entry.score;
+    previousPlace = place;
+    return { ...entry, place };
+  });
+}
 export type PendingSubmission = {
   id: string;
   display_name: string;
@@ -34,6 +60,12 @@ export async function challengeAction<T = Record<string, unknown>>(body: Record<
 export async function fetchChallenges() {
   const data = await challengeAction<{ challenges: Challenge[] }>({ action: "list" });
   return data.challenges;
+}
+
+export async function fetchParticipants(challengeId: string): Promise<Participant[]> {
+  const data = await challengeAction<{ participants?: Participant[] }>({ action: "participants", challengeId });
+  if (!Array.isArray(data.participants)) throw new Error("Unexpected participants response");
+  return data.participants;
 }
 
 export async function uploadChallengePhoto(challengeId: string, file: File) {
@@ -84,7 +116,7 @@ export async function fetchPending(challengeId: string): Promise<PendingSubmissi
           ? item.display_name.trim()
           : typeof item.user_id === "string"
             ? `Member ${item.user_id.slice(0, 8)}`
-            : "AURA Member",
+            : "ΛURΛ Member",
       imageUrl:
         typeof item.imageUrl === "string"
           ? item.imageUrl
