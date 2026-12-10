@@ -20,3 +20,12 @@ verify_jwt = false
 
 [functions.course-file-url]
 verify_jwt = false
+
+[functions.notify-admin-email]
+verify_jwt = false
+
+[functions.viva-webhook]
+verify_jwt = false
+
+[functions.verify-viva-payment]
+verify_jwt = false

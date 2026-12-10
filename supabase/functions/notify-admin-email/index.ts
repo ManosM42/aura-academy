@@ -12,7 +12,7 @@
 //   RESEND_API_KEY        (υποχρεωτικό)  το κλειδί από το resend.com (ξεκινά με re_)
 //   EMAIL_WEBHOOK_SECRET  (υποχρεωτικό)  ίδιο με το «email_webhook_secret» του Vault
 //   EMAIL_FROM            (προτείνεται)  π.χ. "AURA <notifications@το-domain-σου.gr>"
-//   NOTIFY_EMAILS         (προαιρετικό)  default: kalaganist@gmail.com,redhost@gmail.com
+//   NOTIFY_EMAILS         (προαιρετικό)  default: manosmark42@gmail.com (δεν αλλάζει από αυτό το patch)
 //   SITE_URL              (προαιρετικό)  π.χ. https://το-domain-σου.gr  (για τα κουμπιά «Άνοιγμα στο Admin»)
 //   BOOK_ORDERS_TABLE     (προαιρετικό)  default: book_orders
 
