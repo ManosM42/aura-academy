@@ -17,6 +17,7 @@ import {
   type FiscalOverview,
   type Page,
 } from "@/lib/fiscal-admin";
+import { testMyDataConnection } from "@/lib/mydata-admin";
 
 const PAGE_SIZE = 25;
 const AUDIT_PAGE_SIZE = 50;
@@ -680,6 +681,90 @@ function AuditSection({
   );
 }
 
+function MyDataDemoConnectionTest() {
+  const [testing, setTesting] = useState(false);
+  const [result, setResult] = useState<{
+    ok: boolean;
+    message: string;
+    testedAt: string;
+  } | null>(null);
+
+  const handleTest = async () => {
+    if (testing) return;
+
+    setTesting(true);
+    setResult(null);
+
+    try {
+      const response = await testMyDataConnection("demo");
+
+      setResult({
+        ok: response.ok,
+        message: response.message || (
+          response.ok
+            ? "Η σύνδεση με το AADE myDATA DEMO επιβεβαιώθηκε."
+            : "Η σύνδεση απέτυχε."
+        ),
+        testedAt: new Date().toLocaleString(),
+      });
+    } catch (error) {
+      setResult({
+        ok: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Παρουσιάστηκε άγνωστο σφάλμα κατά τον έλεγχο.",
+        testedAt: new Date().toLocaleString(),
+      });
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  return (
+    <Panel title="AADE myDATA · DEMO connection">
+      <p className="fx-muted">
+        Εκτελεί read-only έλεγχο σύνδεσης με τα Demo credentials που
+        είναι αποθηκευμένα στο Supabase Vault. Δεν εκδίδει παραστατικά.
+      </p>
+
+      <div className="fx-actions">
+        <button
+          type="button"
+          className="fx-btn"
+          onClick={handleTest}
+          disabled={testing}
+        >
+          {testing ? "Testing connection…" : "Test DEMO connection"}
+        </button>
+      </div>
+
+      {result && (
+        <div
+          role={result.ok ? "status" : "alert"}
+          className={
+            result.ok
+              ? "fx-badge fx-badge--good"
+              : "fx-badge fx-badge--bad"
+          }
+          style={{ marginTop: "12px", display: "inline-block" }}
+        >
+          {result.ok ? "CONNECTION OK" : "CONNECTION FAILED"}
+        </div>
+      )}
+
+      {result && (
+        <div style={{ marginTop: "12px" }}>
+          <p className="fx-muted">{result.message}</p>
+          <p className="fx-muted fx-small">
+            Last test: {result.testedAt}
+          </p>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 function FiscalAdminPage() {
   const [environment, setEnvironment] = useState("");
   const [status, setStatus] = useState("");
@@ -757,7 +842,7 @@ function FiscalAdminPage() {
       </header>
 
       <OverviewSection state={overview} />
-
+      <MyDataDemoConnectionTest />
       <DocumentsSection
         environment={environment}
         onEnvironmentChange={(value) => {
