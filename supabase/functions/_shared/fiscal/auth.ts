@@ -56,7 +56,8 @@ export function fiscalCors(origin: string | null): Record<string, string> {
   const allowed = Deno.env.get("FISCAL_ADMIN_ORIGIN")?.trim() ?? "";
   const headers: Record<string, string> = {
     Vary: "Origin",
-    "Access-Control-Allow-Headers": "authorization, content-type",
+    "Access-Control-Allow-Headers":
+  "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   };
   if (origin && allowed && origin === allowed) {
